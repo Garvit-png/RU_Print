@@ -40,10 +40,10 @@ const MENU: Record<string, Record<string, string[]>> = {
   "Monday": {
     "breakfast": [
       "Banana",
-      "Semiya Upma",
-      "Muesli",
-      "Idli",
-      "Sambar & Coconut Chutney",
+      "poha",
+      "pasta",
+      "green chuntey",
+      "museli",
       "Hot Milk",
       "Cold Milk (D)",
       "Tea (D)",
