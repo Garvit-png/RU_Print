@@ -624,9 +624,13 @@ export function MessMenu() {
               return (
                 <motion.div
                   key={key}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.05, duration: 0.25, ease: "easeOut" }}
+                  transition={{ 
+                    delay: idx * 0.04, 
+                    duration: 0.3, 
+                    ease: [0.4, 0, 0.2, 1]
+                  }}
                   className="rounded-3xl overflow-hidden shadow-lg shadow-black/5 glass dark:glass-dark"
                 >
                   {/* Card Header */}
@@ -645,20 +649,36 @@ export function MessMenu() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-semibold text-foreground/40">{items.length} items</span>
-                      <ChevronDown
-                        className={`h-4 w-4 text-foreground/40 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
-                      />
+                      <motion.div
+                        animate={{ rotate: isExpanded ? 180 : 0 }}
+                        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                      >
+                        <ChevronDown className="h-4 w-4 text-foreground/40" />
+                      </motion.div>
                     </div>
                   </div>
 
                   {/* Dropdown */}
-                  <AnimatePresence>
+                  <AnimatePresence initial={false}>
                     {isExpanded && (
                       <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2, ease: "easeInOut" }}
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ 
+                          opacity: 1, 
+                          height: "auto",
+                          transition: {
+                            height: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
+                            opacity: { duration: 0.2, ease: "easeOut" }
+                          }
+                        }}
+                        exit={{ 
+                          opacity: 0, 
+                          height: 0,
+                          transition: {
+                            height: { duration: 0.25, ease: [0.4, 0, 0.2, 1] },
+                            opacity: { duration: 0.15, ease: "easeIn" }
+                          }
+                        }}
                         className="overflow-hidden"
                       >
                         <div className="border-t border-white/20 dark:border-white/8 bg-white/10 dark:bg-white/5 px-4 py-3">
@@ -666,9 +686,9 @@ export function MessMenu() {
                             {items.map((item, i) => (
                               <motion.div
                                 key={i}
-                                initial={{ opacity: 0, x: -6 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: i * 0.03, duration: 0.15 }}
+                                initial={{ opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: i * 0.02, duration: 0.2, ease: "easeOut" }}
                                 className="flex items-center gap-1.5 bg-white/30 dark:bg-white/8 rounded-xl px-2.5 py-1.5"
                               >
                                 <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 opacity-80" />
