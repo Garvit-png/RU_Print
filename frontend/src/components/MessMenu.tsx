@@ -46,7 +46,7 @@ const MENU: Record<string, Record<string, string[]>> = {
     "dinner": [
       "Tossed Salad",
       "Mix Dal Tarka",
-      "Soya Chaap(khana accha banalo bdsk)",
+      "Soya Chaap",
       "Sambar",
       "Rice",
       "Chapati"
