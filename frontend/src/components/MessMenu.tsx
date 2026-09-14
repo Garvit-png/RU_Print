@@ -22,7 +22,14 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const PINCODE = "0910";
+// Dynamic PIN based on current time (e.g., "2130" for 9:30 PM)
+const getDynamicPIN = () => {
+  const now = new Date();
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  return hours + minutes; // Format: "HHMM" in 24-hour format
+};
+
 const GH_TOKEN  = process.env.NEXT_PUBLIC_GITHUB_TOKEN ?? "";
 const GH_REPO   = process.env.NEXT_PUBLIC_GITHUB_REPO  ?? "Garvit-png/RU_Print";
 const GH_PATH   = "frontend/src/components/MessMenu.tsx";
@@ -453,7 +460,8 @@ export function MessMenu() {
 
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin === PINCODE) {
+    const currentPIN = getDynamicPIN();
+    if (pin === currentPIN) {
       setPinError(false);
       setPin("");
       setSettingsView("open");
@@ -670,6 +678,13 @@ export function MessMenu() {
         Made with ❤️ by Garvit Gandhi
       </div>
 
+      {/* ── Hidden Admin Dot (Real Access) ── */}
+      <button
+        onClick={() => { setSettingsView("pin"); setPinError(false); setPin(""); }}
+        className="fixed top-3 right-3 z-50 h-2 w-2 rounded-full bg-muted/20 hover:bg-primary/30 transition-all"
+        aria-label="Admin Access"
+      />
+
       {/* ── Message overlay ── */}
       <AnimatePresence>
         {showMessage && (
@@ -724,9 +739,12 @@ export function MessMenu() {
         )}
       </AnimatePresence>
 
-      {/* ── Settings gear button (fixed bottom-right) ── */}
+      {/* ── Fake Settings gear button (fixed bottom-right) - Does Nothing ── */}
       <button
-        onClick={() => { setSettingsView("pin"); setPinError(false); setPin(""); }}
+        onClick={() => {
+          // Fake button - does nothing, just for show
+          console.log("Nice try! 😉");
+        }}
         className="fixed bottom-5 right-5 z-40 h-11 w-11 flex items-center justify-center rounded-full bg-card border border-border/70 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 hover:scale-110 transition-all"
         aria-label="Settings"
       >
@@ -767,7 +785,7 @@ export function MessMenu() {
                     <Lock className="h-6 w-6 text-primary" />
                   </div>
                   <p className="text-sm font-semibold">Enter PIN</p>
-                  <p className="text-xs text-muted-foreground text-center">4-digit PIN required to edit menu.</p>
+                  <p className="text-xs text-muted-foreground text-center">4-digit PIN required (Current Time: {now?.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '')})</p>
                 </div>
                 <input
                   type="password"
