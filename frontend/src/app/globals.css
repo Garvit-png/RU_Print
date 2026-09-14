@@ -97,48 +97,7 @@
   }
 }
 
-/* ── Glassmorphism utilities (max optimized) ── */
-@layer utilities {
-  .glass {
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-  }
-
-  .glass-dark {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .glass-strong {
-    background: rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-  }
-
-  .dark .glass {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-  }
-
-  .dark .glass-strong {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-  }
-
-  /* Animated gradient background (static) */
-  .bg-mesh-light {
-    background: linear-gradient(135deg, #fff5e6 0%, #ffe8cc 40%, #fff0d6 100%);
-  }
-
-  .bg-mesh-dark {
-    background: linear-gradient(135deg, #1a1010 0%, #1f1515 40%, #1a1212 100%);
-  }
-}
+/* ─── no custom utilities needed ─── */
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
