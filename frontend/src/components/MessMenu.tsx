@@ -8,29 +8,9 @@ import {
   Utensils,
   ChevronDown,
   Sparkles,
-  Settings,
-  X,
-  Lock,
-  Save,
-  Plus,
-  Trash2,
   Mail,
   AlertTriangle,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-
-// Dynamic PIN based on current time (e.g., "2130" for 9:30 PM)
-const getDynamicPIN = () => {
-  const now = new Date();
-  const hours = String(now.getHours()).padStart(2, '0');
-  const minutes = String(now.getMinutes()).padStart(2, '0');
-  return hours + minutes; // Format: "HHMM" in 24-hour format
-};
-
-const GH_TOKEN  = process.env.NEXT_PUBLIC_GITHUB_TOKEN ?? "";
-const GH_REPO   = process.env.NEXT_PUBLIC_GITHUB_REPO  ?? "Garvit-png/RU_Print";
-const GH_PATH   = "frontend/src/components/MessMenu.tsx";
-const GH_BRANCH = "main";
 
 // ─── Mess Menu Data (Week: Mon 14 Sep – Sun 20 Sep 2026) ─────────────────────
 const MENU: Record<string, Record<string, string[]>> = {
@@ -51,7 +31,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Chaas",
       "Green Salad",
       "Soya Keema Matar",
-      "Daal",
+      "Dal Makhni",
       "Tamata Pacchadi",
       "Jeera Rice",
       "Chapati",
@@ -328,17 +308,6 @@ export function MessMenu() {
   const [expandedSlot, setExpandedSlot] = useState<string>("");
   const [showMessage, setShowMessage] = useState(false);
 
-  // ── Settings panel state ──────────────────────────────────────────────────
-  type SettingsView = "closed" | "pin" | "open";
-  const [settingsView, setSettingsView]   = useState<SettingsView>("closed");
-  const [pin, setPin]                     = useState("");
-  const [pinError, setPinError]           = useState(false);
-  const [isFakeLogin, setIsFakeLogin]     = useState(false); // Track if it's fake login attempt
-  const [editSlot, setEditSlot]           = useState<string>("breakfast");
-  const [editItems, setEditItems]         = useState<string[]>([]);
-  const [saveStatus, setSaveStatus]       = useState<"idle"|"saving"|"ok"|"err">("idle");
-  const [saveMsg, setSaveMsg]             = useState("");
-
   const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
   const [selectedDay, setSelectedDay] = useState<string>("");
 
@@ -424,128 +393,26 @@ export function MessMenu() {
     return getLiveSlot(now.getHours() * 60 + now.getMinutes());
   }, [now]);
 
-  // Today's actual day name (for edit restriction)
+  // Today's actual day name
   const todayDayName = dateOptions[0]?.day ?? "Monday";
   // Currently viewed day
   const viewingDay = selectedDay || todayDayName;
   const menuForDay = MENU[viewingDay] ?? null;
   const isViewingToday = viewingDay === todayDayName;
 
-  // ── Settings helpers ─────────────────────────────────────────────────────
-  const openSettings = (slot: string) => {
-    setEditSlot(slot);
-    setEditItems([...(MENU[todayDayName]?.[slot] ?? [])]);
-    setSaveStatus("idle");
-    setSaveMsg("");
-  };
-
-  const handlePinSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // If it's fake login, always show error
-    if (isFakeLogin) {
-      setPinError(true);
-      setPin("");
-      return;
-    }
-    
-    // Real admin login - check dynamic PIN
-    const currentPIN = getDynamicPIN();
-    if (pin === currentPIN) {
-      setPinError(false);
-      setPin("");
-      setSettingsView("open");
-      openSettings("breakfast");
-    } else {
-      setPinError(true);
-      setPin("");
-    }
-  };
-
-  const handleSlotChange = (slot: string) => {
-    openSettings(slot);
-  };
-
-  const handleSaveToGitHub = async () => {
-    setSaveStatus("saving");
-    setSaveMsg("");
-
-    // Build updated MENU object string — we patch the one slot being edited
-    const updatedMenu: typeof MENU = JSON.parse(JSON.stringify(MENU));
-    updatedMenu[todayDayName][editSlot] = editItems.filter(i => i.trim() !== "");
-
-    try {
-      // 1. Get current file SHA
-      const getRes = await fetch(
-        `https://api.github.com/repos/${GH_REPO}/contents/${GH_PATH}?ref=${GH_BRANCH}`,
-        { headers: { Authorization: `Bearer ${GH_TOKEN}`, Accept: "application/vnd.github+json" } }
-      );
-      if (!getRes.ok) throw new Error("Could not fetch file from GitHub.");
-      const fileData = await getRes.json();
-
-      // 2. Decode current content, replace MENU block
-      const currentContent: string = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ""))));
-      const menuStr = `const MENU: Record<string, Record<string, string[]>> = ${JSON.stringify(updatedMenu, null, 2)};`;
-      const newContent = currentContent.replace(
-        /const MENU: Record<string, Record<string, string\[\]>> = \{[\s\S]*?\n\};/,
-        menuStr
-      );
-
-      // 3. Commit
-      const today = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-      const putRes = await fetch(
-        `https://api.github.com/repos/${GH_REPO}/contents/${GH_PATH}`,
-        {
-          method: "PUT",
-          headers: { Authorization: `Bearer ${GH_TOKEN}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: `menu: update ${todayDayName} ${editSlot} — ${today}`,
-            content: btoa(unescape(encodeURIComponent(newContent))),
-            sha: fileData.sha,
-            branch: GH_BRANCH,
-          }),
-        }
-      );
-      if (!putRes.ok) {
-        const err = await putRes.json();
-        throw new Error(err.message ?? "GitHub commit failed.");
-      }
-      setSaveStatus("ok");
-      setSaveMsg("Saved! Vercel will redeploy in ~30s.");
-      // Patch local MENU too so UI updates instantly
-      MENU[todayDayName][editSlot] = [...editItems.filter(i => i.trim() !== "")];
-    } catch (err: any) {
-      setSaveStatus("err");
-      setSaveMsg(err.message ?? "Save failed.");
-    }
-  };
-
-  const closeSettings = () => {
-    setSettingsView("closed");
-    setPin("");
-    setPinError(false);
-    setSaveStatus("idle");
-    setIsFakeLogin(false);
-  };
-
   // Show skeleton while hydrating — avoids blank/loading screen on first render
   if (!now) return (
     <div className="min-h-screen w-full bg-mesh-light dark:bg-mesh-dark flex flex-col items-center pt-10 gap-4 px-4">
       <div className="w-full max-w-md space-y-4">
-        <div className="h-8 w-48 rounded-2xl bg-white/30 dark:bg-white/10 animate-pulse" />
+        <div className="h-8 w-48 rounded-2xl bg-white/30 dark:bg-white/10" />
         {[1,2,3,4].map(i => (
-          <div key={i} className="h-20 w-full rounded-3xl bg-white/20 dark:bg-white/5 animate-pulse" />
+          <div key={i} className="h-20 w-full rounded-3xl bg-white/20 dark:bg-white/5" />
         ))}
       </div>
     </div>
   );
   return (
     <div className="min-h-screen w-full bg-mesh-light dark:bg-mesh-dark text-foreground flex flex-col items-center justify-start pb-16 relative overflow-hidden">
-
-      {/* ── Floating background orbs (optimized) ── */}
-      <div className="orb w-64 h-64 bg-primary/25 dark:bg-primary/15 top-[-50px] left-[-50px]" style={{ animationDelay: "0s" }} />
-      <div className="orb w-56 h-56 bg-amber-200/40 dark:bg-amber-900/15 bottom-[15%] right-[-40px]" style={{ animationDelay: "6s" }} />
-
       <div className="w-full max-w-md px-4 py-5 flex flex-col gap-4 relative z-10">
 
         {/* ── Header ── */}
@@ -564,18 +431,18 @@ export function MessMenu() {
               {!isViewingToday && (
                 <button
                   onClick={() => setSelectedDay(todayDayName)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold glass dark:glass-dark text-primary hover:bg-primary/10 transition-all active:scale-95"
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold glass dark:glass-dark text-primary hover:bg-primary/10 transition-colors"
                 >
                   Today
                 </button>
               )}
               <button
                 onClick={() => setShowMessage(true)}
-                className="p-2.5 rounded-2xl glass dark:glass-dark text-destructive hover:bg-destructive/10 transition-all hover:scale-105 active:scale-95 flex items-center justify-center relative shadow-sm"
+                className="p-2.5 rounded-2xl glass dark:glass-dark text-destructive hover:bg-destructive/10 transition-colors flex items-center justify-center relative shadow-sm"
                 aria-label="Important Message"
               >
                 <Mail className="h-4.5 w-4.5" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive border-2 border-white/60 dark:border-white/20 animate-pulse" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive border-2 border-white/60 dark:border-white/20" />
               </button>
             </div>
           </div>
@@ -622,15 +489,8 @@ export function MessMenu() {
               const items = menuForDay[key] ?? [];
 
               return (
-                <motion.div
+                <div
                   key={key}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ 
-                    delay: idx * 0.04, 
-                    duration: 0.3, 
-                    ease: [0.4, 0, 0.2, 1]
-                  }}
                   className="rounded-3xl overflow-hidden shadow-lg shadow-black/5 glass dark:glass-dark"
                 >
                   {/* Card Header */}
@@ -649,58 +509,29 @@ export function MessMenu() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-semibold text-foreground/40">{items.length} items</span>
-                      <motion.div
-                        animate={{ rotate: isExpanded ? 180 : 0 }}
-                        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                      >
-                        <ChevronDown className="h-4 w-4 text-foreground/40" />
-                      </motion.div>
+                      <ChevronDown
+                        className={`h-4 w-4 text-foreground/40 ${isExpanded ? "rotate-180" : ""}`}
+                      />
                     </div>
                   </div>
 
                   {/* Dropdown */}
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ 
-                          opacity: 1, 
-                          height: "auto",
-                          transition: {
-                            height: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
-                            opacity: { duration: 0.2, ease: "easeOut" }
-                          }
-                        }}
-                        exit={{ 
-                          opacity: 0, 
-                          height: 0,
-                          transition: {
-                            height: { duration: 0.25, ease: [0.4, 0, 0.2, 1] },
-                            opacity: { duration: 0.15, ease: "easeIn" }
-                          }
-                        }}
-                        className="overflow-hidden"
-                      >
-                        <div className="border-t border-white/20 dark:border-white/8 bg-white/10 dark:bg-white/5 px-4 py-3">
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {items.map((item, i) => (
-                              <motion.div
-                                key={i}
-                                initial={{ opacity: 0, y: -4 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: i * 0.02, duration: 0.2, ease: "easeOut" }}
-                                className="flex items-center gap-1.5 bg-white/30 dark:bg-white/8 rounded-xl px-2.5 py-1.5"
-                              >
-                                <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 opacity-80" />
-                                <span className="text-[11px] font-semibold text-foreground/85 leading-tight">{item}</span>
-                              </motion.div>
-                            ))}
+                  {isExpanded && (
+                    <div className="border-t border-white/20 dark:border-white/8 bg-white/10 dark:bg-white/5 px-4 py-3">
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {items.map((item, i) => (
+                          <div
+                            key={i}
+                            className="flex items-center gap-1.5 bg-white/30 dark:bg-white/8 rounded-xl px-2.5 py-1.5"
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 opacity-80" />
+                            <span className="text-[11px] font-semibold text-foreground/85 leading-tight">{item}</span>
                           </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               );
             })
           )}
@@ -712,212 +543,36 @@ export function MessMenu() {
         Made with ❤️ by Garvit Gandhi
       </div>
 
-      {/* ── Hidden Admin Dot (Real Access) ── */}
-      <button
-        onClick={() => { setSettingsView("pin"); setPinError(false); setPin(""); setIsFakeLogin(false); }}
-        className="fixed top-3 right-3 z-50 h-2 w-2 rounded-full bg-transparent"
-        aria-label="Admin Access"
-      />
-
       {/* ── Message overlay ── */}
-      <AnimatePresence>
-        {showMessage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-md p-4"
-            onClick={() => setShowMessage(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ 
-                opacity: 1, 
-                scale: 1, 
-                y: 0,
-                boxShadow: [
-                  "0px 0px 0px 0px rgba(204, 0, 51, 0)",
-                  "0px 0px 60px 20px rgba(204, 0, 51, 0.35)",
-                  "0px 25px 50px -12px rgba(0, 0, 0, 0.3)"
-                ]
-              }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              transition={{ 
-                default: { type: "spring", damping: 25, stiffness: 300 },
-                boxShadow: { duration: 1.2, ease: "easeOut", delay: 0.1 }
-              }}
-              className="w-full max-w-sm glass-strong dark:glass rounded-3xl overflow-hidden relative border border-destructive/30"
-              onClick={e => e.stopPropagation()}
-            >
-              <div className="bg-destructive/10 p-6 flex flex-col items-center justify-center gap-3">
-                <div className="p-4 bg-destructive/20 rounded-full text-destructive animate-bounce">
-                  <AlertTriangle className="h-8 w-8" />
-                </div>
-                <h3 className="font-extrabold text-lg text-foreground">Menu Update</h3>
-              </div>
-              <div className="p-6 space-y-4">
-                <p className="text-sm text-foreground/60 leading-relaxed text-center font-medium">
-                  No message right now 
-                  <br/><br/>
-                  <span className="text-destructive font-bold">Enjoy</span>
-                </p>
-                <button
-                  onClick={() => setShowMessage(false)}
-                  className="w-full h-12 rounded-2xl bg-destructive text-white font-bold text-sm hover:bg-destructive/90 transition-colors active:scale-[0.98]"
-                >
-                  Close
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Fake Settings gear (fixed bottom-right) ── */}
-      <button
-        onClick={() => { 
-          setSettingsView("pin"); 
-          setPinError(false); 
-          setPin(""); 
-          setIsFakeLogin(true);
-        }}
-        className="fixed bottom-5 right-5 z-40 h-11 w-11 flex items-center justify-center rounded-full glass dark:glass-dark shadow-lg shadow-black/10 text-foreground/50 hover:text-primary hover:scale-110 transition-all active:scale-95"
-        aria-label="Settings"
-      >
-        <Settings className="h-5 w-5" />
-      </button>
-
-      {/* ── Settings overlay ── */}
-      {settingsView !== "closed" && (
+      {showMessage && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-md"
-          onClick={closeSettings}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-md p-4"
+          onClick={() => setShowMessage(false)}
         >
-          <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="w-full max-w-md glass-strong dark:glass rounded-t-3xl overflow-hidden flex flex-col border-t border-x border-white/30 dark:border-white/10"
-            style={{ maxHeight: "calc(100dvh - 60px)" }}
+          <div
+            className="w-full max-w-sm glass-strong dark:glass rounded-3xl overflow-hidden relative border border-destructive/30"
             onClick={e => e.stopPropagation()}
           >
-            {/* Panel header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/20 dark:border-white/8 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-xl bg-primary/15">
-                  <Settings className="h-4 w-4 text-primary" />
-                </div>
-                <p className="text-sm font-bold">
-                  {settingsView === "pin" ? "Menu Settings" : `Today — ${todayDayName}`}
-                </p>
+            <div className="bg-destructive/10 p-6 flex flex-col items-center justify-center gap-3">
+              <div className="p-4 bg-destructive/20 rounded-full text-destructive">
+                <AlertTriangle className="h-8 w-8" />
               </div>
-              <button onClick={closeSettings} className="p-1.5 rounded-xl text-foreground/40 hover:text-foreground hover:bg-white/20 dark:hover:bg-white/10 transition-colors">
-                <X className="h-4 w-4" />
+              <h3 className="font-extrabold text-lg text-foreground">Menu Update</h3>
+            </div>
+            <div className="p-6 space-y-4">
+              <p className="text-sm text-foreground/60 leading-relaxed text-center font-medium">
+                No message right now 
+                <br/><br/>
+                <span className="text-destructive font-bold">Enjoy</span>
+              </p>
+              <button
+                onClick={() => setShowMessage(false)}
+                className="w-full h-12 rounded-2xl bg-destructive text-white font-bold text-sm hover:bg-destructive/90 transition-colors"
+              >
+                Close
               </button>
             </div>
-
-            {/* PIN screen */}
-            {settingsView === "pin" && (
-              <form onSubmit={handlePinSubmit} className="p-5 space-y-4 pb-8">
-                <div className="flex flex-col items-center gap-2 py-2">
-                  <div className="p-3 rounded-full bg-primary/10">
-                    <Lock className="h-6 w-6 text-primary" />
-                  </div>
-                  <p className="text-sm font-semibold">Enter PIN</p>
-                  <p className="text-xs text-foreground/50 text-center">4-digit PIN required to edit menu.</p>
-                </div>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  placeholder="• • • •"
-                  value={pin}
-                  onChange={e => { setPin(e.target.value.replace(/\D/g,"").slice(0,4)); setPinError(false); }}
-                  className="w-full h-12 text-center text-2xl tracking-[0.6em] font-mono rounded-2xl bg-white/30 dark:bg-white/10 border border-white/40 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-primary/40"
-                />
-                {pinError && (
-                  <p className="text-xs text-destructive text-center">Incorrect PIN. Try again.</p>
-                )}
-                <button type="submit" className="w-full h-11 rounded-2xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition-colors active:scale-[0.98]">
-                  Unlock
-                </button>
-              </form>
-            )}
-
-            {/* Edit screen */}
-            {settingsView === "open" && (
-              <div className="flex flex-col flex-1 overflow-hidden">
-                <div className="px-5 pt-4 pb-3 space-y-3 shrink-0 border-b border-white/20 dark:border-white/8">
-                  <div className="flex gap-1.5 overflow-x-auto pb-1">
-                    {["breakfast","lunch","snacks","dinner"].map(slot => (
-                      <button
-                        key={slot}
-                        onClick={() => handleSlotChange(slot)}
-                        className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
-                          editSlot === slot
-                            ? "bg-primary text-white shadow-md shadow-primary/30"
-                            : "bg-white/30 dark:bg-white/10 text-foreground/60 hover:text-foreground"
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
-                  <p className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wider mb-1">
-                    {todayDayName} — {editSlot} items
-                  </p>
-                  {editItems.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <input
-                        value={item}
-                        onChange={e => {
-                          const updated = [...editItems];
-                          updated[idx] = e.target.value;
-                          setEditItems(updated);
-                        }}
-                        className="flex-1 h-9 px-3 rounded-xl bg-white/30 dark:bg-white/10 border border-white/30 dark:border-white/10 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 text-foreground"
-                      />
-                      <button
-                        onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))}
-                        className="p-1.5 rounded-lg text-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    onClick={() => setEditItems([...editItems, ""])}
-                    className="flex items-center gap-1.5 text-xs text-primary font-semibold mt-1 px-1 py-1.5"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Add item
-                  </button>
-                </div>
-
-                <div className="px-5 pb-5 pt-3 border-t border-white/20 dark:border-white/8 shrink-0 space-y-2">
-                  {saveMsg && (
-                    <p className={`text-xs text-center font-medium ${saveStatus === "ok" ? "text-emerald-500" : "text-destructive"}`}>
-                      {saveMsg}
-                    </p>
-                  )}
-                  <button
-                    onClick={handleSaveToGitHub}
-                    disabled={saveStatus === "saving"}
-                    className="w-full h-11 rounded-2xl bg-primary text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60 hover:bg-primary/90 transition-colors active:scale-[0.98]"
-                  >
-                    {saveStatus === "saving" ? (
-                      <><span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Saving to GitHub…</>
-                    ) : (
-                      <><Save className="h-4 w-4" /> Save &amp; Deploy</>
-                    )}
-                  </button>
-                </div>
-              </div>
-            )}
-          </motion.div>
+          </div>
         </div>
       )}
     </div>

@@ -97,30 +97,27 @@
   }
 }
 
-/* ── Glassmorphism utilities (optimized) ── */
+/* ── Glassmorphism utilities (max optimized) ── */
 @layer utilities {
   .glass {
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(10px) saturate(150%);
-    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.25);
-    will-change: transform;
   }
 
   .glass-dark {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(10px) saturate(140%);
-    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    will-change: transform;
   }
 
   .glass-strong {
-    background: rgba(255, 255, 255, 0.28);
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.35);
-    will-change: transform;
   }
 
   .dark .glass {
@@ -133,37 +130,13 @@
     border: 1px solid rgba(255, 255, 255, 0.16);
   }
 
-  /* Animated gradient background (optimized) */
+  /* Animated gradient background (static) */
   .bg-mesh-light {
-    background:
-      radial-gradient(ellipse at 20% 10%, rgba(204, 0, 51, 0.12) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 20%, rgba(255, 180, 100, 0.15) 0%, transparent 45%),
-      radial-gradient(ellipse at 50% 80%, rgba(255, 220, 160, 0.18) 0%, transparent 55%),
-      linear-gradient(135deg, #fff5e6 0%, #ffe8cc 40%, #fff0d6 100%);
+    background: linear-gradient(135deg, #fff5e6 0%, #ffe8cc 40%, #fff0d6 100%);
   }
 
   .bg-mesh-dark {
-    background:
-      radial-gradient(ellipse at 15% 15%, rgba(204, 0, 51, 0.18) 0%, transparent 45%),
-      radial-gradient(ellipse at 85% 25%, rgba(180, 60, 40, 0.14) 0%, transparent 40%),
-      radial-gradient(ellipse at 50% 85%, rgba(100, 20, 10, 0.20) 0%, transparent 50%),
-      linear-gradient(135deg, #1a1010 0%, #1f1515 40%, #1a1212 100%);
-  }
-
-  /* Floating orbs animation (optimized) */
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(50px);
-    opacity: 0.4;
-    animation: float-orb 12s ease-in-out infinite;
-    pointer-events: none;
-    will-change: transform;
-  }
-
-  @keyframes float-orb {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50%       { transform: translate3d(0, -15px, 0) scale(1.03); }
+    background: linear-gradient(135deg, #1a1010 0%, #1f1515 40%, #1a1212 100%);
   }
 }
 
