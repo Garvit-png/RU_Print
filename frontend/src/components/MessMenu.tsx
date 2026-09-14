@@ -382,6 +382,7 @@ export function MessMenu() {
   const [settingsView, setSettingsView]   = useState<SettingsView>("closed");
   const [pin, setPin]                     = useState("");
   const [pinError, setPinError]           = useState(false);
+  const [isFakeLogin, setIsFakeLogin]     = useState(false); // Track if it's fake login attempt
   const [editSlot, setEditSlot]           = useState<string>("breakfast");
   const [editItems, setEditItems]         = useState<string[]>([]);
   const [saveStatus, setSaveStatus]       = useState<"idle"|"saving"|"ok"|"err">("idle");
@@ -399,6 +400,50 @@ export function MessMenu() {
   }, [now?.getDate()]);
 
   useEffect(() => {}, []);  // kept for compat
+
+  // Disable console and developer tools detection
+  useEffect(() => {
+    // Disable right-click
+    const handleContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      return false;
+    };
+
+    // Disable F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+        (e.ctrlKey && e.key === 'U')
+      ) {
+        e.preventDefault();
+        return false;
+      }
+    };
+
+    // Disable console
+    if (typeof window !== 'undefined') {
+      // Clear console periodically
+      const clearConsoleInterval = setInterval(() => {
+        console.clear();
+      }, 1000);
+
+      // Override console methods
+      const noop = () => {};
+      ['log', 'debug', 'info', 'warn', 'error'].forEach((method) => {
+        (console as any)[method] = noop;
+      });
+
+      document.addEventListener('contextmenu', handleContextMenu);
+      document.addEventListener('keydown', handleKeyDown);
+
+      return () => {
+        clearInterval(clearConsoleInterval);
+        document.removeEventListener('contextmenu', handleContextMenu);
+        document.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+  }, []);
 
   // Clock tick every minute (not every second) to reduce renders
   useEffect(() => {
@@ -460,6 +505,15 @@ export function MessMenu() {
 
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // If it's fake login, always show error
+    if (isFakeLogin) {
+      setPinError(true);
+      setPin("");
+      return;
+    }
+    
+    // Real admin login - check dynamic PIN
     const currentPIN = getDynamicPIN();
     if (pin === currentPIN) {
       setPinError(false);
@@ -535,6 +589,7 @@ export function MessMenu() {
     setPin("");
     setPinError(false);
     setSaveStatus("idle");
+    setIsFakeLogin(false);
   };
 
   // Show skeleton while hydrating — avoids blank/loading screen on first render
@@ -680,7 +735,7 @@ export function MessMenu() {
 
       {/* ── Hidden Admin Dot (Real Access) ── */}
       <button
-        onClick={() => { setSettingsView("pin"); setPinError(false); setPin(""); }}
+        onClick={() => { setSettingsView("pin"); setPinError(false); setPin(""); setIsFakeLogin(false); }}
         className="fixed top-3 right-3 z-50 h-2 w-2 rounded-full bg-muted/20 hover:bg-primary/30 transition-all"
         aria-label="Admin Access"
       />
@@ -739,11 +794,13 @@ export function MessMenu() {
         )}
       </AnimatePresence>
 
-      {/* ── Fake Settings gear button (fixed bottom-right) - Does Nothing ── */}
+      {/* ── Fake Settings gear button (fixed bottom-right) - Always Shows Wrong Password ── */}
       <button
-        onClick={() => {
-          // Fake button - does nothing, just for show
-          console.log("Nice try! 😉");
+        onClick={() => { 
+          setSettingsView("pin"); 
+          setPinError(false); 
+          setPin(""); 
+          setIsFakeLogin(true); // Mark as fake login
         }}
         className="fixed bottom-5 right-5 z-40 h-11 w-11 flex items-center justify-center rounded-full bg-card border border-border/70 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 hover:scale-110 transition-all"
         aria-label="Settings"
@@ -785,7 +842,7 @@ export function MessMenu() {
                     <Lock className="h-6 w-6 text-primary" />
                   </div>
                   <p className="text-sm font-semibold">Enter PIN</p>
-                  <p className="text-xs text-muted-foreground text-center">4-digit PIN required (Current Time: {now?.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '')})</p>
+                  <p className="text-xs text-muted-foreground text-center">4-digit PIN required to edit menu.</p>
                 </div>
                 <input
                   type="password"
