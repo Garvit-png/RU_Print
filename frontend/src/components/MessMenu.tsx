@@ -16,7 +16,7 @@ import {
 const MENU: Record<string, Record<string, string[]>> = {
   "Monday": {
     "breakfast": [
-      "Banana",
+      "Hello",
       "Maccaroni",
       "Muesli",
       "Kanda Poha",
