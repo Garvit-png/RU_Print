@@ -64,12 +64,12 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Tea (D)"
     ],
     "dinner": [
-      "Tossed Salad(bakri banado🐐)",
-      "Mix Dal Tarka(loose motion🤮)",
-      "Soya Chaap(khana accha banalo bdsk)",
-      "Sambar(cheel ka mut)",
+      "Tossed Salad",
+      "Mix Dal Tarka",
+      "Soya Chaap",
+      "Sambar",
       "Rice",
-      "Chapati❌ Flying Disc🥏"
+      "Chapati"
     ]
   },
   "Tuesday": {
