@@ -7,10 +7,7 @@ import {
   Croissant,
   Utensils,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Sparkles,
-  CheckCircle2,
   Settings,
   X,
   Lock,
@@ -548,52 +545,67 @@ export function MessMenu() {
 
   // Show skeleton while hydrating — avoids blank/loading screen on first render
   if (!now) return (
-    <div className="min-h-screen w-full bg-background flex flex-col items-center pt-8 gap-4 px-4">
+    <div className="min-h-screen w-full bg-mesh-light dark:bg-mesh-dark flex flex-col items-center pt-10 gap-4 px-4">
       <div className="w-full max-w-md space-y-4">
-        <div className="h-8 w-48 rounded-xl bg-muted/50 animate-pulse" />
+        <div className="h-8 w-48 rounded-2xl bg-white/30 dark:bg-white/10 animate-pulse" />
         {[1,2,3,4].map(i => (
-          <div key={i} className="h-20 w-full rounded-2xl bg-muted/40 animate-pulse" />
+          <div key={i} className="h-20 w-full rounded-3xl bg-white/20 dark:bg-white/5 animate-pulse" />
         ))}
       </div>
     </div>
   );
   return (
-    <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
-      <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
+    <div className="min-h-screen w-full bg-mesh-light dark:bg-mesh-dark text-foreground flex flex-col items-center justify-start pb-16 relative overflow-hidden">
+
+      {/* ── Floating background orbs ── */}
+      <div className="orb w-72 h-72 bg-primary/30 dark:bg-primary/20 top-[-60px] left-[-60px]" style={{ animationDelay: "0s" }} />
+      <div className="orb w-56 h-56 bg-orange-300/40 dark:bg-orange-800/25 top-[30%] right-[-40px]" style={{ animationDelay: "3s" }} />
+      <div className="orb w-64 h-64 bg-amber-200/50 dark:bg-amber-900/20 bottom-[10%] left-[-30px]" style={{ animationDelay: "5s" }} />
+
+      <div className="w-full max-w-md px-4 py-5 flex flex-col gap-4 relative z-10">
 
         {/* ── Header ── */}
-        <header className="pb-3 border-b border-border/40 space-y-3">
-          <div className="flex items-center justify-between">
+        <header className="space-y-4">
+          {/* Top bar */}
+          <div className="glass dark:glass-dark rounded-3xl px-5 py-4 flex items-center justify-between shadow-lg shadow-black/5">
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Mess Schedule · {viewingDay}
+              <span className="text-[10px] font-bold uppercase tracking-widest text-foreground/50">
+                Mess Schedule
               </span>
-              <span className="text-lg font-extrabold text-foreground">
-                {isViewingToday ? "Today" : viewingDay}
+              <span className="text-xl font-extrabold text-foreground leading-tight">
+                {isViewingToday ? (
+                  <span className="flex items-center gap-2">
+                    Today
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary uppercase tracking-wider">
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                      Live
+                    </span>
+                  </span>
+                ) : viewingDay}
               </span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               {!isViewingToday && (
                 <button
                   onClick={() => setSelectedDay(todayDayName)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold glass dark:glass-dark text-primary hover:bg-primary/10 transition-all active:scale-95"
                 >
-                  Go to Today
+                  Today
                 </button>
               )}
               <button
                 onClick={() => setShowMessage(true)}
-                className="p-2 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-all hover:scale-105 active:scale-95 flex items-center justify-center relative shadow-sm"
+                className="p-2.5 rounded-2xl glass dark:glass-dark text-destructive hover:bg-destructive/10 transition-all hover:scale-105 active:scale-95 flex items-center justify-center relative shadow-sm"
                 aria-label="Important Message"
               >
-                <Mail className="h-5 w-5" />
-                <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-destructive border-2 border-background animate-pulse" />
+                <Mail className="h-4.5 w-4.5" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive border-2 border-white/60 dark:border-white/20 animate-pulse" />
               </button>
             </div>
           </div>
 
           {/* Day-of-week picker */}
-          <div className="flex gap-1.5">
+          <div className="glass dark:glass-dark rounded-3xl p-2 flex gap-1 shadow-lg shadow-black/5">
             {WEEK_DAYS.map(day => {
               const isSelected = day === viewingDay;
               const isToday = day === todayDayName;
@@ -602,15 +614,15 @@ export function MessMenu() {
                 <button
                   key={day}
                   onClick={() => { setSelectedDay(day); setExpandedSlot(""); }}
-                  className={`flex-1 flex flex-col items-center gap-0.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 rounded-2xl text-[11px] font-bold transition-all duration-200 ${
                     isSelected
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                      ? "bg-primary text-white shadow-md shadow-primary/30"
+                      : "text-foreground/60 hover:text-foreground hover:bg-white/30 dark:hover:bg-white/10"
                   }`}
                 >
                   <span>{shortLabel}</span>
                   {isToday && (
-                    <span className={`h-1 w-1 rounded-full ${isSelected ? "bg-primary-foreground" : "bg-primary"}`} />
+                    <span className={`h-1 w-1 rounded-full transition-colors ${isSelected ? "bg-white/80" : "bg-primary"}`} />
                   )}
                 </button>
               );
@@ -621,61 +633,93 @@ export function MessMenu() {
         {/* ── Meal Cards ── */}
         <div className="flex flex-col gap-3">
           {!menuForDay ? (
-            <div className="p-10 rounded-3xl border border-dashed border-border bg-card/40 text-center space-y-2">
-              <Sparkles className="h-9 w-9 text-primary mx-auto opacity-60" />
-              <h4 className="font-bold text-base">Soon to be updated</h4>
-              <p className="text-xs text-muted-foreground">
+            <div className="glass dark:glass-dark p-10 rounded-3xl text-center space-y-3 shadow-lg shadow-black/5">
+              <Sparkles className="h-10 w-10 text-primary mx-auto opacity-70" />
+              <h4 className="font-extrabold text-base">Coming Soon</h4>
+              <p className="text-xs text-foreground/50">
                 Menu for {viewingDay} will be uploaded soon.
               </p>
             </div>
           ) : (
-            MEAL_SLOTS.map(({ key, label, time, icon: Icon, color }) => {
+            MEAL_SLOTS.map(({ key, label, time, icon: Icon, color }, idx) => {
               const isExpanded = expandedSlot === key;
-
+              const isActive = isViewingToday && activeMealSlot === key;
               const items = menuForDay[key] ?? [];
 
               return (
-                <div
+                <motion.div
                   key={key}
-                  className="rounded-2xl overflow-hidden border border-border/60 bg-card/80"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.07, duration: 0.35, ease: "easeOut" }}
+                  className={`rounded-3xl overflow-hidden shadow-lg transition-all duration-200 ${
+                    isActive
+                      ? "shadow-primary/20 ring-1 ring-primary/30"
+                      : "shadow-black/5"
+                  } glass dark:glass-dark`}
                 >
+                  {/* Active meal glow strip */}
+                  {isActive && (
+                    <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-primary to-transparent opacity-70" />
+                  )}
+
                   {/* Card Header */}
                   <div
                     onClick={() => setExpandedSlot(isExpanded ? "" : key)}
-                    className="w-full p-4 flex items-center justify-between cursor-pointer select-none"
+                    className="w-full px-4 py-3.5 flex items-center justify-between cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-xl bg-muted/60 ${color}`}>
+                      <div className={`p-2.5 rounded-2xl bg-white/40 dark:bg-white/10 shadow-sm ${color}`}>
                         <Icon className="h-5 w-5" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="font-extrabold text-base">{label}</h4>
-
+                          <h4 className="font-extrabold text-sm">{label}</h4>
+                          {isActive && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary uppercase tracking-wider">Now</span>
+                          )}
                         </div>
-                        <span className="text-xs text-muted-foreground">{time}</span>
+                        <span className="text-[11px] text-foreground/50">{time}</span>
                       </div>
                     </div>
-
-                    <ChevronDown
-                      className={`h-5 w-5 text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
-                    />
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-semibold text-foreground/40">{items.length} items</span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-foreground/40 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
+                      />
+                    </div>
                   </div>
 
                   {/* Dropdown */}
-                  {isExpanded && (
-                    <div className="border-t border-border/40 bg-muted/20 px-4 py-3">
-                      <ul className="space-y-2">
-                        {items.map((item, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs font-semibold text-foreground/90">
-                            <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25, ease: "easeInOut" }}
+                        className="overflow-hidden"
+                      >
+                        <div className="border-t border-white/20 dark:border-white/8 bg-white/10 dark:bg-white/5 px-4 py-3">
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {items.map((item, i) => (
+                              <motion.div
+                                key={i}
+                                initial={{ opacity: 0, x: -8 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: i * 0.04, duration: 0.2 }}
+                                className="flex items-center gap-1.5 bg-white/30 dark:bg-white/8 rounded-xl px-2.5 py-1.5"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 opacity-80" />
+                                <span className="text-[11px] font-semibold text-foreground/85 leading-tight">{item}</span>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })
           )}
@@ -683,14 +727,14 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="mt-6 text-xs font-medium text-muted-foreground/80 tracking-wide text-center">
+      <div className="mt-4 text-[11px] font-semibold text-foreground/40 tracking-wide text-center relative z-10">
         Made with ❤️ by Garvit Gandhi
       </div>
 
       {/* ── Hidden Admin Dot (Real Access) ── */}
       <button
         onClick={() => { setSettingsView("pin"); setPinError(false); setPin(""); setIsFakeLogin(false); }}
-        className="fixed top-3 right-3 z-50 h-2 w-2 rounded-full bg-muted/20 hover:bg-primary/30 transition-all"
+        className="fixed top-3 right-3 z-50 h-2 w-2 rounded-full bg-transparent"
         aria-label="Admin Access"
       />
 
@@ -701,7 +745,7 @@ export function MessMenu() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-md p-4"
             onClick={() => setShowMessage(false)}
           >
             <motion.div
@@ -711,17 +755,17 @@ export function MessMenu() {
                 scale: 1, 
                 y: 0,
                 boxShadow: [
-                  "0px 0px 0px 0px rgba(220, 38, 38, 0)",
-                  "0px 0px 60px 20px rgba(220, 38, 38, 0.5)",
-                  "0px 25px 50px -12px rgba(0, 0, 0, 0.25)"
+                  "0px 0px 0px 0px rgba(204, 0, 51, 0)",
+                  "0px 0px 60px 20px rgba(204, 0, 51, 0.35)",
+                  "0px 25px 50px -12px rgba(0, 0, 0, 0.3)"
                 ]
               }}
-              exit={{ opacity: 0, scale: 0.9, y: 20, boxShadow: "0px 0px 0px 0px rgba(220, 38, 38, 0)" }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
               transition={{ 
                 default: { type: "spring", damping: 25, stiffness: 300 },
                 boxShadow: { duration: 1.2, ease: "easeOut", delay: 0.1 }
               }}
-              className="w-full max-w-sm bg-card border-2 border-destructive/50 rounded-3xl overflow-hidden relative"
+              className="w-full max-w-sm glass-strong dark:glass rounded-3xl overflow-hidden relative border border-destructive/30"
               onClick={e => e.stopPropagation()}
             >
               <div className="bg-destructive/10 p-6 flex flex-col items-center justify-center gap-3">
@@ -731,14 +775,14 @@ export function MessMenu() {
                 <h3 className="font-extrabold text-lg text-foreground">Menu Update</h3>
               </div>
               <div className="p-6 space-y-4">
-                <p className="text-sm text-muted-foreground leading-relaxed text-center font-medium">
+                <p className="text-sm text-foreground/60 leading-relaxed text-center font-medium">
                   No message right now 
                   <br/><br/>
                   <span className="text-destructive font-bold">Enjoy</span>
                 </p>
                 <button
                   onClick={() => setShowMessage(false)}
-                  className="w-full h-12 rounded-xl bg-destructive text-destructive-foreground font-bold text-sm hover:bg-destructive/90 transition-colors active:scale-[0.98]"
+                  className="w-full h-12 rounded-2xl bg-destructive text-white font-bold text-sm hover:bg-destructive/90 transition-colors active:scale-[0.98]"
                 >
                   Close
                 </button>
@@ -748,15 +792,15 @@ export function MessMenu() {
         )}
       </AnimatePresence>
 
-      {/* ── Fake Settings gear button (fixed bottom-right) - Always Shows Wrong Password ── */}
+      {/* ── Fake Settings gear (fixed bottom-right) ── */}
       <button
         onClick={() => { 
           setSettingsView("pin"); 
           setPinError(false); 
           setPin(""); 
-          setIsFakeLogin(true); // Mark as fake login
+          setIsFakeLogin(true);
         }}
-        className="fixed bottom-5 right-5 z-40 h-11 w-11 flex items-center justify-center rounded-full bg-card border border-border/70 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 hover:scale-110 transition-all"
+        className="fixed bottom-5 right-5 z-40 h-11 w-11 flex items-center justify-center rounded-full glass dark:glass-dark shadow-lg shadow-black/10 text-foreground/50 hover:text-primary hover:scale-110 transition-all active:scale-95"
         aria-label="Settings"
       >
         <Settings className="h-5 w-5" />
@@ -765,30 +809,34 @@ export function MessMenu() {
       {/* ── Settings overlay ── */}
       {settingsView !== "closed" && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-md"
           onClick={closeSettings}
         >
-          <div
-            className="w-full max-w-md bg-card border border-border rounded-t-3xl overflow-hidden flex flex-col"
+          <motion.div
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            className="w-full max-w-md glass-strong dark:glass rounded-t-3xl overflow-hidden flex flex-col border-t border-x border-white/30 dark:border-white/10"
             style={{ maxHeight: "calc(100dvh - 60px)" }}
             onClick={e => e.stopPropagation()}
           >
             {/* Panel header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-border/40 shrink-0">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/20 dark:border-white/8 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-primary/10">
+                <div className="p-1.5 rounded-xl bg-primary/15">
                   <Settings className="h-4 w-4 text-primary" />
                 </div>
                 <p className="text-sm font-bold">
                   {settingsView === "pin" ? "Menu Settings" : `Today — ${todayDayName}`}
                 </p>
               </div>
-              <button onClick={closeSettings} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
+              <button onClick={closeSettings} className="p-1.5 rounded-xl text-foreground/40 hover:text-foreground hover:bg-white/20 dark:hover:bg-white/10 transition-colors">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* PIN screen — no autoFocus to avoid keyboard pushing panel */}
+            {/* PIN screen */}
             {settingsView === "pin" && (
               <form onSubmit={handlePinSubmit} className="p-5 space-y-4 pb-8">
                 <div className="flex flex-col items-center gap-2 py-2">
@@ -796,7 +844,7 @@ export function MessMenu() {
                     <Lock className="h-6 w-6 text-primary" />
                   </div>
                   <p className="text-sm font-semibold">Enter PIN</p>
-                  <p className="text-xs text-muted-foreground text-center">4-digit PIN required to edit menu.</p>
+                  <p className="text-xs text-foreground/50 text-center">4-digit PIN required to edit menu.</p>
                 </div>
                 <input
                   type="password"
@@ -805,12 +853,12 @@ export function MessMenu() {
                   placeholder="• • • •"
                   value={pin}
                   onChange={e => { setPin(e.target.value.replace(/\D/g,"").slice(0,4)); setPinError(false); }}
-                  className="w-full h-12 text-center text-2xl tracking-[0.6em] font-mono rounded-xl bg-muted/40 border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full h-12 text-center text-2xl tracking-[0.6em] font-mono rounded-2xl bg-white/30 dark:bg-white/10 border border-white/40 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
                 {pinError && (
                   <p className="text-xs text-destructive text-center">Incorrect PIN. Try again.</p>
                 )}
-                <button type="submit" className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm">
+                <button type="submit" className="w-full h-11 rounded-2xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition-colors active:scale-[0.98]">
                   Unlock
                 </button>
               </form>
@@ -819,9 +867,7 @@ export function MessMenu() {
             {/* Edit screen */}
             {settingsView === "open" && (
               <div className="flex flex-col flex-1 overflow-hidden">
-                {/* Day + Slot selectors */}
-                <div className="px-5 pt-4 pb-3 space-y-3 shrink-0 border-b border-border/30">
-                  {/* Slot pills — today's day is fixed */}
+                <div className="px-5 pt-4 pb-3 space-y-3 shrink-0 border-b border-white/20 dark:border-white/8">
                   <div className="flex gap-1.5 overflow-x-auto pb-1">
                     {["breakfast","lunch","snacks","dinner"].map(slot => (
                       <button
@@ -829,8 +875,8 @@ export function MessMenu() {
                         onClick={() => handleSlotChange(slot)}
                         className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
                           editSlot === slot
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted/50 text-muted-foreground hover:text-foreground"
+                            ? "bg-primary text-white shadow-md shadow-primary/30"
+                            : "bg-white/30 dark:bg-white/10 text-foreground/60 hover:text-foreground"
                         }`}
                       >
                         {slot}
@@ -839,9 +885,8 @@ export function MessMenu() {
                   </div>
                 </div>
 
-                {/* Items list */}
                 <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
-                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                  <p className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wider mb-1">
                     {todayDayName} — {editSlot} items
                   </p>
                   {editItems.map((item, idx) => (
@@ -853,11 +898,11 @@ export function MessMenu() {
                           updated[idx] = e.target.value;
                           setEditItems(updated);
                         }}
-                        className="flex-1 h-9 px-3 rounded-xl bg-muted/40 border border-border/60 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 text-foreground"
+                        className="flex-1 h-9 px-3 rounded-xl bg-white/30 dark:bg-white/10 border border-white/30 dark:border-white/10 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 text-foreground"
                       />
                       <button
                         onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+                        className="p-1.5 rounded-lg text-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -871,8 +916,7 @@ export function MessMenu() {
                   </button>
                 </div>
 
-                {/* Save bar */}
-                <div className="px-5 pb-5 pt-3 border-t border-border/30 shrink-0 space-y-2">
+                <div className="px-5 pb-5 pt-3 border-t border-white/20 dark:border-white/8 shrink-0 space-y-2">
                   {saveMsg && (
                     <p className={`text-xs text-center font-medium ${saveStatus === "ok" ? "text-emerald-500" : "text-destructive"}`}>
                       {saveMsg}
@@ -881,10 +925,10 @@ export function MessMenu() {
                   <button
                     onClick={handleSaveToGitHub}
                     disabled={saveStatus === "saving"}
-                    className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                    className="w-full h-11 rounded-2xl bg-primary text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60 hover:bg-primary/90 transition-colors active:scale-[0.98]"
                   >
                     {saveStatus === "saving" ? (
-                      <><span className="h-4 w-4 rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground animate-spin" /> Saving to GitHub…</>
+                      <><span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Saving to GitHub…</>
                     ) : (
                       <><Save className="h-4 w-4" /> Save &amp; Deploy</>
                     )}
@@ -892,7 +936,7 @@ export function MessMenu() {
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
         </div>
       )}
     </div>
