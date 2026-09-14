@@ -352,7 +352,7 @@ export function MessMenu() {
 
   useEffect(() => {}, []);  // kept for compat
 
-  // Disable console and developer tools detection
+  // Disable console and developer tools detection (optimized)
   useEffect(() => {
     // Disable right-click
     const handleContextMenu = (e: MouseEvent) => {
@@ -372,28 +372,13 @@ export function MessMenu() {
       }
     };
 
-    // Disable console
-    if (typeof window !== 'undefined') {
-      // Clear console periodically
-      const clearConsoleInterval = setInterval(() => {
-        console.clear();
-      }, 1000);
+    document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('keydown', handleKeyDown);
 
-      // Override console methods
-      const noop = () => {};
-      ['log', 'debug', 'info', 'warn', 'error'].forEach((method) => {
-        (console as any)[method] = noop;
-      });
-
-      document.addEventListener('contextmenu', handleContextMenu);
-      document.addEventListener('keydown', handleKeyDown);
-
-      return () => {
-        clearInterval(clearConsoleInterval);
-        document.removeEventListener('contextmenu', handleContextMenu);
-        document.removeEventListener('keydown', handleKeyDown);
-      };
-    }
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   // Clock tick every minute (not every second) to reduce renders
@@ -557,10 +542,9 @@ export function MessMenu() {
   return (
     <div className="min-h-screen w-full bg-mesh-light dark:bg-mesh-dark text-foreground flex flex-col items-center justify-start pb-16 relative overflow-hidden">
 
-      {/* ── Floating background orbs ── */}
-      <div className="orb w-72 h-72 bg-primary/30 dark:bg-primary/20 top-[-60px] left-[-60px]" style={{ animationDelay: "0s" }} />
-      <div className="orb w-56 h-56 bg-orange-300/40 dark:bg-orange-800/25 top-[30%] right-[-40px]" style={{ animationDelay: "3s" }} />
-      <div className="orb w-64 h-64 bg-amber-200/50 dark:bg-amber-900/20 bottom-[10%] left-[-30px]" style={{ animationDelay: "5s" }} />
+      {/* ── Floating background orbs (optimized) ── */}
+      <div className="orb w-64 h-64 bg-primary/25 dark:bg-primary/15 top-[-50px] left-[-50px]" style={{ animationDelay: "0s" }} />
+      <div className="orb w-56 h-56 bg-amber-200/40 dark:bg-amber-900/15 bottom-[15%] right-[-40px]" style={{ animationDelay: "6s" }} />
 
       <div className="w-full max-w-md px-4 py-5 flex flex-col gap-4 relative z-10">
 
@@ -649,9 +633,9 @@ export function MessMenu() {
               return (
                 <motion.div
                   key={key}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.07, duration: 0.35, ease: "easeOut" }}
+                  transition={{ delay: idx * 0.05, duration: 0.25, ease: "easeOut" }}
                   className={`rounded-3xl overflow-hidden shadow-lg transition-all duration-200 ${
                     isActive
                       ? "shadow-primary/20 ring-1 ring-primary/30"
@@ -697,7 +681,7 @@ export function MessMenu() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: "easeInOut" }}
+                        transition={{ duration: 0.2, ease: "easeInOut" }}
                         className="overflow-hidden"
                       >
                         <div className="border-t border-white/20 dark:border-white/8 bg-white/10 dark:bg-white/5 px-4 py-3">
@@ -705,9 +689,9 @@ export function MessMenu() {
                             {items.map((item, i) => (
                               <motion.div
                                 key={i}
-                                initial={{ opacity: 0, x: -8 }}
+                                initial={{ opacity: 0, x: -6 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: i * 0.04, duration: 0.2 }}
+                                transition={{ delay: i * 0.03, duration: 0.15 }}
                                 className="flex items-center gap-1.5 bg-white/30 dark:bg-white/8 rounded-xl px-2.5 py-1.5"
                               >
                                 <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 opacity-80" />
