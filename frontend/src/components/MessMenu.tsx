@@ -540,8 +540,13 @@ export function MessMenu() {
     </div>
   );
   return (
-    <div className="min-h-screen w-full bg-mesh-light dark:bg-mesh-dark text-foreground flex flex-col items-center justify-start pb-16 relative">
-      <div className="w-full max-w-md px-4 py-5 flex flex-col gap-4 relative">{/* z-10 removed for performance */}
+    <div className="min-h-screen w-full bg-mesh-light dark:bg-mesh-dark text-foreground flex flex-col items-center justify-start pb-16 relative overflow-hidden">
+
+      {/* ── Floating background orbs (optimized) ── */}
+      <div className="orb w-64 h-64 bg-primary/25 dark:bg-primary/15 top-[-50px] left-[-50px]" style={{ animationDelay: "0s" }} />
+      <div className="orb w-56 h-56 bg-amber-200/40 dark:bg-amber-900/15 bottom-[15%] right-[-40px]" style={{ animationDelay: "6s" }} />
+
+      <div className="w-full max-w-md px-4 py-5 flex flex-col gap-4 relative z-10">
 
         {/* ── Header ── */}
         <header className="space-y-4">
@@ -552,15 +557,7 @@ export function MessMenu() {
                 Mess Schedule
               </span>
               <span className="text-xl font-extrabold text-foreground leading-tight">
-                {isViewingToday ? (
-                  <span className="flex items-center gap-2">
-                    Today
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary uppercase tracking-wider">
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                      Live
-                    </span>
-                  </span>
-                ) : viewingDay}
+                {isViewingToday ? "Today" : viewingDay}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -622,28 +619,16 @@ export function MessMenu() {
           ) : (
             MEAL_SLOTS.map(({ key, label, time, icon: Icon, color }, idx) => {
               const isExpanded = expandedSlot === key;
-              const isActive = isViewingToday && activeMealSlot === key;
               const items = menuForDay[key] ?? [];
 
               return (
-                <div
+                <motion.div
                   key={key}
-                  className={`rounded-3xl overflow-hidden shadow-lg transition-all duration-200 ${
-                    isActive
-                      ? "shadow-primary/20 ring-1 ring-primary/30"
-                      : "shadow-black/5"
-                  } glass dark:glass-dark`}
-                  style={{ 
-                    opacity: 0,
-                    transform: 'translateY(12px)',
-                    animation: `fadeInUp 0.25s ease-out ${idx * 0.05}s forwards`
-                  }}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.05, duration: 0.25, ease: "easeOut" }}
+                  className="rounded-3xl overflow-hidden shadow-lg shadow-black/5 glass dark:glass-dark"
                 >
-                  {/* Active meal glow strip */}
-                  {isActive && (
-                    <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-primary to-transparent opacity-70" />
-                  )}
-
                   {/* Card Header */}
                   <div
                     onClick={() => setExpandedSlot(isExpanded ? "" : key)}
@@ -654,12 +639,7 @@ export function MessMenu() {
                         <Icon className="h-5 w-5" />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-extrabold text-sm">{label}</h4>
-                          {isActive && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary uppercase tracking-wider">Now</span>
-                          )}
-                        </div>
+                        <h4 className="font-extrabold text-sm">{label}</h4>
                         <span className="text-[11px] text-foreground/50">{time}</span>
                       </div>
                     </div>
@@ -672,22 +652,35 @@ export function MessMenu() {
                   </div>
 
                   {/* Dropdown */}
-                  {isExpanded && (
-                    <div className="border-t border-white/20 dark:border-white/8 bg-white/10 dark:bg-white/5 px-4 py-3">
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {items.map((item, i) => (
-                          <div
-                            key={i}
-                            className="flex items-center gap-1.5 bg-white/30 dark:bg-white/8 rounded-xl px-2.5 py-1.5"
-                          >
-                            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 opacity-80" />
-                            <span className="text-[11px] font-semibold text-foreground/85 leading-tight">{item}</span>
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: "easeInOut" }}
+                        className="overflow-hidden"
+                      >
+                        <div className="border-t border-white/20 dark:border-white/8 bg-white/10 dark:bg-white/5 px-4 py-3">
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {items.map((item, i) => (
+                              <motion.div
+                                key={i}
+                                initial={{ opacity: 0, x: -6 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: i * 0.03, duration: 0.15 }}
+                                className="flex items-center gap-1.5 bg-white/30 dark:bg-white/8 rounded-xl px-2.5 py-1.5"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 opacity-80" />
+                                <span className="text-[11px] font-semibold text-foreground/85 leading-tight">{item}</span>
+                              </motion.div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })
           )}
@@ -695,7 +688,7 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="mt-4 text-[11px] font-semibold text-foreground/40 tracking-wide text-center">
+      <div className="mt-4 text-[11px] font-semibold text-foreground/40 tracking-wide text-center relative z-10">
         Made with ❤️ by Garvit Gandhi
       </div>
 
@@ -707,15 +700,35 @@ export function MessMenu() {
       />
 
       {/* ── Message overlay ── */}
-      {showMessage && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-fadeIn"
-          onClick={() => setShowMessage(false)}
-        >
-          <div
-            className="w-full max-w-sm glass-strong dark:glass rounded-3xl overflow-hidden border border-destructive/30 animate-scaleIn"
-            onClick={e => e.stopPropagation()}
+      <AnimatePresence>
+        {showMessage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-md p-4"
+            onClick={() => setShowMessage(false)}
           >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ 
+                opacity: 1, 
+                scale: 1, 
+                y: 0,
+                boxShadow: [
+                  "0px 0px 0px 0px rgba(204, 0, 51, 0)",
+                  "0px 0px 60px 20px rgba(204, 0, 51, 0.35)",
+                  "0px 25px 50px -12px rgba(0, 0, 0, 0.3)"
+                ]
+              }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              transition={{ 
+                default: { type: "spring", damping: 25, stiffness: 300 },
+                boxShadow: { duration: 1.2, ease: "easeOut", delay: 0.1 }
+              }}
+              className="w-full max-w-sm glass-strong dark:glass rounded-3xl overflow-hidden relative border border-destructive/30"
+              onClick={e => e.stopPropagation()}
+            >
               <div className="bg-destructive/10 p-6 flex flex-col items-center justify-center gap-3">
                 <div className="p-4 bg-destructive/20 rounded-full text-destructive animate-bounce">
                   <AlertTriangle className="h-8 w-8" />
@@ -735,10 +748,10 @@ export function MessMenu() {
                   Close
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Fake Settings gear (fixed bottom-right) ── */}
       <button
@@ -757,11 +770,15 @@ export function MessMenu() {
       {/* ── Settings overlay ── */}
       {settingsView !== "closed" && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-md"
           onClick={closeSettings}
         >
-          <div
-            className="w-full max-w-md glass-strong dark:glass rounded-t-3xl overflow-hidden flex flex-col border-t border-x border-white/30 dark:border-white/10 animate-slideUp"
+          <motion.div
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            className="w-full max-w-md glass-strong dark:glass rounded-t-3xl overflow-hidden flex flex-col border-t border-x border-white/30 dark:border-white/10"
             style={{ maxHeight: "calc(100dvh - 60px)" }}
             onClick={e => e.stopPropagation()}
           >
@@ -880,7 +897,7 @@ export function MessMenu() {
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
         </div>
       )}
     </div>
