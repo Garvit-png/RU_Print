@@ -35,7 +35,7 @@ const GH_REPO   = process.env.NEXT_PUBLIC_GITHUB_REPO  ?? "Garvit-png/RU_Print";
 const GH_PATH   = "frontend/src/components/MessMenu.tsx";
 const GH_BRANCH = "main";
 
-// ─── Mess Menu Data (Week: Mon 07 Sep – Sun 13 Sep 2026) ─────────────────────
+// ─── Mess Menu Data (Week: Mon 14 Sep – Sun 20 Sep 2026) ─────────────────────
 const MENU: Record<string, Record<string, string[]>> = {
   "Monday": {
     "breakfast": [
@@ -51,306 +51,97 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Mixed Crush",
-      "Green Salad",
-      "Chole Masale",
-      "Masaledar Baingan",
-      "Andhra Style Dal",
-      "Jeera Rice",
-      "Chapati",
-      "Sewai Kheer"
+      "Update Soon"
     ],
     "snacks": [
-      "Bread Pakora",
-      "Chutney",
-      "Cold Coffee",
-      "Tea (D)"
+      "Update Soon"
     ],
     "dinner": [
-      "Tossed Salad",
-      "Rajma Masala",
-      "Aloo Matar Dry",
-      "Pulusu",
-      "Rice",
-      "Chapati"
+      "Update Soon"
     ]
   },
   "Tuesday": {
     "breakfast": [
-      "Mix Fruits",
-      "Boiled Chana",
-      "Chocos",
-      "Plain Paratha",
-      "Bhaji",
-      "Hot Milk",
-      "Cold Milk (D)",
-      "Tea (D)",
-      "Coffee Powder",
-      "Bread/Butter/Jam"
+      "Update Soon"
     ],
     "lunch": [
-      "Jeera Raita",
-      "Mint Lachha Onion",
-      "Veg biriyani",
-      "Mirch Ka Salan",
-      "Karam Chutney",
-      "Dhaba Dal",
-      "Chapati",
-      "Gulab Jamun"
+      "Update Soon"
     ],
     "snacks": [
-      "Aloo Matar Puff",
-      "Ketchup",
-      "Hot Milk (D)",
-      "Tea (D)",
-      "Coffee Powder"
+      "Update Soon"
     ],
     "dinner": [
-      "Green Salad",
-      "Soya Chaap Masala",
-      "Moong-Massor Dal",
-      "Gokarkai Kura",
-      "Jeera Rice",
-      "Chapati",
-      "Gulab Jamun"
+      "Update Soon"
     ]
   },
   "Wednesday": {
     "breakfast": [
-      "Papaya",
-      "Masala Oats",
-      "Cornflakes",
-      "Pav",
-      "Missal",
-      "Hot Milk (D)",
-      "Cold Milk (D)",
-      "Tea (D)",
-      "Coffee Powder",
-      "Bread/Butter/Jam"
+      "Update Soon"
     ],
     "lunch": [
-      "Chach",
-      "Green Salad",
-      "Paneer Butter Masala",
-      "Mix Yellow Dal",
-      "Plain Rice",
-      "Chapati",
-      "Ice Cream"
+      "Update Soon"
     ],
     "snacks": [
-      "Jhal Muri",
-      "Cold Coffee",
-      "Tea (D)"
+      "Update Soon"
     ],
     "dinner": [
-      "Onion Lachha",
-      "Parwal Aloo Dry",
-      "Arhar Dal Tarka",
-      "Bendakai Kura",
-      "Plain Rice",
-      "Chapati"
+      "Update Soon"
     ]
   },
   "Thursday": {
     "breakfast": [
-      "Water Melon",
-      "Moong Sprout",
-      "Muesli",
-      "Ajwain Poori",
-      "Aloo Matar Sabji",
-      "Hot Milk (D)",
-      "Cold Milk (D)",
-      "Tea (D)",
-      "Coffee Powder",
-      "Bread/Butter/Jam"
+      "Update Soon"
     ],
     "lunch": [
-      "Aam Panna",
-      "Green Salad",
-      "Kadhi Pakora",
-      "Aloo Matar Capsicum",
-      "Sambar",
-      "Dhania Rice",
-      "Chapati",
-      "No desert"
+      "Update Soon"
     ],
     "snacks": [
-      "Samosa",
-      "Ketchup",
-      "Hot Milk (D)",
-      "Tea (D)",
-      "Coffee Powder"
+      "Update Soon"
     ],
     "dinner": [
-      "Cucumber Salad",
-      "Tofu Manchurian",
-      "Chole Punjabi",
-      "Yonkai Kura",
-      "Peas Rice",
-      "Chapati",
-      "Rice Kheer"
+      "Update Soon"
     ]
   },
   "Friday": {
     "breakfast": [
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪"
+      "Update Soon"
     ],
     "lunch": [
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪"
+      "Update Soon"
     ],
     "snacks": [
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪"
+      "Update Soon"
     ],
     "dinner": [
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪",
-      "𓆩☠︎︎𓆪 HACKED 𓆩☠︎︎𓆪"
+      "Update Soon"
     ]
   },
   "Saturday": {
     "breakfast": [
-      "Mix Fruits",
-      "Cornflakes",
-      "Sandwich",
-      "Veg Uttapam",
-      "Sambar & Chutney",
-      "Hot Milk (D)",
-      "Cold Milk (D)",
-      "Tea (D)",
-      "Coffee Powder",
-      "Bread/Butter/Jam"
+      "Update Soon"
     ],
     "lunch": [
-      "Salted Lassi",
-      "Cucumber-Carrot Salad",
-      "Lauki Kofta Curry",
-      "Arhar Dal Tarka",
-      "Dondakai",
-      "Ghee Rice",
-      "Chapati"
+      "Update Soon"
     ],
     "snacks": [
-      "Maggi",
-      "Hot Milk (D)",
-      "Tea (D)",
-      "Coffee Powder"
+      "Update Soon"
     ],
     "dinner": [
-      "Moong Sprout Salad",
-      "Kundru Aloo Chatpata",
-      "Gota Masoor",
-      "Beans Podi",
-      "Ghee Rice",
-      "Chapati",
-      "Choco Moose"
+      "Update Soon"
     ]
   },
   "Sunday": {
     "breakfast": [
-      "Papaya",
-      "Muesli",
-      "Dalia",
-      "Paneer - Pyaaz Aloo Paratha",
-      "Curd & Pickle",
-      "Cold/Hot Milk (D)",
-      "Tea (D)",
-      "Coffee Powder",
-      "Bread/Butter/Jam"
+      "Update Soon"
     ],
     "lunch": [
-      "Butter Milk",
-      "Lachha Onion",
-      "Dal Makhni",
-      "Mix Veg Bhaji",
-      "Sambar",
-      "Plain Rice",
-      "Poori",
-      "Besan Ladoo"
+      "Update Soon"
     ],
     "snacks": [
-      "Burger",
-      "Ketchup",
-      "Cold Coffee",
-      "Tea (D)",
-      "Coffee Powder"
+      "Update Soon"
     ],
     "dinner": [
-      "Cucumber Salad",
-      "Dhaba Dal",
-      "Makhana Matar",
-      "Rasam",
-      "Steamed Rice",
-      "Chapati"
+      "Update Soon"
     ]
   }
 };
