@@ -54,7 +54,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Chaas",
       "Green Salad",
       "Soya Keema Matar",
-      "Dal Makhni",
+      "Daal",
       "Tamata Pacchadi",
       "Jeera Rice",
       "Chapati",
