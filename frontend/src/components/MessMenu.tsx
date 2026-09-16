@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
+
 // ─── Mess Menu Data (Week: Mon 14 Sep – Sun 20 Sep 2026) ─────────────────────
 const MENU: Record<string, Record<string, string[]>> = {
   "Monday": {
@@ -286,6 +287,41 @@ const MENU: Record<string, Record<string, string[]>> = {
   }
 };
 
+// ─── Items that are served almost every day — shown plain ────────────────────
+const REGULAR_ITEMS = new Set([
+  // beverages
+  "hot milk", "cold milk", "tea", "coffee powder", "cold coffee",
+  // bread & spreads
+  "bread", "butter", "jam", "bread/butter/jam",
+  // salads & basics
+  "green salad", "tossed salad", "cucumber salad", "onion lachha",
+  "laccha pyaaz", "chana sprout salad", "moong sprout salad",
+  "cucumber-carrot salad",
+  // condiments / sides always present
+  "ketchup", "chutney", "green chutney", "pickle", "curd",
+  "sambar", "rasam",
+  // staples
+  "chapati", "rice", "plain rice", "steamed rice", "jeera rice",
+  "ghee rice", "dum pulao sada",
+]);
+
+function isRegular(item: string): boolean {
+  const lower = item.toLowerCase();
+  return (
+    REGULAR_ITEMS.has(lower) ||
+    lower.includes("milk") ||
+    lower.includes("tea") ||
+    lower.includes("bread") ||
+    lower.includes("chapati") ||
+    lower.includes("rice") ||
+    lower.includes("salad") ||
+    lower.includes("chutney") ||
+    lower.includes("ketchup") ||
+    lower.includes("rasam") ||
+    lower.includes("sambar")
+  );
+}
+
 const MEAL_SLOTS = [
   { key: "breakfast", label: "Breakfast", time: "07:30 - 09:30 AM", icon: Croissant, color: "text-amber-500", start: 450,  end: 570  },
   { key: "lunch",     label: "Lunch",     time: "12:00 - 02:30 PM", icon: Utensils,  color: "text-orange-500", start: 720,  end: 870  },
@@ -487,15 +523,35 @@ export function MessMenu() {
 
                   {/* Dropdown */}
                   {isExpanded && (
-                    <div className="border-t border-border/40 bg-muted/20 px-4 py-3">
-                      <ul className="space-y-2">
-                        {items.map((item, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs font-semibold text-foreground/90">
-                            <span className="h-4 w-4 text-primary shrink-0 mt-0.5">✓</span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
+                    <div className="border-t border-border/40 bg-muted/20 px-4 py-4 space-y-3">
+                      {/* Special items — shaded chips */}
+                      {items.filter(item => !isRegular(item)).length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {items.filter(item => !isRegular(item)).map((item, i) => (
+                            <span
+                              key={i}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/20 text-xs font-bold text-primary"
+                            >
+                              <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {/* Regular items — unshaded chips */}
+                      {items.filter(item => isRegular(item)).length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {items.filter(item => isRegular(item)).map((item, i) => (
+                            <span
+                              key={i}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground"
+                            >
+                              <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40 shrink-0" />
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
