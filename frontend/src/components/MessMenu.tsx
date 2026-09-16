@@ -522,38 +522,52 @@ export function MessMenu() {
                   </div>
 
                   {/* Dropdown */}
-                  {isExpanded && (
-                    <div className="border-t border-border/40 bg-muted/20 px-4 py-4 space-y-3">
-                      {/* Special items — shaded chips */}
-                      {items.filter(item => !isRegular(item)).length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                          {items.filter(item => !isRegular(item)).map((item, i) => (
-                            <span
-                              key={i}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/20 text-xs font-bold text-primary"
-                            >
-                              <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-                              {item}
-                            </span>
-                          ))}
+                  {isExpanded && (() => {
+                    const special = items.filter(item => !isRegular(item));
+                    const regular = items.filter(item => isRegular(item));
+                    return (
+                      <div className="border-t border-border/40 bg-muted/20 px-4 py-3">
+                        <div className="flex gap-3">
+
+                          {/* ── Left: Special items — shaded ── */}
+                          {special.length > 0 && (
+                            <div className="flex-1 flex flex-col gap-1.5">
+                              {special.map((item, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-primary/10 border border-primary/20 text-xs font-bold text-primary"
+                                >
+                                  <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* ── Vertical divider ── */}
+                          {special.length > 0 && regular.length > 0 && (
+                            <div className="w-px bg-border/40 self-stretch" />
+                          )}
+
+                          {/* ── Right: Regular items — unshaded ── */}
+                          {regular.length > 0 && (
+                            <div className="flex-1 flex flex-col gap-1.5">
+                              {regular.map((item, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground"
+                                >
+                                  <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30 shrink-0" />
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
                         </div>
-                      )}
-                      {/* Regular items — unshaded chips */}
-                      {items.filter(item => isRegular(item)).length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                          {items.filter(item => isRegular(item)).map((item, i) => (
-                            <span
-                              key={i}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground"
-                            >
-                              <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40 shrink-0" />
-                              {item}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    );
+                  })()}
                 </div>
               );
             })
