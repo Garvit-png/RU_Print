@@ -116,7 +116,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Pastry"
     ],
     "snacks": [
-      "Gol Gappe",
+      "Bread Pakora",
       "Ketchup",
       "Cold Coffee",
       "Tea (D)"
