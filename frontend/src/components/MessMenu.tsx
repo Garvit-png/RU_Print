@@ -601,14 +601,9 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <a
-        href="https://www.linkedin.com/in/garvit-gandhi-26321a362/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6 text-xs font-bold tracking-wide text-center hover:opacity-80 transition-opacity shiny-footer"
-      >
+      <span className="mt-6 text-xs font-bold tracking-wide text-center shiny-footer">
         Made with ❤️ by Garvit Gandhi
-      </a>
+      </span>
 
       {/* ── Share ── */}
       <div className="mt-16 mb-8 flex flex-col items-center gap-2">
@@ -643,34 +638,16 @@ export function MessMenu() {
       <style>{`
         .shiny-footer {
           background-image: linear-gradient(90deg,
-            hsl(345,100%,50%) 0%,
-            #fbbf24 35%,
-            hsl(345,100%,65%) 55%,
-            hsl(345,100%,50%) 100%
+            hsl(345,100%,40%) 0%,
+            #f59e0b 40%,
+            hsl(345,100%,55%) 60%,
+            hsl(345,100%,40%) 100%
           );
           background-size: 200% auto;
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
           animation: shine 2.5s linear infinite;
-        }
-        @media (prefers-color-scheme: dark) {
-          .shiny-footer {
-            background-image: linear-gradient(90deg,
-              hsl(345,100%,70%) 0%,
-              #fcd34d 35%,
-              hsl(345,100%,80%) 55%,
-              hsl(345,100%,70%) 100%
-            );
-          }
-        }
-        :is(.dark) .shiny-footer {
-          background-image: linear-gradient(90deg,
-            hsl(345,100%,70%) 0%,
-            #fcd34d 35%,
-            hsl(345,100%,80%) 55%,
-            hsl(345,100%,70%) 100%
-          );
         }
         @keyframes shine {
           0%   { background-position: 0% center; }
