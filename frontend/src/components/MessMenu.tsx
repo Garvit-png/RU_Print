@@ -410,14 +410,33 @@ export function MessMenu() {
   const menuForDay = MENU[viewingDay] ?? null;
   const isViewingToday = viewingDay === todayDayName;
 
-  // Skeleton
+  // Skeleton — same outer layout, only cards shimmer
   if (!now) return (
-    <div className="min-h-screen w-full bg-background flex flex-col items-center pt-8 gap-4 px-4">
-      <div className="w-full max-w-md space-y-4">
-        <div className="h-8 w-48 rounded-xl bg-muted/50" />
-        {[1,2,3,4].map(i => (
-          <div key={i} className="h-20 w-full rounded-2xl bg-muted/40" />
-        ))}
+    <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
+      <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
+        <header className="pb-3 border-b border-border/40 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <video
+                src="/From Klickpin.com- Reflective life lessons for busy days that bring color comfort and meaning to pin and keep forever-pin-id-1092404453387916830.mp4"
+                autoPlay loop muted playsInline
+                className="h-9 w-9 rounded-full object-cover shrink-0"
+              />
+              <span className="text-lg font-extrabold text-foreground">Today</span>
+            </div>
+          </div>
+          {/* Day picker placeholder */}
+          <div className="flex gap-1.5">
+            {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => (
+              <div key={d} className="flex-1 h-9 rounded-xl bg-muted/40" />
+            ))}
+          </div>
+        </header>
+        <div className="flex flex-col gap-3">
+          {[1,2,3,4].map(i => (
+            <div key={i} className="h-16 w-full rounded-2xl bg-muted/40 animate-pulse" />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -429,10 +448,16 @@ export function MessMenu() {
         {/* ── Header ── */}
         <header className="pb-3 border-b border-border/40 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Mess Schedule · {viewingDay}
-              </span>
+            <div className="flex items-center gap-2.5">
+              {/* Looping video logo */}
+              <video
+                src="/From Klickpin.com- Reflective life lessons for busy days that bring color comfort and meaning to pin and keep forever-pin-id-1092404453387916830.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="h-9 w-9 rounded-full object-cover shrink-0"
+              />
               <span className="text-lg font-extrabold text-foreground">
                 {isViewingToday ? "Today" : viewingDay}
               </span>
@@ -576,9 +601,52 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="mt-6 text-xs font-medium text-muted-foreground/80 tracking-wide text-center">
+      <a
+        href="https://www.linkedin.com/in/garvit-gandhi-26321a362/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-6 text-xs font-bold tracking-wide text-center hover:opacity-80 transition-opacity shiny-footer"
+      >
         Made with ❤️ by Garvit Gandhi
-      </div>
+      </a>
+
+      <style>{`
+        .shiny-footer {
+          background-image: linear-gradient(90deg,
+            hsl(345,100%,50%) 0%,
+            #fbbf24 35%,
+            hsl(345,100%,65%) 55%,
+            hsl(345,100%,50%) 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: shine 2.5s linear infinite;
+        }
+        @media (prefers-color-scheme: dark) {
+          .shiny-footer {
+            background-image: linear-gradient(90deg,
+              hsl(345,100%,70%) 0%,
+              #fcd34d 35%,
+              hsl(345,100%,80%) 55%,
+              hsl(345,100%,70%) 100%
+            );
+          }
+        }
+        :is(.dark) .shiny-footer {
+          background-image: linear-gradient(90deg,
+            hsl(345,100%,70%) 0%,
+            #fcd34d 35%,
+            hsl(345,100%,80%) 55%,
+            hsl(345,100%,70%) 100%
+          );
+        }
+        @keyframes shine {
+          0%   { background-position: 0% center; }
+          100% { background-position: 200% center; }
+        }
+      `}</style>
 
       {/* ── Message overlay ── */}
       {showMessage && (
