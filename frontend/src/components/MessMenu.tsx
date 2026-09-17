@@ -611,7 +611,7 @@ export function MessMenu() {
       </a>
 
       {/* ── Share ── */}
-      <div className="mt-6 mb-2 flex flex-col items-center gap-2">
+      <div className="mt-16 mb-8 flex flex-col items-center gap-2">
         <p className="text-[11px] text-muted-foreground font-medium">
           Share with your Meal Mates 🍽️
         </p>
