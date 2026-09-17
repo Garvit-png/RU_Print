@@ -611,9 +611,9 @@ export function MessMenu() {
       </a>
 
       {/* ── Share ── */}
-      <div className="mt-2 flex flex-col items-center gap-1.5">
+      <div className="mt-6 mb-2 flex flex-col items-center gap-2">
         <p className="text-[11px] text-muted-foreground font-medium">
-          Share with other people —
+          Share with your Meal Mates 🍽️
         </p>
         <button
           onClick={async () => {
