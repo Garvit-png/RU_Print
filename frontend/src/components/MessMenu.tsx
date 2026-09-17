@@ -610,6 +610,36 @@ export function MessMenu() {
         Made with ❤️ by Garvit Gandhi
       </a>
 
+      {/* ── Share ── */}
+      <div className="mt-2 flex flex-col items-center gap-1.5">
+        <p className="text-[11px] text-muted-foreground font-medium">
+          Share with other people —
+        </p>
+        <button
+          onClick={async () => {
+            if (navigator.share) {
+              try {
+                await navigator.share({
+                  title: "RU Mess Menu",
+                  text: "Check out today's mess menu at Rishihood University 🍽️",
+                  url: window.location.href,
+                });
+              } catch (_) {}
+            } else {
+              await navigator.clipboard.writeText(window.location.href);
+              alert("Link copied to clipboard!");
+            }
+          }}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-muted/50 border border-border/50 text-xs font-bold text-foreground hover:bg-muted/80 transition-all active:scale-95"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          Share
+        </button>
+      </div>
+
       <style>{`
         .shiny-footer {
           background-image: linear-gradient(90deg,
