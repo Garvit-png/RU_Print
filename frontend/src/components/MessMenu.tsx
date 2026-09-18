@@ -340,7 +340,7 @@ function getLiveSlot(minutesSinceMidnight: number): string {
 
 export function MessMenu() {
   const [now, setNow] = useState<Date | null>(null);
-  const [expandedSlots, setExpandedSlots] = useState<Set<string>>(new Set());
+  const [expandedSlot, setExpandedSlot] = useState<string>("");
   const [showMessage, setShowMessage] = useState(false);
 
   const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
@@ -490,7 +490,7 @@ export function MessMenu() {
               return (
                 <button
                   key={day}
-                  onClick={() => { setSelectedDay(day); setExpandedSlots(new Set()); }}
+                  onClick={() => { setSelectedDay(day); setExpandedSlot(""); }}
                   className={`flex-1 flex flex-col items-center gap-0.5 py-2 rounded-xl text-xs font-bold transition-colors ${
                     isSelected
                       ? "bg-primary text-primary-foreground"
@@ -519,7 +519,7 @@ export function MessMenu() {
             </div>
           ) : (
             MEAL_SLOTS.map(({ key, label, time, icon: Icon, color }) => {
-              const isExpanded = expandedSlots.has(key);
+              const isExpanded = expandedSlot === key;
               const items = menuForDay[key] ?? [];
 
               return (
@@ -529,11 +529,7 @@ export function MessMenu() {
                 >
                   {/* Card Header */}
                   <div
-                    onClick={() => setExpandedSlots(prev => {
-                      const next = new Set(prev);
-                      next.has(key) ? next.delete(key) : next.add(key);
-                      return next;
-                    })}
+                    onClick={() => setExpandedSlot(isExpanded ? "" : key)}
                     className="w-full p-4 flex items-center justify-between cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3">
