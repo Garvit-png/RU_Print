@@ -17,11 +17,11 @@ import {
 const MENU: Record<string, Record<string, string[]>> = {
   "Monday": {
     "breakfast": [
-      "Hello",
-      "Maccaroni",
+      "Banana",
+      "Masala Oats",
       "Muesli",
-      "Kanda Poha",
-      "Chutney",
+      "Kulcha",
+      "Matar",
       "Hot Milk",
       "Cold Milk (D)",
       "Tea (D)",
@@ -29,37 +29,37 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Chaas",
-      "Green Salad",
-      "Soya Keema Matar",
-      "Daal",
-      "Tamata Pacchadi",
+      "Nimbu Paani",
+      "Green Salad with Kidney Beans",
+      "Hyderabadi Baingan",
+      "Dal Makhni",
+      "Rasam",
       "Jeera Rice",
-      "Chapati",
-      "Ice Cream"
+      "Chapati"
     ],
     "snacks": [
-      "French Fries",
-      "Ketchup",
+      "Ragada Patties",
+      "Chutney & Spice Pwd",
       "Cold Coffee",
-      "Tea"
+      "Tea (D)"
     ],
     "dinner": [
-      "Tossed Salad",
-      "Mix Dal Tarka",
-      "Soya Chaap",
-      "Sambar",
+      "Cucumber Salad",
+      "Navratan Dal",
+      "Handi Veg",
+      "Avial",
       "Rice",
-      "Chapati"
+      "Chapati",
+      "Coffee Mousse"
     ]
   },
   "Tuesday": {
     "breakfast": [
       "Mix Fruits",
-      "Dalia",
+      "Boiled Sprout",
       "Chocos",
-      "Moong Dal Chila",
-      "Green Chutney",
+      "Dal Poori",
+      "Aloo Tamatar",
       "Hot Milk (D)",
       "Cold Milk (D)",
       "Tea (D)",
@@ -68,112 +68,35 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "lunch": [
       "Sweet Lassi",
-      "Cucumber Salad",
-      "Lauki Kofta Curry",
-      "Dal Makhni",
-      "Rasam",
+      "Carrot Cucumber",
+      "Kadhi Pakori",
+      "Capsicum Tamatar Corn Aloo",
+      "Chennai Style Veg",
       "Plain Rice",
-      "Chapati"
+      "Chapati",
+      "Fruit Custard"
     ],
     "snacks": [
-      "Chana Chaat",
-      "Curd, Sonth & Green Chutney",
+      "Pyaz Kachori",
+      "Sonth ki Chutney",
       "Hot Milk (D)",
       "Tea (D)",
       "Coffee Powder"
     ],
     "dinner": [
       "Green Salad",
-      "Mix Veg Jaipuri",
-      "Bhandare Wale Aloo",
-      "Palakura Pappu",
+      "Veg Kofta Curry",
+      "Arhar Dal",
+      "Tomato Sambar",
       "Jeera Rice",
-      "Chapati",
-      "Gulab Jamun"
+      "Chapati"
     ]
   },
   "Wednesday": {
     "breakfast": [
-      "Papaya",
-      "Mix Sprout",
+      "Watermelon",
+      "Maccaroni",
       "Cornflakes",
-      "Idli",
-      "Sambar & Chutney",
-      "Hot Milk (D)",
-      "Cold Milk (D)",
-      "Tea (D)",
-      "Coffee Powder",
-      "Bread/Butter/Jam"
-    ],
-    "lunch": [
-      "Butter Milk",
-      "Green Salad",
-      "Paneer Matar",
-      "Yellow Moong Dal",
-      "Raw Banana Curry",
-      "Dum Pulao Sada",
-      "Chapati",
-      "Pastry"
-    ],
-    "snacks": [
-      "Bread Pakora",
-      "Ketchup",
-      "Cold Coffee",
-      "Tea (D)"
-    ],
-    "dinner": [
-      "Onion Lachha",
-      "Beans Aloo Chatpata",
-      "Rajma",
-      "Tomato Pacchadi",
-      "Ghee Rice",
-      "Chapati"
-    ]
-  },
-  "Thursday": {
-    "breakfast": [
-      "Water Melon",
-      "Sewai Upma",
-      "Muesli",
-      "Paneer Aloo Paratha",
-      "Green Chutney, Curd & Pickle",
-      "Hot Milk (D)",
-      "Cold Milk (D)",
-      "Tea (D)",
-      "Coffee Powder",
-      "Bread/Butter/Jam"
-    ],
-    "lunch": [
-      "Boondi Raita",
-      "Laccha Pyaaz",
-      "Veg Tahiri",
-      "Karam Chutney",
-      "Sambar",
-      "Tomato Garlic Chutney",
-      "Chapati"
-    ],
-    "snacks": [
-      "Samosa",
-      "Ketchup",
-      "Hot Milk (D)",
-      "Tea (D)",
-      "Coffee Powder"
-    ],
-    "dinner": [
-      "Cucumber Salad",
-      "Tofu Chilli",
-      "Chole Punjabi",
-      "Munga Kura",
-      "Plain Rice",
-      "Chapati",
-      "Ice Cream"
-    ]
-  },
-  "Friday": {
-    "breakfast": [
-      "Banana",
-      "Chocos",
-      "Oats Masala",
       "Pav",
       "Bhaji",
       "Hot Milk (D)",
@@ -183,38 +106,37 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Nimbu Paani",
-      "Green Salad",
-      "Soya Chaap Masala",
-      "Lal Malka",
-      "Palakura Pappu",
+      "Butter Milk",
+      "Pickle Onion",
+      "Paneer Chengezi",
+      "Mooradabadi Dal",
+      "Ghee Rice",
+      "Chapati",
+      "Ice Cream"
+    ],
+    "snacks": [
+      "Veg Puff",
+      "Ketchup",
+      "Cold Coffee",
+      "Tea (D)"
+    ],
+    "dinner": [
+      "Cucumber Carrot Salad",
+      "Veg Korma",
+      "Chana Dal with Coconut",
+      "Aloo Brinjal Telengana Style",
       "Plain Rice",
       "Chapati",
       "Sewai Kheer"
-    ],
-    "snacks": [
-      "Paneer Puff",
-      "Ketchup",
-      "Cold Coffee",
-      "Tea (D)",
-      "Coffee Powder"
-    ],
-    "dinner": [
-      "Green Salad",
-      "Paneer Kadai",
-      "Yellow Moong Dal",
-      "Rasam",
-      "Jeera Rice",
-      "Chapati"
     ]
   },
-  "Saturday": {
+  "Thursday": {
     "breakfast": [
-      "Mix Fruits",
-      "Cornflakes",
-      "Aloo Toast",
-      "Veg Uttapam",
-      "Sambar & Chutney",
+      "Water Melon",
+      "Dalia",
+      "Muesli",
+      "Idli",
+      "Sambar & Phalli Chutney",
       "Hot Milk (D)",
       "Cold Milk (D)",
       "Tea (D)",
@@ -222,55 +144,56 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Rooh-Afza",
-      "Cucumber-Carrot Salad",
-      "Rajma Masala",
-      "Aloo Jeera",
-      "Munaga Kura",
-      "Ghee Rice",
-      "Chapati"
+      "Boondi Raita",
+      "Cucumber Salad",
+      "Navratan Pulao",
+      "Banarsi Aloo",
+      "Chana Dal Tarka",
+      "Onion Phalli Chutney",
+      "Chapati",
+      "Shahi Tukra"
     ],
     "snacks": [
-      "Pakori",
+      "Maggi",
       "Ketchup",
       "Hot Milk (D)",
       "Tea (D)",
       "Coffee Powder"
     ],
     "dinner": [
-      "Chana Sprout Salad",
-      "Baingan Aloo Masala",
-      "Gota Masoor",
-      "Raw Banana Curry",
-      "Ghee Rice",
+      "Green Salad with Kidney Beans",
+      "Tofu Manchurian",
+      "Chole Pindi",
+      "Cabbage Foogath",
+      "Peas Rice",
       "Chapati",
-      "Jalebi"
+      "Pastry"
     ]
   },
-  "Sunday": {
+  "Friday": {
     "breakfast": [
-      "Papaya",
-      "Muesli",
-      "Dalia",
-      "Plain Paratha",
-      "Aloo Tamatar Bhaji",
-      "Cold/Hot Milk (D)",
+      "Banana",
+      "Chocos",
+      "Masala Oats",
+      "Kulcha",
+      "Matar",
+      "Hot Milk (D)",
+      "Cold Milk (D)",
       "Tea (D)",
       "Coffee Powder",
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Butter Milk",
-      "Moong Sprout Salad",
-      "Chole Masala",
-      "Bhendi Achari",
-      "Aloo Podi",
+      "Mango Crush",
+      "Green Salad",
+      "Beans Aloo Chatpata",
+      "Rajma",
+      "South Indian Chutney",
       "Plain Rice",
-      "Poori",
-      "Halwa"
+      "Chapati"
     ],
     "snacks": [
-      "Pizza",
+      "Samosa",
       "Ketchup",
       "Cold Coffee",
       "Tea (D)",
@@ -278,8 +201,84 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "dinner": [
       "Cucumber Salad",
-      "Dhaba Dal",
-      "Makhana Matar",
+      "Paneer Kadai",
+      "Mix Dal",
+      "Jeera Rice",
+      "Chapati",
+      "Ice Cream"
+    ]
+  },
+  "Saturday": {
+    "breakfast": [
+      "Mix Fruits",
+      "Cornflakes",
+      "Masala Oats",
+      "Aloo Pyaaz Paratha",
+      "Curd, Green Chutney & Pickle",
+      "Hot Milk (D)",
+      "Cold Milk (D)",
+      "Tea (D)",
+      "Coffee Powder",
+      "Bread/Butter/Jam"
+    ],
+    "lunch": [
+      "Salted Lassi",
+      "Cucumber Carrot Salad",
+      "Soya Chaap Lababdar",
+      "Panchratan Dal",
+      "Garlic Onion Rasam",
+      "Plain Rice",
+      "Chapati"
+    ],
+    "snacks": [
+      "Dhabeli",
+      "Ketchup",
+      "Hot Milk (D)",
+      "Tea (D)",
+      "Coffee Powder"
+    ],
+    "dinner": [
+      "Moong Sprout Salad",
+      "Dhania Aloo Dry",
+      "Bukhara Dal",
+      "Sambar",
+      "Ghee Rice",
+      "Chapati",
+      "Sewai Kheer"
+    ]
+  },
+  "Sunday": {
+    "breakfast": [
+      "Banana",
+      "Muesli",
+      "Veg Upma with Chutney",
+      "Mix Cereal Chila",
+      "Chatpati Chatni",
+      "Cold/Hot Milk (D)",
+      "Tea (D)",
+      "Coffee Powder",
+      "Bread/Butter/Jam"
+    ],
+    "lunch": [
+      "Butter Milk",
+      "Laccha Onion",
+      "Chole Masala",
+      "Khatta Meetha Sitaphal",
+      "Aloo Ajwain Andhra",
+      "Plain Rice",
+      "Poori",
+      "Pastry"
+    ],
+    "snacks": [
+      "French Fries",
+      "Cold Coffee",
+      "Tea (D)",
+      "Coffee Powder"
+    ],
+    "dinner": [
+      "Green Salad",
+      "Sukhi Sabzi",
+      "Bhaba Dal",
       "Rasam",
       "Steamed Rice",
       "Chapati"
