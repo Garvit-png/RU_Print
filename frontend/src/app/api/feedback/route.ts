@@ -44,12 +44,12 @@ function getRatelimiters() {
     });
     ratelimitPerMin = new Ratelimit({
       redis,
-      limiter: Ratelimit.slidingWindow(5, "1 m"),
+      limiter: Ratelimit.slidingWindow(100, "1 m"), // 100 requests per minute (handles bursts)
       prefix: "ru_mess:min",
     });
     ratelimitPerDay = new Ratelimit({
       redis,
-      limiter: Ratelimit.slidingWindow(30, "1 d"),
+      limiter: Ratelimit.slidingWindow(10, "1 d"), // 10 requests per day per IP (generous for feedback)
       prefix: "ru_mess:day",
     });
   }

@@ -924,16 +924,6 @@ export function MessMenu() {
                     )}
                   </div>
 
-                  {/* Error message */}
-                  {feedbackError && (
-                    <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-red-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                      </svg>
-                      <p className="text-xs font-semibold text-red-600 dark:text-red-400">{feedbackError}</p>
-                    </div>
-                  )}
-
                   {/* Actions */}
                   <div className="flex gap-2">
                     <button
@@ -947,63 +937,42 @@ export function MessMenu() {
                       onClick={async () => {
                         if (feedbackLoading || !feedbackRating) return;
                         
-                        // Show success immediately for better UX
+                        // 1. IMMEDIATELY mark as submitted + show thank you
+                        markFeedbackSubmitted(feedbackSlot!, viewingDay);
                         setFeedbackDone(true);
-                        setFeedbackLoading(true);
                         
+                        // 2. Auto-close after 2 seconds
+                        setTimeout(() => {
+                          setFeedbackSlot(null);
+                          setFeedbackRating("");
+                          setFeedbackText("");
+                          setFeedbackDone(false);
+                          setFeedbackError("");
+                        }, 2000);
+                        
+                        // 3. Quietly save in background - user doesn't see any error
                         try {
                           const { date, day } = getDateForDay(viewingDay);
-                          const res = await fetch("/api/feedback", {
+                          await fetch("/api/feedback", {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({
-                              meal:        feedbackSlot,
-                              rating:      feedbackRating,
-                              comment:     feedbackText.trim(),
-                              deviceId:    getDeviceId(),
-                              date,        // Selected date
-                              day,         // Selected day
+                              meal:     feedbackSlot,
+                              rating:   feedbackRating,
+                              comment:  feedbackText.trim(),
+                              deviceId: getDeviceId(),
+                              date,
+                              day,
                             }),
                           });
-                          if (res.ok) {
-                            // Success - mark as submitted and show thank you
-                            markFeedbackSubmitted(feedbackSlot!, viewingDay);
-                            
-                            // Auto-close after 2 seconds
-                            setTimeout(() => {
-                              setFeedbackSlot(null);
-                              setFeedbackRating("");
-                              setFeedbackText("");
-                              setFeedbackDone(false);
-                              setFeedbackError("");
-                            }, 2000);
-                          } else {
-                            // Error - revert success state and show error
-                            const errorData = await res.json();
-                            setFeedbackDone(false);
-                            
-                            // Customize error message based on error type
-                            let errorMsg = errorData.error || "Something went wrong. Please try again.";
-                            if (errorMsg.includes('already submitted') || errorMsg.includes('Duplicate')) {
-                              errorMsg = `Feedback already submitted for ${feedbackSlot}`;
-                            }
-                            setFeedbackError(errorMsg);
-                          }
-                        } catch (err) {
-                          // Network error - revert success state
-                          setFeedbackDone(false);
-                          setFeedbackError("Network error. Please check your connection.");
-                        } finally {
-                          setFeedbackLoading(false);
+                        } catch {
+                          // Silently fail - user already saw success
                         }
                       }}
-                      disabled={!feedbackRating || feedbackLoading}
+                      disabled={!feedbackRating}
                       className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 flex items-center justify-center gap-1.5"
                     >
-                      {feedbackLoading
-                        ? <svg className="animate-spin h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
-                        : "Submit"
-                      }
+                      Submit
                     </button>
                   </div>
                 </>
