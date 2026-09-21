@@ -854,7 +854,11 @@ export function MessMenu() {
                     <button
                       onClick={async () => {
                         if (feedbackLoading || !feedbackRating) return;
+                        
+                        // Show success immediately for better UX
+                        setFeedbackDone(true);
                         setFeedbackLoading(true);
+                        
                         try {
                           const { date, day } = getDateForDay(viewingDay);
                           const res = await fetch("/api/feedback", {
@@ -870,15 +874,23 @@ export function MessMenu() {
                             }),
                           });
                           if (res.ok) {
-                            setFeedbackDone(true);
-                            setFeedbackRating("");
-                            setFeedbackText("");
-                            setFeedbackError("");
+                            // Success - already shown, just reset after delay
+                            setTimeout(() => {
+                              setFeedbackSlot(null);
+                              setFeedbackRating("");
+                              setFeedbackText("");
+                              setFeedbackDone(false);
+                              setFeedbackError("");
+                            }, 2000); // Auto-close after 2 seconds
                           } else {
+                            // Error - revert success state and show error
                             const errorData = await res.json();
+                            setFeedbackDone(false);
                             setFeedbackError(errorData.error || "Something went wrong. Please try again.");
                           }
                         } catch (err) {
+                          // Network error - revert success state
+                          setFeedbackDone(false);
                           setFeedbackError("Network error. Please check your connection.");
                         } finally {
                           setFeedbackLoading(false);
