@@ -759,7 +759,15 @@ export function MessMenu() {
       {feedbackSlot && (
         <div
           className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-4"
-          onClick={() => { if (!feedbackLoading) { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); setFeedbackError(""); } }}
+          onClick={() => { 
+            if (!feedbackLoading) { 
+              setFeedbackSlot(null); 
+              setFeedbackRating(""); 
+              setFeedbackText(""); 
+              setFeedbackDone(false); 
+              setFeedbackError(""); 
+            } 
+          }}
         >
           <div
             className="w-full max-w-sm bg-card rounded-3xl overflow-hidden mb-4"
@@ -773,8 +781,15 @@ export function MessMenu() {
                   {feedbackSlot} Feedback
                 </h3>
                 <button
-                  onClick={() => { if (!feedbackLoading) { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); setFeedbackError(""); } }}
-                  className="p-1.5 rounded-xl bg-muted/50 text-muted-foreground hover:bg-muted transition-colors"
+                  onClick={() => { 
+                    setFeedbackSlot(null); 
+                    setFeedbackRating(""); 
+                    setFeedbackText(""); 
+                    setFeedbackDone(false); 
+                    setFeedbackError(""); 
+                  }}
+                  disabled={feedbackLoading}
+                  className="p-1.5 rounded-xl bg-muted/50 text-muted-foreground hover:bg-muted transition-colors disabled:opacity-40"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -896,7 +911,13 @@ export function MessMenu() {
                             // Error - revert success state and show error
                             const errorData = await res.json();
                             setFeedbackDone(false);
-                            setFeedbackError(errorData.error || "Something went wrong. Please try again.");
+                            
+                            // Customize error message
+                            let errorMsg = errorData.error || "Something went wrong. Please try again.";
+                            if (errorMsg.includes('already submitted')) {
+                              errorMsg = `You have already submitted feedback for ${feedbackSlot} today`;
+                            }
+                            setFeedbackError(errorMsg);
                           }
                         } catch (err) {
                           // Network error - revert success state
