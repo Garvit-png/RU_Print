@@ -348,6 +348,7 @@ export function MessMenu() {
   const [feedbackDone, setFeedbackDone] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string>("");
   const [showWelcome, setShowWelcome] = useState(false);
+  const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
 
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
@@ -358,6 +359,23 @@ export function MessMenu() {
       localStorage.setItem("ru_device_id", id);
     }
     return id;
+  };
+
+  // ── Check if feedback already submitted for a meal today ──
+  const isFeedbackSubmitted = (mealKey: string, forDay: string): boolean => {
+    return submittedMeals.has(`${mealKey}_${forDay}`);
+  };
+
+  // ── Mark feedback as submitted ──
+  const markFeedbackSubmitted = (mealKey: string, forDay: string): void => {
+    if (typeof window === "undefined") return;
+    const key = `ru_feedback_${mealKey}_${forDay}`;
+    const today = new Date().toDateString();
+    localStorage.setItem(key, "true");
+    localStorage.setItem(`${key}_date`, today);
+    
+    // Update state to trigger re-render
+    setSubmittedMeals(prev => new Set(prev).add(`${mealKey}_${forDay}`));
   };
 
   // ── Check if meal feedback is allowed ──
@@ -456,6 +474,33 @@ export function MessMenu() {
       localStorage.setItem("ru_mess_welcome_seen", "true");
     }
   }, []);
+
+  // Load submitted meals from localStorage on mount
+  useEffect(() => {
+    if (typeof window === "undefined" || !now) return;
+    
+    const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const currentDay = selectedDay || DAY_NAMES[now.getDay()];
+    
+    const submitted = new Set<string>();
+    const today = new Date().toDateString();
+    
+    // Check all possible meals for current day
+    MEAL_SLOTS.forEach(slot => {
+      const key = `ru_feedback_${slot.key}_${currentDay}`;
+      const submittedDate = localStorage.getItem(`${key}_date`);
+      
+      if (localStorage.getItem(key) && submittedDate === today) {
+        submitted.add(`${slot.key}_${currentDay}`);
+      } else if (submittedDate !== today) {
+        // Clean old data
+        localStorage.removeItem(key);
+        localStorage.removeItem(`${key}_date`);
+      }
+    });
+    
+    setSubmittedMeals(submitted);
+  }, [now, selectedDay]);
 
   // Auto-refresh PWA
   useEffect(() => {
@@ -665,25 +710,45 @@ export function MessMenu() {
                         {/* ── Feedback button ── */}
                         <button
                           onClick={() => { 
+                            // Don't open if already submitted
+                            if (isFeedbackSubmitted(key, viewingDay)) {
+                              return;
+                            }
+                            
                             if (!isMealAllowed(key, viewingDay)) {
                               alert(`Feedback for ${label} can only be given after ${time.split(' - ')[0]}`);
                               return;
                             }
+                            
                             setFeedbackSlot(key); 
                             setFeedbackText("");
                             setFeedbackError(""); 
                           }}
-                          disabled={!isMealAllowed(key, viewingDay)}
+                          disabled={!isMealAllowed(key, viewingDay) || isFeedbackSubmitted(key, viewingDay)}
                           className={`mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border/50 text-xs font-bold transition-all ${
-                            isMealAllowed(key, viewingDay) 
-                              ? 'bg-card/60 text-muted-foreground hover:text-foreground hover:bg-muted/40 active:scale-95' 
-                              : 'bg-muted/20 text-muted-foreground/40 cursor-not-allowed'
+                            isFeedbackSubmitted(key, viewingDay)
+                              ? 'bg-green-50 dark:bg-green-950/30 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 cursor-default'
+                              : isMealAllowed(key, viewingDay) 
+                                ? 'bg-card/60 text-muted-foreground hover:text-foreground hover:bg-muted/40 active:scale-95' 
+                                : 'bg-muted/20 text-muted-foreground/40 cursor-not-allowed'
                           }`}
                         >
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                          </svg>
-                          Give Feedback
+                          {isFeedbackSubmitted(key, viewingDay) ? (
+                            <>
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                              </svg>
+                              Feedback Submitted
+                            </>
+                          ) : (
+                            <>
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                              </svg>
+                              Give Feedback
+                            </>
+                          )}
                         </button>
                       </div>
                     );
@@ -901,14 +966,17 @@ export function MessMenu() {
                             }),
                           });
                           if (res.ok) {
-                            // Success - already shown, just reset after delay
+                            // Success - mark as submitted and show thank you
+                            markFeedbackSubmitted(feedbackSlot!, viewingDay);
+                            
+                            // Auto-close after 2 seconds
                             setTimeout(() => {
                               setFeedbackSlot(null);
                               setFeedbackRating("");
                               setFeedbackText("");
                               setFeedbackDone(false);
                               setFeedbackError("");
-                            }, 2000); // Auto-close after 2 seconds
+                            }, 2000);
                           } else {
                             // Error - revert success state and show error
                             const errorData = await res.json();
