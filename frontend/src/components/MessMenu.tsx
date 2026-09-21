@@ -780,21 +780,23 @@ export function MessMenu() {
                 <h3 className="font-extrabold text-base text-foreground capitalize">
                   {feedbackSlot} Feedback
                 </h3>
-                <button
-                  onClick={() => { 
-                    setFeedbackSlot(null); 
-                    setFeedbackRating(""); 
-                    setFeedbackText(""); 
-                    setFeedbackDone(false); 
-                    setFeedbackError(""); 
-                  }}
-                  disabled={feedbackLoading}
-                  className="p-1.5 rounded-xl bg-muted/50 text-muted-foreground hover:bg-muted transition-colors disabled:opacity-40"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
-                </button>
+                {!feedbackDone && (
+                  <button
+                    onClick={() => { 
+                      setFeedbackSlot(null); 
+                      setFeedbackRating(""); 
+                      setFeedbackText(""); 
+                      setFeedbackDone(false); 
+                      setFeedbackError(""); 
+                    }}
+                    disabled={feedbackLoading}
+                    className="p-1.5 rounded-xl bg-muted/50 text-muted-foreground hover:bg-muted transition-colors disabled:opacity-40"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
+                )}
               </div>
 
               {feedbackDone ? (
@@ -912,10 +914,10 @@ export function MessMenu() {
                             const errorData = await res.json();
                             setFeedbackDone(false);
                             
-                            // Customize error message
+                            // Customize error message based on error type
                             let errorMsg = errorData.error || "Something went wrong. Please try again.";
-                            if (errorMsg.includes('already submitted')) {
-                              errorMsg = `You have already submitted feedback for ${feedbackSlot} today`;
+                            if (errorMsg.includes('already submitted') || errorMsg.includes('Duplicate')) {
+                              errorMsg = `Feedback already submitted for ${feedbackSlot}`;
                             }
                             setFeedbackError(errorMsg);
                           }
