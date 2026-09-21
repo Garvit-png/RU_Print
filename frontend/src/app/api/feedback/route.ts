@@ -20,6 +20,8 @@ const FeedbackSchema = z.object({
   rating:     z.enum(["Worst", "Good", "Excellent"]),
   comment:    z.string().max(200).optional().default(""),
   deviceId:   z.string().uuid().max(64),
+  date:       z.string().optional(), // Frontend can send date for past days
+  day:        z.string().optional(), // Frontend can send day name
 }).strict(); // reject extra fields
 
 // ─── Sanitize comment ─────────────────────────────────────────────────────────
@@ -71,18 +73,18 @@ function getISTDateInfo(): { date: string; day: string; hour: number; minute: nu
 function isMealFeedbackAllowed(meal: string, hour: number, minute: number): boolean {
   const timeInMinutes = hour * 60 + minute;
   
-  // Meal timings (can give feedback only after meal time starts)
+  // Meal timings - feedback unlocks when meal starts (and stays unlocked)
   const mealTimings = {
-    breakfast: { start: 7 * 60 + 30,  end: 9 * 60 + 30  },  // 07:30 - 09:30
-    lunch:     { start: 12 * 60,      end: 14 * 60 + 30 },  // 12:00 - 14:30
-    snacks:    { start: 16 * 60 + 30, end: 18 * 60      },  // 16:30 - 18:00
-    dinner:    { start: 19 * 60 + 30, end: 21 * 60 + 30 },  // 19:30 - 21:30
+    breakfast: { start: 7 * 60 + 30  },  // 07:30 AM onwards
+    lunch:     { start: 12 * 60      },  // 12:00 PM onwards
+    snacks:    { start: 16 * 60 + 30 },  // 04:30 PM onwards
+    dinner:    { start: 19 * 60 + 30 },  // 07:30 PM onwards
   };
   
   const timing = mealTimings[meal as keyof typeof mealTimings];
   if (!timing) return false;
   
-  // Can give feedback only during or after meal time (not before)
+  // Once meal time starts, feedback is unlocked for that meal (forever)
   return timeInMinutes >= timing.start;
 }
 
@@ -121,7 +123,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
 
-    const { meal, rating, comment, deviceId } = parsed.data;
+    const { meal, rating, comment, deviceId, date: submittedDate, day: submittedDay } = parsed.data;
 
     // ── 4. Get IP ─────────────────────────────────────────────────────────────
     const ip =
@@ -142,13 +144,29 @@ export async function POST(req: NextRequest) {
     // ── 6. Sanitize comment ───────────────────────────────────────────────────
     const cleanComment = sanitize(comment);
 
-    // ── 7. Build server-side date/day/time (IST) ─────────────────────────────
-    const { date, day, hour, minute } = getISTDateInfo();
+    // ── 7. Build server-side date/day/time (IST) - use submitted or current ─────
+    const { date: todayDate, day: todayDay, hour, minute } = getISTDateInfo();
+    const date = submittedDate || todayDate;
+    const day = submittedDay || todayDay;
 
-    // ── 8. Validate meal timing (only current day, only after meal starts) ────
-    if (!isMealFeedbackAllowed(meal, hour, minute)) {
+    // ── 8. Validate meal timing (only TODAY's meals need timing check) ────────
+    // For past dates, allow all meals. For today, check if meal time has started.
+    const todayInfo = getISTDateInfo();
+    const isToday = date === todayInfo.date;
+    
+    console.log('Meal timing check:', { 
+      submitted: date, 
+      today: todayInfo.date, 
+      isToday, 
+      meal, 
+      currentHour: hour, 
+      currentMinute: minute,
+      allowed: isMealFeedbackAllowed(meal, hour, minute)
+    });
+    
+    if (isToday && !isMealFeedbackAllowed(meal, hour, minute)) {
       return NextResponse.json({ 
-        error: "Feedback can only be given for meals that have started today" 
+        error: `Feedback for ${meal} will be available after its scheduled time` 
       }, { status: 403 });
     }
 
@@ -169,9 +187,22 @@ export async function POST(req: NextRequest) {
     });
 
     const scriptData = await scriptRes.json();
+    console.log('Apps Script response:', scriptData);
 
     if (!scriptData.success) {
-      return NextResponse.json({ error: "Failed to save feedback" }, { status: 500 });
+      console.error('Apps Script failed:', scriptData);
+      
+      // Return user-friendly error messages
+      let errorMsg = "Failed to save feedback";
+      if (scriptData.error?.includes('Duplicate')) {
+        errorMsg = "You have already submitted feedback for this meal today";
+      } else if (scriptData.error?.includes('Rate limit')) {
+        errorMsg = "Too many feedback submissions. Please try again later";
+      } else if (scriptData.error) {
+        errorMsg = scriptData.error;
+      }
+      
+      return NextResponse.json({ error: errorMsg }, { status: 500 });
     }
 
     return NextResponse.json({ status: "ok" }, { status: 200 });

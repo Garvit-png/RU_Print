@@ -346,6 +346,7 @@ export function MessMenu() {
   const [feedbackRating, setFeedbackRating] = useState<string>("");
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedbackDone, setFeedbackDone] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string>("");
 
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
@@ -359,13 +360,48 @@ export function MessMenu() {
   };
 
   // ── Check if meal feedback is allowed ──
-  const isMealAllowed = (mealKey: string): boolean => {
+  const isMealAllowed = (mealKey: string, forDay: string): boolean => {
     if (!now) return false;
+    
+    const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const todayName = DAY_NAMES[now.getDay()];
+    
+    // For past days, all meals are allowed
+    if (forDay !== todayName) return true;
+    
+    // For today, check if meal time has started
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
     const meal = MEAL_SLOTS.find(s => s.key === mealKey);
     if (!meal) return false;
-    // Can give feedback only after meal starts
+    
+    // Once meal starts, it's unlocked forever (for that day)
     return currentMinutes >= meal.start;
+  };
+
+  // ── Get date for selected day ──
+  const getDateForDay = (dayName: string): { date: string; day: string } => {
+    if (!now) return { date: '', day: '' };
+    
+    const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const todayIndex = now.getDay();
+    const todayName = DAY_NAMES[todayIndex];
+    
+    // If viewing today, use current date
+    if (dayName === todayName) {
+      const date = `${now.getDate()}-${now.toLocaleString("en-US", { month: "short", timeZone: "Asia/Kolkata" })}-${now.getFullYear()}`;
+      return { date, day: dayName };
+    }
+    
+    // If viewing past day (earlier in week), calculate date
+    const targetIndex = DAY_NAMES.indexOf(dayName);
+    let daysAgo = todayIndex - targetIndex;
+    if (daysAgo <= 0) daysAgo += 7; // Wrap to previous week
+    
+    const targetDate = new Date(now);
+    targetDate.setDate(targetDate.getDate() - daysAgo);
+    
+    const date = `${targetDate.getDate()}-${targetDate.toLocaleString("en-US", { month: "short", timeZone: "Asia/Kolkata" })}-${targetDate.getFullYear()}`;
+    return { date, day: dayName };
   };
 
   const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
@@ -619,16 +655,17 @@ export function MessMenu() {
                         {/* ── Feedback button ── */}
                         <button
                           onClick={() => { 
-                            if (!isMealAllowed(key)) {
+                            if (!isMealAllowed(key, viewingDay)) {
                               alert(`Feedback for ${label} can only be given after ${time.split(' - ')[0]}`);
                               return;
                             }
                             setFeedbackSlot(key); 
-                            setFeedbackText(""); 
+                            setFeedbackText("");
+                            setFeedbackError(""); 
                           }}
-                          disabled={!isMealAllowed(key)}
+                          disabled={!isMealAllowed(key, viewingDay)}
                           className={`mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border/50 text-xs font-bold transition-all ${
-                            isMealAllowed(key) 
+                            isMealAllowed(key, viewingDay) 
                               ? 'bg-card/60 text-muted-foreground hover:text-foreground hover:bg-muted/40 active:scale-95' 
                               : 'bg-muted/20 text-muted-foreground/40 cursor-not-allowed'
                           }`}
@@ -712,7 +749,7 @@ export function MessMenu() {
       {feedbackSlot && (
         <div
           className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-4"
-          onClick={() => { if (!feedbackLoading) { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); } }}
+          onClick={() => { if (!feedbackLoading) { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); setFeedbackError(""); } }}
         >
           <div
             className="w-full max-w-sm bg-card rounded-3xl overflow-hidden mb-4"
@@ -726,7 +763,7 @@ export function MessMenu() {
                   {feedbackSlot} Feedback
                 </h3>
                 <button
-                  onClick={() => { if (!feedbackLoading) { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); } }}
+                  onClick={() => { if (!feedbackLoading) { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); setFeedbackError(""); } }}
                   className="p-1.5 rounded-xl bg-muted/50 text-muted-foreground hover:bg-muted transition-colors"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -741,7 +778,7 @@ export function MessMenu() {
                   <span className="text-3xl">🎉</span>
                   <p className="text-sm font-bold text-primary">Thanks for your feedback!</p>
                   <button
-                    onClick={() => { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); }}
+                    onClick={() => { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); setFeedbackError(""); }}
                     className="mt-1 text-xs text-muted-foreground underline underline-offset-2"
                   >Close</button>
                 </div>
@@ -795,10 +832,20 @@ export function MessMenu() {
                     )}
                   </div>
 
+                  {/* Error message */}
+                  {feedbackError && (
+                    <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-red-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                      </svg>
+                      <p className="text-xs font-semibold text-red-600 dark:text-red-400">{feedbackError}</p>
+                    </div>
+                  )}
+
                   {/* Actions */}
                   <div className="flex gap-2">
                     <button
-                      onClick={() => { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); }}
+                      onClick={() => { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackError(""); }}
                       disabled={feedbackLoading}
                       className="flex-1 h-10 rounded-xl border border-border/60 text-xs font-bold text-muted-foreground hover:bg-muted/40 transition-colors disabled:opacity-40"
                     >
@@ -809,6 +856,7 @@ export function MessMenu() {
                         if (feedbackLoading || !feedbackRating) return;
                         setFeedbackLoading(true);
                         try {
+                          const { date, day } = getDateForDay(viewingDay);
                           const res = await fetch("/api/feedback", {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
@@ -817,17 +865,21 @@ export function MessMenu() {
                               rating:      feedbackRating,
                               comment:     feedbackText.trim(),
                               deviceId:    getDeviceId(),
+                              date,        // Selected date
+                              day,         // Selected day
                             }),
                           });
                           if (res.ok) {
                             setFeedbackDone(true);
                             setFeedbackRating("");
                             setFeedbackText("");
+                            setFeedbackError("");
                           } else {
-                            alert("Something went wrong. Please try again.");
+                            const errorData = await res.json();
+                            setFeedbackError(errorData.error || "Something went wrong. Please try again.");
                           }
-                        } catch {
-                          alert("Something went wrong. Please try again.");
+                        } catch (err) {
+                          setFeedbackError("Network error. Please check your connection.");
                         } finally {
                           setFeedbackLoading(false);
                         }
