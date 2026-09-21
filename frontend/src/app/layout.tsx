@@ -34,6 +34,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${poppins.variable} ${montserrat.variable}`}
     >
+      <head>
+        {/* Turnstile removed per user request */}
+      </head>
       <body
         className="min-h-screen bg-background font-sans antialiased"
         suppressHydrationWarning

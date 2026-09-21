@@ -341,6 +341,22 @@ export function MessMenu() {
   const [now, setNow] = useState<Date | null>(null);
   const [expandedSlot, setExpandedSlot] = useState<string>("");
   const [showMessage, setShowMessage] = useState(false);
+  const [feedbackSlot, setFeedbackSlot] = useState<string | null>(null);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackRating, setFeedbackRating] = useState<string>("");
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
+  const [feedbackDone, setFeedbackDone] = useState(false);
+
+  // ── deviceId — persistent per browser ──
+  const getDeviceId = (): string => {
+    if (typeof window === "undefined") return "";
+    let id = localStorage.getItem("ru_device_id");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("ru_device_id", id);
+    }
+    return id;
+  };
 
   const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
   const [selectedDay, setSelectedDay] = useState<string>("");
@@ -589,6 +605,17 @@ export function MessMenu() {
                           )}
 
                         </div>
+
+                        {/* ── Feedback button ── */}
+                        <button
+                          onClick={() => { setFeedbackSlot(key); setFeedbackText(""); }}
+                          className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border/50 bg-card/60 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all active:scale-95"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                          </svg>
+                          Give Feedback
+                        </button>
                       </div>
                     );
                   })()}
@@ -654,6 +681,147 @@ export function MessMenu() {
               >
                 Close
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Feedback modal ── */}
+      {feedbackSlot && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-4"
+          onClick={() => { if (!feedbackLoading) { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); } }}
+        >
+          <div
+            className="w-full max-w-sm bg-card rounded-3xl overflow-hidden mb-4"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="px-5 pt-5 pb-5 space-y-4">
+
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <h3 className="font-extrabold text-base text-foreground capitalize">
+                  {feedbackSlot} Feedback
+                </h3>
+                <button
+                  onClick={() => { if (!feedbackLoading) { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); } }}
+                  className="p-1.5 rounded-xl bg-muted/50 text-muted-foreground hover:bg-muted transition-colors"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+
+              {feedbackDone ? (
+                /* ── Success state ── */
+                <div className="flex flex-col items-center gap-2 py-4">
+                  <span className="text-3xl">🎉</span>
+                  <p className="text-sm font-bold text-primary">Thanks for your feedback!</p>
+                  <button
+                    onClick={() => { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); setFeedbackDone(false); }}
+                    className="mt-1 text-xs text-muted-foreground underline underline-offset-2"
+                  >Close</button>
+                </div>
+              ) : (
+                <>
+                  {/* Rating options */}
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">How was it?</span>
+                    <div className="flex gap-2">
+                      {[
+                        { label: "Worst",     emoji: "🤢", color: "border-red-400/60 bg-red-50 text-red-500 dark:bg-red-950/30" },
+                        { label: "Good",      emoji: "😊", color: "border-green-400/60 bg-green-50 text-green-600 dark:bg-green-950/30" },
+                        { label: "Excellent", emoji: "🤩", color: "border-amber-400/60 bg-amber-50 text-amber-500 dark:bg-amber-950/30" },
+                      ].map(opt => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          disabled={feedbackLoading}
+                          onClick={() => setFeedbackRating(opt.label)}
+                          className={`flex-1 flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 text-xs font-bold transition-all active:scale-95 ${
+                            feedbackRating === opt.label
+                              ? `${opt.color} scale-[1.03] shadow-sm border-current`
+                              : "border-border/50 bg-card text-foreground/60 hover:border-border"
+                          }`}
+                        >
+                          <span className="text-lg leading-none">{opt.emoji}</span>
+                          <span>{opt.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Comment — optional, max 200 */}
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Comment <span className="normal-case font-medium">(optional)</span>
+                    </span>
+                    <textarea
+                      value={feedbackText}
+                      onChange={e => setFeedbackText(e.target.value.slice(0, 200))}
+                      disabled={feedbackLoading}
+                      rows={3}
+                      maxLength={200}
+                      placeholder={`Any suggestions for ${feedbackSlot}?`}
+                      className="w-full rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all"
+                    />
+                    {feedbackText.length > 0 && (
+                      <div className="text-right text-[10px] text-muted-foreground -mt-1">
+                        {feedbackText.length}/200
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setFeedbackSlot(null); setFeedbackRating(""); setFeedbackText(""); }}
+                      disabled={feedbackLoading}
+                      className="flex-1 h-10 rounded-xl border border-border/60 text-xs font-bold text-muted-foreground hover:bg-muted/40 transition-colors disabled:opacity-40"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={async () => {
+                        if (feedbackLoading || !feedbackRating) return;
+                        setFeedbackLoading(true);
+                        try {
+                          const res = await fetch("/api/feedback", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              meal:        feedbackSlot,
+                              rating:      feedbackRating,
+                              comment:     feedbackText.trim(),
+                              deviceId:    getDeviceId(),
+                            }),
+                          });
+                          if (res.ok) {
+                            setFeedbackDone(true);
+                            setFeedbackRating("");
+                            setFeedbackText("");
+                          } else {
+                            alert("Something went wrong. Please try again.");
+                          }
+                        } catch {
+                          alert("Something went wrong. Please try again.");
+                        } finally {
+                          setFeedbackLoading(false);
+                        }
+                      }}
+                      disabled={!feedbackRating || feedbackLoading}
+                      className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 flex items-center justify-center gap-1.5"
+                    >
+                      {feedbackLoading
+                        ? <svg className="animate-spin h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+                        : "Submit"
+                      }
+                    </button>
+                  </div>
+                </>
+              )}
+
             </div>
           </div>
         </div>
