@@ -57,14 +57,33 @@ function getRatelimiters() {
 // ─── Verify Cloudflare Turnstile token ───────────────────────────────────────
 // REMOVED: User doesn't want human verification
 
-// ─── IST date + day ───────────────────────────────────────────────────────────
-function getISTDateInfo(): { date: string; day: string } {
+// ─── IST date + day + time ────────────────────────────────────────────────────
+function getISTDateInfo(): { date: string; day: string; hour: number; minute: number } {
   const now = new Date(
     new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
   );
   const day = now.toLocaleString("en-US", { weekday: "long", timeZone: "Asia/Kolkata" });
   const date = `${now.getDate()}-${now.toLocaleString("en-US", { month: "short", timeZone: "Asia/Kolkata" })}-${now.getFullYear()}`;
-  return { date, day };
+  return { date, day, hour: now.getHours(), minute: now.getMinutes() };
+}
+
+// ─── Check if meal feedback is allowed based on current time ──────────────────
+function isMealFeedbackAllowed(meal: string, hour: number, minute: number): boolean {
+  const timeInMinutes = hour * 60 + minute;
+  
+  // Meal timings (can give feedback only after meal time starts)
+  const mealTimings = {
+    breakfast: { start: 7 * 60 + 30,  end: 9 * 60 + 30  },  // 07:30 - 09:30
+    lunch:     { start: 12 * 60,      end: 14 * 60 + 30 },  // 12:00 - 14:30
+    snacks:    { start: 16 * 60 + 30, end: 18 * 60      },  // 16:30 - 18:00
+    dinner:    { start: 19 * 60 + 30, end: 21 * 60 + 30 },  // 19:30 - 21:30
+  };
+  
+  const timing = mealTimings[meal as keyof typeof mealTimings];
+  if (!timing) return false;
+  
+  // Can give feedback only during or after meal time (not before)
+  return timeInMinutes >= timing.start;
 }
 
 // ─── Only POST allowed ────────────────────────────────────────────────────────
@@ -123,10 +142,17 @@ export async function POST(req: NextRequest) {
     // ── 6. Sanitize comment ───────────────────────────────────────────────────
     const cleanComment = sanitize(comment);
 
-    // ── 7. Build server-side date/day (IST) ──────────────────────────────────
-    const { date, day } = getISTDateInfo();
+    // ── 7. Build server-side date/day/time (IST) ─────────────────────────────
+    const { date, day, hour, minute } = getISTDateInfo();
 
-    // ── 8. Forward to Apps Script with secret token ───────────────────────────
+    // ── 8. Validate meal timing (only current day, only after meal starts) ────
+    if (!isMealFeedbackAllowed(meal, hour, minute)) {
+      return NextResponse.json({ 
+        error: "Feedback can only be given for meals that have started today" 
+      }, { status: 403 });
+    }
+
+    // ── 9. Forward to Apps Script with secret token ───────────────────────────
     const scriptRes = await fetch(APPS_SCRIPT_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -143,11 +169,9 @@ export async function POST(req: NextRequest) {
     });
 
     const scriptData = await scriptRes.json();
-    console.log('Apps Script response:', scriptData);
 
     if (!scriptData.success) {
-      console.error('Apps Script error:', scriptData.error);
-      return NextResponse.json({ error: scriptData.error || "Failed to save feedback" }, { status: 500 });
+      return NextResponse.json({ error: "Failed to save feedback" }, { status: 500 });
     }
 
     return NextResponse.json({ status: "ok" }, { status: 200 });

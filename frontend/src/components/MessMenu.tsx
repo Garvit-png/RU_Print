@@ -358,6 +358,16 @@ export function MessMenu() {
     return id;
   };
 
+  // ── Check if meal feedback is allowed ──
+  const isMealAllowed = (mealKey: string): boolean => {
+    if (!now) return false;
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const meal = MEAL_SLOTS.find(s => s.key === mealKey);
+    if (!meal) return false;
+    // Can give feedback only after meal starts
+    return currentMinutes >= meal.start;
+  };
+
   const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
   const [selectedDay, setSelectedDay] = useState<string>("");
 
@@ -608,8 +618,20 @@ export function MessMenu() {
 
                         {/* ── Feedback button ── */}
                         <button
-                          onClick={() => { setFeedbackSlot(key); setFeedbackText(""); }}
-                          className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border/50 bg-card/60 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all active:scale-95"
+                          onClick={() => { 
+                            if (!isMealAllowed(key)) {
+                              alert(`Feedback for ${label} can only be given after ${time.split(' - ')[0]}`);
+                              return;
+                            }
+                            setFeedbackSlot(key); 
+                            setFeedbackText(""); 
+                          }}
+                          disabled={!isMealAllowed(key)}
+                          className={`mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border/50 text-xs font-bold transition-all ${
+                            isMealAllowed(key) 
+                              ? 'bg-card/60 text-muted-foreground hover:text-foreground hover:bg-muted/40 active:scale-95' 
+                              : 'bg-muted/20 text-muted-foreground/40 cursor-not-allowed'
+                          }`}
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
