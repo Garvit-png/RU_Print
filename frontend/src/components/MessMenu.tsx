@@ -347,6 +347,7 @@ export function MessMenu() {
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedbackDone, setFeedbackDone] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string>("");
+  const [showWelcome, setShowWelcome] = useState(false);
 
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
@@ -446,6 +447,15 @@ export function MessMenu() {
       setSelectedDay(DAY_NAMES[now.getDay()]);
     }
   }, [now]);
+
+  // Show welcome message once (first time visitor)
+  useEffect(() => {
+    const hasSeenWelcome = localStorage.getItem("ru_mess_welcome_seen");
+    if (!hasSeenWelcome) {
+      setShowWelcome(true);
+      localStorage.setItem("ru_mess_welcome_seen", "true");
+    }
+  }, []);
 
   // Auto-refresh PWA
   useEffect(() => {
@@ -909,6 +919,40 @@ export function MessMenu() {
               )}
 
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Welcome modal (first time only) ── */}
+      {showWelcome && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center backdrop-blur-sm bg-black/30 p-4"
+          onClick={() => setShowWelcome(false)}
+        >
+          <div
+            className="w-full max-w-xs bg-card/95 backdrop-blur-xl rounded-2xl shadow-xl border border-border/40 p-6 space-y-4"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Message */}
+            <div className="text-center space-y-2">
+              <p className="text-base font-bold text-foreground">
+                We Listen to You 👂
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Give your feedback
+              </p>
+              <p className="text-xs text-muted-foreground/70">
+                (Feedback opens during meal timings)
+              </p>
+            </div>
+
+            {/* OK Button */}
+            <button
+              onClick={() => setShowWelcome(false)}
+              className="w-full h-10 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 transition-colors active:scale-95"
+            >
+              OK
+            </button>
           </div>
         </div>
       )}
