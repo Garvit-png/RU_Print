@@ -49,7 +49,7 @@ function getRatelimiters() {
     });
     ratelimitPerDay = new Ratelimit({
       redis,
-      limiter: Ratelimit.slidingWindow(10, "1 d"), // 10 requests per day per IP (generous for feedback)
+      limiter: Ratelimit.slidingWindow(20, "1 d"), // 20 per day per IP
       prefix: "ru_mess:day",
     });
   }
