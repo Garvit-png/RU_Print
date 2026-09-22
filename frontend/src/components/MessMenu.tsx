@@ -959,7 +959,6 @@ export function MessMenu() {
                             method: "POST",
                             headers: { "Content-Type": "text/plain" },
                             body: JSON.stringify({
-                              token:    process.env.NEXT_PUBLIC_MESS_TOKEN,
                               meal:     feedbackSlot,
                               rating:   feedbackRating,
                               comment:  feedbackText.trim(),
