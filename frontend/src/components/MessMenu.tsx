@@ -959,7 +959,7 @@ export function MessMenu() {
                             method: "POST",
                             headers: { "Content-Type": "text/plain" },
                             body: JSON.stringify({
-                              token:    "2Dre70UbRo7xIfBA4qTjPRmWXeANg4mF",
+                              token:    "RUMess2026SecureKey",
                               meal:     feedbackSlot,
                               rating:   feedbackRating,
                               comment:  feedbackText.trim(),
