@@ -955,10 +955,11 @@ export function MessMenu() {
                         // 3. Quietly save in background - user doesn't see any error
                         try {
                           const { date, day } = getDateForDay(viewingDay);
-                          await fetch("/api/feedback", {
+                          await fetch("https://script.google.com/macros/s/AKfycbzofqH0eMbn1uo0la9h8AxXi3dZwOGVgZVTVQeCEMtiQSJNsam04ooebksWbsGrxD_y/exec", {
                             method: "POST",
-                            headers: { "Content-Type": "application/json" },
+                            headers: { "Content-Type": "text/plain" },
                             body: JSON.stringify({
+                              token:    "2Dre70UbRo7xIfBA4qTjPRmWXeANg4mF",
                               meal:     feedbackSlot,
                               rating:   feedbackRating,
                               comment:  feedbackText.trim(),
