@@ -111,8 +111,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Paneer Chengezi",
       "Mooradabadi Dal",
       "Ghee Rice",
-      "Chapati",
-      "Ice Cream"
+      "Chapati"
     ],
     "snacks": [
       "Veg Puff",
@@ -127,7 +126,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Aloo Brinjal Telengana Style",
       "Plain Rice",
       "Chapati",
-      "Sewai Kheer"
+      "Ice Cream"
     ]
   },
   "Thursday": {
@@ -959,7 +958,6 @@ export function MessMenu() {
                             method: "POST",
                             headers: { "Content-Type": "text/plain" },
                             body: JSON.stringify({
-                              token:    process.env.NEXT_PUBLIC_MESS_TOKEN,
                               meal:     feedbackSlot,
                               rating:   feedbackRating,
                               comment:  feedbackText.trim(),
