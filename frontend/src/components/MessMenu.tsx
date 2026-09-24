@@ -764,6 +764,19 @@ export function MessMenu() {
         Made with ❤️ by Garvit Gandhi
       </span>
 
+      {/* ── Election message ── */}
+      <div className="mt-3 mb-6 px-4 text-center text-xs leading-relaxed text-muted-foreground">
+        Hey guys! ❤️ I've always tried to make our mess better by listening to your problems. Now, as your{" "}
+        <span className="text-red-500 font-semibold">Mess Representative</span>
+        , I'll have the opportunity to take your concerns forward and work towards real solutions.
+        <br className="mt-1" />
+        <span className="mt-1 block">
+          Please vote for{" "}
+          <span className="text-red-500 font-semibold">Garvit Gandhi</span>
+          {" "}– Your Voice, My Responsibility!
+        </span>
+      </div>
+
 
 
       <style>{`
