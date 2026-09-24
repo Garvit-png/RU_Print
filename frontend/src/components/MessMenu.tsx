@@ -475,19 +475,6 @@ export function MessMenu() {
     }
   }, []);
 
-  // Show note once (after welcome closes or on next visit)
-  useEffect(() => {
-    const hasSeenNote = localStorage.getItem("ru_mess_note_seen");
-    if (!hasSeenNote) {
-      // Show after 1 second delay
-      const timer = setTimeout(() => {
-        setShowNote(true);
-        localStorage.setItem("ru_mess_note_seen", "true");
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
   // Load submitted meals from localStorage on mount
   useEffect(() => {
     if (typeof window === "undefined" || !now) return;
@@ -774,9 +761,39 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <span className="mt-6 text-xs font-bold tracking-wide text-center shiny-footer">
-        Made with ❤️ by Garvit Gandhi
-      </span>
+      <div className="mt-6 flex flex-col items-center gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold tracking-wide text-center shiny-footer">
+            Made with ❤️ by Garvit Gandhi
+          </span>
+          {/* Note button */}
+          <button
+            onClick={() => setShowNote(v => !v)}
+            className="relative flex items-center justify-center h-6 w-6 rounded-full bg-primary/15 border border-primary/30 hover:bg-primary/25 transition-all active:scale-95"
+            aria-label="A note for you"
+          >
+            <span className="text-[11px]">💌</span>
+            {!showNote && (
+              <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary animate-pulse" />
+            )}
+          </button>
+        </div>
+
+        {/* Note card */}
+        {showNote && (
+          <div className="w-full max-w-xs rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-2.5 text-left">
+            <p className="text-xs text-foreground leading-relaxed">
+              Hey guys! I've always tried to keep you updated with the mess menu and changes, and your feedback has always mattered to me. Now, as your Mess Representative, I hope to take this work forward officially, make our mess better, and ensure your voices are heard.
+            </p>
+            <p className="text-xs font-bold text-foreground">
+              Give me a chance to make a difference.
+            </p>
+            <div className="w-full py-2 rounded-xl bg-primary/10 border border-primary/20 text-center">
+              <span className="text-xs font-extrabold text-primary">Vote for Garvit Gandhi! ❤️</span>
+            </div>
+          </div>
+        )}
+      </div>
 
 
 
@@ -998,55 +1015,6 @@ export function MessMenu() {
         </div>
       )}
 
-      {/* ── Personal Note modal (one time) ── */}
-      {showNote && (
-        <div
-          className="fixed inset-0 z-[80] flex items-center justify-center backdrop-blur-sm bg-black/40 p-4"
-          onClick={() => setShowNote(false)}
-        >
-          <div
-            className="w-full max-w-xs bg-card/95 backdrop-blur-xl rounded-2xl shadow-xl border border-border/40 p-5 space-y-3"
-            onClick={e => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">A note for you 💌</span>
-              <button
-                onClick={() => setShowNote(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-              </button>
-            </div>
-
-            {/* Message */}
-            <p className="text-sm text-foreground leading-relaxed">
-              Hey guys! I've always tried to keep you updated with the mess menu and changes, and your feedback has always mattered to me. Now, as your Mess Representative, I hope to take this work forward officially, make our mess better, and ensure your voices are heard.
-            </p>
-
-            <p className="text-sm font-bold text-foreground">
-              Give me a chance to make a difference.
-            </p>
-
-            {/* CTA */}
-            <div className="pt-1">
-              <div className="w-full py-2.5 rounded-xl bg-primary/10 border border-primary/20 text-center">
-                <span className="text-sm font-extrabold text-primary">Vote for Garvit Gandhi! ❤️</span>
-              </div>
-            </div>
-
-            {/* Close */}
-            <button
-              onClick={() => setShowNote(false)}
-              className="w-full h-9 rounded-xl border border-border/60 text-xs font-bold text-muted-foreground hover:bg-muted/40 transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
       {showWelcome && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center backdrop-blur-sm bg-black/30 p-4"
