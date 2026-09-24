@@ -760,19 +760,9 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      {/* ── Election message ── */}
-      <div className="mt-6 mb-6 px-4 text-center text-xs leading-relaxed text-muted-foreground">
-        Hey guys! ❤️ I've always tried to keep you updated with the mess menu and any changes, while listening to your feedback. Now, as your{" "}
-        <span className="text-red-500 font-semibold">Mess Representative</span>
-        , I have the opportunity to take this work forward on an official scale, improve our mess, and make sure your voices are heard.
-        <br /><br />
-        Please vote for{" "}
-        <span className="text-red-500 font-semibold">Garvit Gandhi</span>
-        {" "}– Your Voice, My Responsibility!
-        <br /><br />
-        This is your website, made with ❤️ by{" "}
-        <span className="text-red-500 font-semibold">Garvit Gandhi</span>
-      </div>
+      <span className="mt-6 text-xs font-bold tracking-wide text-center shiny-footer">
+        Made with ❤️ by Garvit Gandhi
+      </span>
 
 
 
