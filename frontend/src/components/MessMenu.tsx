@@ -761,7 +761,7 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="mt-6 flex flex-col items-center gap-2">
+      <div className="mt-6 flex flex-col items-center gap-3 w-full">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold tracking-wide text-center shiny-footer">
             Made with ❤️ by Garvit Gandhi
@@ -769,27 +769,51 @@ export function MessMenu() {
           {/* Note button */}
           <button
             onClick={() => setShowNote(v => !v)}
-            className="relative flex items-center justify-center h-6 w-6 rounded-full bg-primary/15 border border-primary/30 hover:bg-primary/25 transition-all active:scale-95"
+            className="relative flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 hover:bg-primary/25 transition-all active:scale-95"
             aria-label="A note for you"
           >
             <span className="text-[11px]">💌</span>
+            <span className="text-[10px] font-bold text-primary">A note</span>
             {!showNote && (
               <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary animate-pulse" />
             )}
           </button>
         </div>
 
-        {/* Note card */}
+        {/* Note card - full width */}
         {showNote && (
-          <div className="w-full max-w-xs rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-2.5 text-left">
-            <p className="text-xs text-foreground leading-relaxed">
-              Hey guys! I've always tried to keep you updated with the mess menu and changes, and your feedback has always mattered to me. Now, as your Mess Representative, I hope to take this work forward officially, make our mess better, and ensure your voices are heard.
+          <div className="w-full rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/8 via-primary/5 to-transparent p-5 space-y-3 text-left">
+            
+            {/* Header */}
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-base">
+                🗳️
+              </div>
+              <div>
+                <p className="text-sm font-extrabold text-foreground">Garvit Gandhi</p>
+                <p className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 border border-primary/25 text-primary inline-block">
+                  Mess Representative Candidate
+                </p>
+              </div>
+            </div>
+
+            {/* Divider */}
+            <div className="h-px bg-border/50" />
+
+            {/* Message */}
+            <p className="text-xs text-foreground/90 leading-relaxed">
+              Hey guys! I've always tried to keep you updated with the mess menu and changes, and your feedback has always mattered to me. Now, as your{" "}
+              <span className="font-bold text-primary bg-primary/10 px-1 rounded">Mess Representative</span>,{" "}
+              I hope to take this work forward officially, make our mess better, and ensure your voices are heard.
             </p>
+
             <p className="text-xs font-bold text-foreground">
               Give me a chance to make a difference.
             </p>
-            <div className="w-full py-2 rounded-xl bg-primary/10 border border-primary/20 text-center">
-              <span className="text-xs font-extrabold text-primary">Vote for Garvit Gandhi! ❤️</span>
+
+            {/* CTA */}
+            <div className="w-full py-2.5 rounded-xl bg-primary/15 border border-primary/25 text-center">
+              <span className="text-sm font-extrabold text-primary">🗳️ Vote for Garvit Gandhi! ❤️</span>
             </div>
           </div>
         )}
