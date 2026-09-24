@@ -769,11 +769,12 @@ export function MessMenu() {
         {/* Note toggle button */}
         <button
           onClick={() => setShowNote(v => !v)}
-          className="relative text-xs font-bold text-primary/70 hover:text-primary transition-colors"
+          className="relative w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border/60 bg-muted/30 text-sm font-semibold text-foreground hover:bg-muted/50 transition-all active:scale-95"
         >
-          💌 a note for you
+          <span>💌</span>
+          <span>a note for you</span>
           {!showNote && (
-            <span className="absolute -top-1 -right-2 h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="absolute top-2 right-3 h-2 w-2 rounded-full bg-primary animate-pulse" />
           )}
         </button>
 
