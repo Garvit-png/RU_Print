@@ -759,16 +759,12 @@ export function MessMenu() {
         </div>
       </div>
 
-      {/* ── Footer message ── */}
-      <div className="w-full max-w-md px-4 pb-6 mt-2 flex flex-col items-center gap-2">
-        <p className="text-center text-xs text-foreground/80 leading-relaxed font-medium">
-          I've always tried to make our mess better by listening to your problems and working towards solutions. Now, I have the opportunity to take this a step further and represent your voice officially. Give me a chance to make a real difference. ❤️
-        </p>
-        <div className="mt-1 text-center">
-          <p className="text-sm font-extrabold text-primary tracking-wide">Vote for Garvit Gandhi</p>
-          <p className="text-xs text-muted-foreground font-medium">Your voice, my responsibility</p>
-        </div>
-      </div>
+      {/* ── Footer ── */}
+      <span className="mt-6 text-xs font-bold tracking-wide text-center shiny-footer">
+        Made with ❤️ by Garvit Gandhi
+      </span>
+
+
 
       <style>{`
         .shiny-footer {
@@ -822,13 +818,6 @@ export function MessMenu() {
           </div>
         </div>
       )}
-
-      {/* ── Footer message ── */}
-      <div className="w-full max-w-md px-4 pb-6 mt-2">
-        <p className="text-center text-[11px] text-muted-foreground/60 leading-relaxed">
-          I've always tried to make our mess better by listening to your problems and working towards solutions. Now, I have the opportunity to take this a step further and represent your voice officially. Give me a chance to make a real difference. ❤️
-        </p>
-      </div>
 
       {/* ── Feedback modal ── */}
       {feedbackSlot && (
