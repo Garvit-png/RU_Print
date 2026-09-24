@@ -819,6 +819,13 @@ export function MessMenu() {
         </div>
       )}
 
+      {/* ── Footer message ── */}
+      <div className="w-full max-w-md px-4 pb-6 mt-2">
+        <p className="text-center text-[11px] text-muted-foreground/60 leading-relaxed">
+          I've always tried to make our mess better by listening to your problems and working towards solutions. Now, I have the opportunity to take this a step further and represent your voice officially. Give me a chance to make a real difference. ❤️
+        </p>
+      </div>
+
       {/* ── Feedback modal ── */}
       {feedbackSlot && (
         <div
