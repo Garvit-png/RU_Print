@@ -769,7 +769,7 @@ export function MessMenu() {
         {/* Note toggle button */}
         <button
           onClick={() => setShowNote(v => !v)}
-          className="relative text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+          className="relative text-xs font-bold text-primary/70 hover:text-primary transition-colors"
         >
           💌 a note for you
           {!showNote && (
