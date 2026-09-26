@@ -762,37 +762,13 @@ export function MessMenu() {
 
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-2 w-full">
-        <span className="text-xs font-bold tracking-wide text-center shiny-footer">
-          Made with ❤️ by Garvit Gandhi
-        </span>
 
-        {/* Note toggle button */}
-        <button
-          onClick={() => setShowNote(v => !v)}
-          className="relative w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border/60 bg-muted/30 text-sm font-semibold text-foreground hover:bg-muted/50 transition-all active:scale-95"
-        >
-          <span>Message for you</span>
-          {!showNote && (
-            <span className="absolute top-2 right-3 h-2 w-2 rounded-full bg-primary animate-pulse" />
-          )}
-        </button>
-
-        {/* Note card */}
-        {showNote && (
-          <div className="w-full rounded-2xl border border-border/50 bg-card/80 p-4 space-y-2 text-left">
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Hey guys! I've always tried to keep you updated with the mess menu and changes, and your feedback has always mattered to me. Now, as your{" "}
-              <span className="font-bold text-foreground">Mess Representative</span>,{" "}
-              I hope to take this work forward officially, make our mess better, and ensure your voices are heard.
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Give me a chance to make a difference.
-            </p>
-            <p className="text-xs font-extrabold text-primary">
-              Vote for Garvit Gandhi! ❤️
-            </p>
-          </div>
-        )}
+        {/* Campaign Banner */}
+        <div className="flex flex-col items-center justify-center pb-2">
+          <span className="text-sm font-bold text-muted-foreground tracking-widest">VOTE FOR</span>
+          <span className="text-2xl font-black text-primary uppercase tracking-wider mt-1 mb-1 drop-shadow-sm">GARVIT GANDHI</span>
+          <span className="text-xs font-bold text-foreground uppercase tracking-widest">Mess Representative</span>
+        </div>
       </div>
 
 
