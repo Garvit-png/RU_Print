@@ -265,8 +265,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Khatta Meetha Sitaphal",
       "Aloo Ajwain Andhra",
       "Plain Rice",
-      "Poori",
-      "Pastry"
+      "Poori"
     ],
     "snacks": [
       "French Fries",
@@ -280,7 +279,8 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bhaba Dal",
       "Rasam",
       "Steamed Rice",
-      "Chapati"
+      "Chapati",
+      "Pastry"
     ]
   }
 };
