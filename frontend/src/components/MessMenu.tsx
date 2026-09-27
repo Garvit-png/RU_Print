@@ -769,6 +769,11 @@ export function MessMenu() {
           <span className="text-2xl font-black text-primary uppercase tracking-wider mt-1 mb-1 drop-shadow-sm">GARVIT GANDHI</span>
           <span className="text-xs font-bold text-foreground uppercase tracking-widest">Mess Representative</span>
         </div>
+
+        {/* Next week notice */}
+        <p className="text-[11px] text-muted-foreground/70 text-center pb-2">
+          📋 Next week's mess menu will be uploaded at 10 PM today
+        </p>
       </div>
 
 
