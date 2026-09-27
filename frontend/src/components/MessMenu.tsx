@@ -771,7 +771,7 @@ export function MessMenu() {
 
         {/* Next week notice */}
         <p className="text-[11px] text-muted-foreground/70 text-center pb-2">
-          ✅ Next week menu updated — click on Monday to see
+          Menu Updated — click on Monday to see
         </p>
       </div>
 
