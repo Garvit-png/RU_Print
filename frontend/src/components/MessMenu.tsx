@@ -759,20 +759,16 @@ export function MessMenu() {
         </div>
       </div>
 
-      {/* ── Campaign Banner (in flow) ── */}
+      {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-2 w-full">
+
+        {/* Campaign Banner */}
         <div className="flex flex-col items-center justify-center pb-2">
           <span className="text-sm font-bold text-muted-foreground tracking-widest">VOTE FOR</span>
           <span className="text-2xl font-black text-primary uppercase tracking-wider mt-1 mb-1 drop-shadow-sm">GARVIT GANDHI</span>
           <span className="text-xs font-bold text-foreground uppercase tracking-widest">Mess Representative</span>
         </div>
-      </div>
 
-      {/* ── Footer (scrolls with content) ── */}
-      <div className="mt-6 flex flex-col items-center gap-1 w-full">
-        <span className="text-xs font-bold tracking-wide text-center text-gray-500">
-          Website made with ❤️ by Garvit Gandhi
-        </span>
       </div>
 
 
