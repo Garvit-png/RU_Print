@@ -768,12 +768,12 @@ export function MessMenu() {
         </div>
       </div>
 
-      {/* ── Fixed Footer ── */}
-      <footer className="fixed bottom-0 left-0 right-0 flex flex-col items-center justify-center gap-1 pb-4 z-50 w-full pointer-events-none">
-        <span className="text-xs font-bold tracking-wide text-center text-gray-500 pointer-events-auto">
+      {/* ── Footer (scrolls with content) ── */}
+      <div className="mt-6 flex flex-col items-center gap-1 w-full">
+        <span className="text-xs font-bold tracking-wide text-center text-gray-500">
           Website made with ❤️ by Garvit Gandhi
         </span>
-      </footer>
+      </div>
 
 
 
