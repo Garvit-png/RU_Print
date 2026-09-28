@@ -769,10 +769,6 @@ export function MessMenu() {
           <span className="text-xs font-bold text-foreground uppercase tracking-widest">Mess Representative</span>
         </div>
 
-        {/* Next week notice */}
-        <p className="text-[11px] text-muted-foreground/70 text-center pb-2">
-          Menu Updated — click on Monday to see
-        </p>
       </div>
 
 
