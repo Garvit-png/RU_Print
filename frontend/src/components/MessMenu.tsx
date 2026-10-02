@@ -760,13 +760,26 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="mt-6 flex flex-col items-center gap-2 w-full">
+      <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4">
 
         {/* Campaign Banner */}
-        <div className="flex flex-col items-center justify-center pb-2">
-          <span className="text-sm font-bold text-muted-foreground tracking-widest">VOTE FOR</span>
-          <span className="text-2xl font-black text-primary uppercase tracking-wider mt-1 mb-1 drop-shadow-sm">GARVIT GANDHI</span>
-          <span className="text-xs font-bold text-foreground uppercase tracking-widest">Mess Representative</span>
+        <div className="flex flex-col items-center justify-center">
+          <span className="text-xs font-semibold text-muted-foreground tracking-wide">VOTE FOR</span>
+          <span className="text-xl font-black text-primary uppercase tracking-wide">GARVIT GANDHI</span>
+          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">Mess Representative</span>
+        </div>
+
+        {/* Pointers - Detailed */}
+        <div className="w-full space-y-1.5 px-2">
+          <p className="text-[10px] font-medium text-muted-foreground/80 leading-relaxed">
+            • Daily milk at night - never spend a penny
+          </p>
+          <p className="text-[10px] font-medium text-muted-foreground/80 leading-relaxed">
+            • Make your meal feature on the menu - be part of the process
+          </p>
+          <p className="text-[10px] font-medium text-muted-foreground/80 leading-relaxed">
+            • Variety must be included - meals never feel repeated
+          </p>
         </div>
 
       </div>
@@ -786,6 +799,20 @@ export function MessMenu() {
           background-clip: text;
           -webkit-text-fill-color: transparent;
           animation: shine 2.5s linear infinite;
+        }
+        .shiny-pointers {
+          background-image: linear-gradient(90deg,
+            #71717a 0%,
+            #f4f4f5 25%,
+            #ffffff 50%,
+            #f4f4f5 75%,
+            #71717a 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: shine 3s linear infinite;
         }
         @keyframes shine {
           0%   { background-position: 0% center; }
