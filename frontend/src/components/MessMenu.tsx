@@ -348,6 +348,7 @@ export function MessMenu() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
+  const [showProposal, setShowProposal] = useState(false);
 
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
@@ -769,42 +770,14 @@ export function MessMenu() {
           <span className="text-xs font-bold text-foreground uppercase tracking-widest">Mess Representative</span>
         </div>
 
-        {/* Starting Proposal */}
-        <div className="w-full max-w-md bg-gradient-to-br from-primary/5 to-primary/10 rounded-2xl border border-primary/30 p-5 shadow-md">
-          <h4 className="font-extrabold text-base text-foreground mb-4 flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
-            Starting Proposal
-          </h4>
-          <ul className="space-y-3">
-            <li className="flex items-start gap-3">
-              <span className="text-primary mt-1 font-bold text-sm">1.</span>
-              <div className="flex-1 space-y-1">
-                <p className="text-sm font-bold text-foreground">Daily Milk at Night</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Milk will be provided at night daily for specific hours. Never spend a penny on milk at night.
-                </p>
-              </div>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="text-primary mt-1 font-bold text-sm">2.</span>
-              <div className="flex-1 space-y-1">
-                <p className="text-sm font-bold text-foreground">Make Your Favorite Meal Featured</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Be part of the process of making the mess menu. Your favorite dishes can be featured.
-                </p>
-              </div>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="text-primary mt-1 font-bold text-sm">3.</span>
-              <div className="flex-1 space-y-1">
-                <p className="text-sm font-bold text-foreground">Adding Variety to Food</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Variety is a must so that food never feels repetitive.
-                </p>
-              </div>
-            </li>
-          </ul>
-        </div>
+        {/* Proposal Button */}
+        <button
+          onClick={() => setShowProposal(true)}
+          className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 active:scale-95 transition-all shadow-lg flex items-center gap-2"
+        >
+          <Sparkles className="h-4 w-4" />
+          Click to See Representative Proposal
+        </button>
 
       </div>
 
@@ -1057,6 +1030,84 @@ export function MessMenu() {
             >
               OK
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Proposal Modal ── */}
+      {showProposal && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setShowProposal(false)}
+        >
+          <div
+            className="w-full max-w-md bg-card rounded-3xl overflow-hidden shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Header with Close Button */}
+            <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-5 flex items-center justify-between border-b border-border/40">
+              <h3 className="font-extrabold text-lg text-foreground flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-primary" />
+                Representative Proposal
+              </h3>
+              <button
+                onClick={() => setShowProposal(false)}
+                className="p-2 rounded-xl hover:bg-muted/60 transition-colors text-muted-foreground hover:text-foreground"
+                aria-label="Close"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            {/* Proposal Content */}
+            <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+              <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl border border-primary/30 p-4">
+                <h4 className="font-bold text-sm text-foreground mb-3 flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                  Starting Proposal
+                </h4>
+                <ul className="space-y-2.5">
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-primary mt-0.5 font-bold text-xs">1.</span>
+                    <div className="flex-1">
+                      <p className="text-xs font-bold text-foreground mb-0.5">Daily Milk at Night</p>
+                      <p className="text-[11px] text-muted-foreground leading-snug">
+                        Milk will be provided at night daily for specific hours. Never spend a penny on milk at night.
+                      </p>
+                    </div>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-primary mt-0.5 font-bold text-xs">2.</span>
+                    <div className="flex-1">
+                      <p className="text-xs font-bold text-foreground mb-0.5">Make Your Favorite Meal Featured</p>
+                      <p className="text-[11px] text-muted-foreground leading-snug">
+                        Be part of the process of making the mess menu. Your favorite dishes can be featured.
+                      </p>
+                    </div>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-primary mt-0.5 font-bold text-xs">3.</span>
+                    <div className="flex-1">
+                      <p className="text-xs font-bold text-foreground mb-0.5">Adding Variety to Food</p>
+                      <p className="text-[11px] text-muted-foreground leading-snug">
+                        Variety is a must so that food never feels repetitive.
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Close Button */}
+              <button
+                onClick={() => setShowProposal(false)}
+                className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors active:scale-95"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
