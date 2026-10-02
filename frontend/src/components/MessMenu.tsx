@@ -760,13 +760,50 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="mt-6 flex flex-col items-center gap-2 w-full">
+      <div className="mt-6 flex flex-col items-center gap-4 w-full px-4">
 
         {/* Campaign Banner */}
         <div className="flex flex-col items-center justify-center pb-2">
           <span className="text-sm font-bold text-muted-foreground tracking-widest">VOTE FOR</span>
           <span className="text-2xl font-black text-primary uppercase tracking-wider mt-1 mb-1 drop-shadow-sm">GARVIT GANDHI</span>
           <span className="text-xs font-bold text-foreground uppercase tracking-widest">Mess Representative</span>
+        </div>
+
+        {/* Starting Proposal */}
+        <div className="w-full max-w-md bg-gradient-to-br from-primary/5 to-primary/10 rounded-2xl border border-primary/30 p-5 shadow-md">
+          <h4 className="font-extrabold text-base text-foreground mb-4 flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
+            Starting Proposal
+          </h4>
+          <ul className="space-y-3">
+            <li className="flex items-start gap-3">
+              <span className="text-primary mt-1 font-bold text-sm">1.</span>
+              <div className="flex-1 space-y-1">
+                <p className="text-sm font-bold text-foreground">Daily Milk at Night</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Milk will be provided at night daily for specific hours. Never spend a penny on milk at night.
+                </p>
+              </div>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="text-primary mt-1 font-bold text-sm">2.</span>
+              <div className="flex-1 space-y-1">
+                <p className="text-sm font-bold text-foreground">Make Your Favorite Meal Featured</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Be part of the process of making the mess menu. Your favorite dishes can be featured.
+                </p>
+              </div>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="text-primary mt-1 font-bold text-sm">3.</span>
+              <div className="flex-1 space-y-1">
+                <p className="text-sm font-bold text-foreground">Adding Variety to Food</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Variety is a must so that food never feels repetitive.
+                </p>
+              </div>
+            </li>
+          </ul>
         </div>
 
       </div>
