@@ -770,9 +770,12 @@ export function MessMenu() {
         </div>
 
         {/* Thank You Message */}
-        <div className="w-full text-center px-3">
+        <div className="w-full text-center px-3 space-y-2">
           <p className="text-xs font-semibold text-foreground/85 leading-relaxed">
             Today's quality of lunch is only possible because of your <span className="font-extrabold text-primary">500+ feedback</span>. We will keep improving. <span className="font-extrabold">Enjoy your meal!</span> 🍽️
+          </p>
+          <p className="text-[10px] font-medium text-muted-foreground/70">
+            Next week menu will be uploaded at 10pm today
           </p>
         </div>
 
