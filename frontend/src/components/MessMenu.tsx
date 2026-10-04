@@ -346,6 +346,7 @@ export function MessMenu() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
+  const [timeLeft, setTimeLeft] = useState<string>("");
 
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
@@ -453,6 +454,30 @@ export function MessMenu() {
     setNow(new Date());
     const timer = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(timer);
+  }, []);
+
+  // Countdown timer to Oct 5, 2024 12:00 PM
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const targetDate = new Date('2024-10-05T12:00:00');
+      const now = new Date();
+      const difference = targetDate.getTime() - now.getTime();
+
+      if (difference <= 0) {
+        setTimeLeft("Starts At 12 PM");
+        return;
+      }
+
+      const hours = Math.floor(difference / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      setTimeLeft(`${hours}h ${minutes}m ${seconds}s`);
+    };
+
+    calculateTimeLeft();
+    const interval = setInterval(calculateTimeLeft, 1000);
+    return () => clearInterval(interval);
   }, []);
 
   // Set selectedDay to today on mount
@@ -760,21 +785,21 @@ export function MessMenu() {
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4">
 
-        {/* Campaign Banner */}
-        <div className="flex flex-col items-center justify-center">
-          <span className="text-xs font-semibold text-muted-foreground tracking-wide">VOTE FOR</span>
-          <span className="text-xl font-black text-primary uppercase tracking-wide">GARVIT GANDHI</span>
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">Mess Representative</span>
-        </div>
+        {/* Vote Campaign - Minimal */}
+        <div className="w-full flex flex-col items-center gap-3">
+          <span className="text-2xl font-black uppercase tracking-tight shiny-vote">
+            VOTE GARVIT GANDHI
+          </span>
 
-        {/* Thank You Message */}
-        <div className="w-full text-center px-3 space-y-2">
-          <p className="text-xs font-semibold text-foreground/85 leading-relaxed">
-            Today's quality of lunch is only possible because of your <span className="font-extrabold text-primary">500+ feedback</span>. We will keep improving. <span className="font-extrabold">Enjoy your meal!</span> 🍽️
-          </p>
-          <p className="text-[10px] font-medium text-muted-foreground/70">
-            Next week menu will be uploaded at 10pm today
-          </p>
+          {/* Voting Day Banner */}
+          <span className="text-sm font-extrabold text-foreground uppercase tracking-wider">
+            Voting Day <span className="text-primary">TODAY</span> (5 Oct)
+          </span>
+
+          {/* Countdown Timer */}
+          <span className="text-lg font-bold text-foreground tabular-nums">
+            {timeLeft || "Loading..."}
+          </span>
         </div>
 
       </div>
@@ -808,6 +833,22 @@ export function MessMenu() {
           background-clip: text;
           -webkit-text-fill-color: transparent;
           animation: shine 3s linear infinite;
+        }
+        .shiny-vote {
+          background-image: linear-gradient(90deg,
+            #dc2626 0%,
+            #991b1b 20%,
+            #000000 40%,
+            #dc2626 50%,
+            #000000 60%,
+            #991b1b 80%,
+            #dc2626 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: shine 2s linear infinite;
         }
         @keyframes shine {
           0%   { background-position: 0% center; }
