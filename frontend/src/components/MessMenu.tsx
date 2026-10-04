@@ -769,16 +769,10 @@ export function MessMenu() {
           <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">Mess Representative</span>
         </div>
 
-        {/* Pointers - Detailed */}
-        <div className="w-full space-y-1.5 px-2">
-          <p className="text-[10px] font-medium text-muted-foreground/80 leading-relaxed">
-            • Daily milk at night - never spend a penny
-          </p>
-          <p className="text-[10px] font-medium text-muted-foreground/80 leading-relaxed">
-            • Make your meal feature on the menu - be part of the process
-          </p>
-          <p className="text-[10px] font-medium text-muted-foreground/80 leading-relaxed">
-            • Variety must be included - meals never feel repeated
+        {/* Thank You Message */}
+        <div className="w-full text-center px-3">
+          <p className="text-xs font-semibold text-foreground/85 leading-relaxed">
+            Today's quality of lunch is only possible because of your <span className="font-extrabold text-primary">500+ feedback</span>. We will keep improving. <span className="font-extrabold">Enjoy your meal!</span> 🍽️
           </p>
         </div>
 
