@@ -785,23 +785,6 @@ export function MessMenu() {
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4">
 
-        {/* Vote Campaign - Minimal */}
-        <div className="w-full flex flex-col items-center gap-3">
-          <span className="text-2xl font-black uppercase tracking-tight shiny-vote">
-            VOTE GARVIT GANDHI
-          </span>
-
-          {/* Voting Day Banner */}
-          <span className="text-sm font-extrabold text-foreground uppercase tracking-wider">
-            Voting Day <span className="text-primary">TODAY</span> (5 Oct)
-          </span>
-
-          {/* Countdown Timer */}
-          <span className="text-lg font-bold text-foreground tabular-nums">
-            {timeLeft || "Loading..."}
-          </span>
-        </div>
-
       </div>
 
 
@@ -873,20 +856,11 @@ export function MessMenu() {
               <h3 className="font-extrabold text-lg text-foreground">Menu Update</h3>
             </div>
             <div className="p-6 space-y-4">
-              <div className="space-y-3">
-                <div className="bg-muted/40 rounded-xl p-4 border border-border/50">
-                  <h4 className="font-bold text-sm text-foreground mb-2 flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-primary" />
-                    Important Pointers
-                  </h4>
-                  <ul className="space-y-2 text-xs text-muted-foreground">
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary mt-0.5">•</span>
-                      <span>Want milk at night, never spend a penny on it. <span className="font-bold text-foreground">Daily Milk at Night</span></span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed text-center font-medium">
+                No message right now
+                <br /><br />
+                <span className="text-destructive font-bold">Enjoy</span>
+              </p>
               <button
                 onClick={() => setShowMessage(false)}
                 className="w-full h-12 rounded-xl bg-destructive text-destructive-foreground font-bold text-sm hover:bg-destructive/90 transition-colors"
