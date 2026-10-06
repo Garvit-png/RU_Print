@@ -10,6 +10,7 @@ import {
   Sparkles,
   Mail,
   AlertTriangle,
+  Settings,
 } from "lucide-react";
 
 
@@ -67,7 +68,7 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "lunch": [
       "Curd",
-      "Pickle Onion",
+      "Salad",
       "Chole Masala",
       "Jeera Aloo",
       "Onion-Garlic Rasam",
@@ -347,6 +348,15 @@ export function MessMenu() {
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
   const [timeLeft, setTimeLeft] = useState<string>("");
+  
+  // Admin states
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [adminStep, setAdminStep] = useState<'email' | 'otp' | 'editor'>('email');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminOTP, setAdminOTP] = useState('');
+  const [adminToken, setAdminToken] = useState('');
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState('');
 
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
@@ -357,6 +367,79 @@ export function MessMenu() {
       localStorage.setItem("ru_device_id", id);
     }
     return id;
+  };
+
+  // ── Admin: Send OTP ──
+  const handleSendOTP = async () => {
+    if (!adminEmail) {
+      setAdminError('Please enter email');
+      return;
+    }
+    
+    setAdminLoading(true);
+    setAdminError('');
+    
+    try {
+      const response = await fetch('/api/admin/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: adminEmail }),
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setAdminStep('otp');
+      } else {
+        setAdminError(data.message || 'Failed to send OTP');
+      }
+    } catch (error) {
+      setAdminError('Network error. Please try again.');
+    } finally {
+      setAdminLoading(false);
+    }
+  };
+
+  // ── Admin: Verify OTP ──
+  const handleVerifyOTP = async () => {
+    if (!adminOTP || adminOTP.length !== 5) {
+      setAdminError('Please enter 5-digit code');
+      return;
+    }
+    
+    setAdminLoading(true);
+    setAdminError('');
+    
+    try {
+      const response = await fetch('/api/admin/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: adminEmail, otp: adminOTP }),
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setAdminToken(data.token);
+        setAdminStep('editor');
+      } else {
+        setAdminError(data.message || 'Invalid OTP');
+      }
+    } catch (error) {
+      setAdminError('Verification failed. Please try again.');
+    } finally {
+      setAdminLoading(false);
+    }
+  };
+
+  // ── Admin: Close modal ──
+  const closeAdminModal = () => {
+    setShowAdminModal(false);
+    setAdminStep('email');
+    setAdminEmail('');
+    setAdminOTP('');
+    setAdminToken('');
+    setAdminError('');
   };
 
   // ── Check if feedback already submitted for a meal today ──
@@ -861,6 +944,16 @@ export function MessMenu() {
                 <br /><br />
                 <span className="text-destructive font-bold">Enjoy</span>
               </p>
+              
+              {/* Admin Settings Button */}
+              <button
+                onClick={() => { setShowMessage(false); setShowAdminModal(true); }}
+                className="w-full h-12 rounded-xl bg-muted/60 text-foreground font-bold text-sm hover:bg-muted/80 transition-colors flex items-center justify-center gap-2"
+              >
+                <Settings className="h-4 w-4" />
+                Admin Settings
+              </button>
+              
               <button
                 onClick={() => setShowMessage(false)}
                 className="w-full h-12 rounded-xl bg-destructive text-destructive-foreground font-bold text-sm hover:bg-destructive/90 transition-colors"
@@ -1066,6 +1159,122 @@ export function MessMenu() {
             >
               OK
             </button>
+          </div>
+        </div>
+      )}
+      
+      {/* ── Admin Modal ── */}
+      {showAdminModal && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
+          onClick={closeAdminModal}
+        >
+          <div
+            className="w-full max-w-sm bg-card rounded-3xl overflow-hidden"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="bg-primary/10 p-6 flex flex-col items-center gap-3">
+              <div className="p-4 bg-primary/20 rounded-full text-primary">
+                <Settings className="h-8 w-8" />
+              </div>
+              <h3 className="font-extrabold text-lg text-foreground">Admin Access</h3>
+            </div>
+            
+            <div className="p-6 space-y-4">
+              {/* Email Step */}
+              {adminStep === 'email' && (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">Admin Email</label>
+                    <input
+                      type="email"
+                      value={adminEmail}
+                      onChange={(e) => setAdminEmail(e.target.value)}
+                      placeholder="Enter admin email"
+                      className="w-full h-12 px-4 rounded-xl bg-muted/40 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                      disabled={adminLoading}
+                    />
+                  </div>
+                  {adminError && (
+                    <p className="text-xs text-destructive text-center">{adminError}</p>
+                  )}
+                  <button
+                    onClick={handleSendOTP}
+                    disabled={adminLoading}
+                    className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  >
+                    {adminLoading ? 'Sending...' : 'Send Verification Code'}
+                  </button>
+                </>
+              )}
+              
+              {/* OTP Step */}
+              {adminStep === 'otp' && (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">Enter 5-Digit Code</label>
+                    <input
+                      type="text"
+                      value={adminOTP}
+                      onChange={(e) => setAdminOTP(e.target.value.replace(/\D/g, '').slice(0, 5))}
+                      placeholder="12345"
+                      maxLength={5}
+                      className="w-full h-14 px-4 rounded-xl bg-muted/40 border border-border/50 text-foreground text-center text-2xl font-bold tracking-widest placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                      disabled={adminLoading}
+                    />
+                    <p className="text-xs text-muted-foreground text-center">Check your email for the code</p>
+                  </div>
+                  {adminError && (
+                    <p className="text-xs text-destructive text-center">{adminError}</p>
+                  )}
+                  <button
+                    onClick={handleVerifyOTP}
+                    disabled={adminLoading || adminOTP.length !== 5}
+                    className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  >
+                    {adminLoading ? 'Verifying...' : 'Verify & Access'}
+                  </button>
+                  <button
+                    onClick={() => { setAdminStep('email'); setAdminOTP(''); setAdminError(''); }}
+                    className="w-full text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    ← Back to email
+                  </button>
+                </>
+              )}
+              
+              {/* Editor Step */}
+              {adminStep === 'editor' && (
+                <>
+                  <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-4 text-center">
+                    <p className="text-sm font-semibold text-green-600 dark:text-green-400">✓ Access Granted</p>
+                    <p className="text-xs text-green-600/80 dark:text-green-400/80 mt-1">You can now edit the menu</p>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground text-center">
+                      Menu editor coming soon. You have admin access for 2 hours.
+                    </p>
+                  </div>
+                  
+                  <button
+                    onClick={closeAdminModal}
+                    className="w-full h-12 rounded-xl bg-muted/60 text-foreground font-bold text-sm hover:bg-muted/80 transition-colors"
+                  >
+                    Close
+                  </button>
+                </>
+              )}
+              
+              {adminStep !== 'editor' && (
+                <button
+                  onClick={closeAdminModal}
+                  className="w-full text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
