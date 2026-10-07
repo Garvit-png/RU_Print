@@ -547,12 +547,13 @@ export function MessMenu() {
   
   // Admin states
   const [showAdminModal, setShowAdminModal] = useState(false);
-  const [adminStep, setAdminStep] = useState<'email' | 'otp' | 'editor'>('email');
+  const [adminStep, setAdminStep] = useState<'passcode' | 'email' | 'otp' | 'editor'>('passcode');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminOTP, setAdminOTP] = useState('');
   const [adminToken, setAdminToken] = useState('');
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminError, setAdminError] = useState('');
+  const [adminPasscode, setAdminPasscode] = useState('');
 
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
@@ -565,29 +566,59 @@ export function MessMenu() {
     return id;
   };
 
-  // ── Admin: Send OTP automatically on modal open ──
+  // ── Admin: Open modal - show passcode first ──
   const handleAdminModalOpen = async () => {
     setShowMessage(false);
     setShowAdminModal(true);
+    setAdminStep('passcode');
+    setAdminPasscode('');
+    setAdminError('');
+  };
+
+  // ── Admin: Verify Passcode then send OTP ──
+  const handleVerifyPasscode = async () => {
+    if (!adminPasscode) { setAdminError('Enter passcode'); return; }
     setAdminLoading(true);
     setAdminError('');
-    
     try {
-      const response = await fetch('/api/admin/send-otp', {
+      const res = await fetch('/api/admin/verify-passcode', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'auto' }), // Server will use ADMIN_EMAIL from env
+        body: JSON.stringify({ passcode: adminPasscode }),
       });
-      
-      const data = await response.json();
-      
+      const data = await res.json();
+      if (data.success) {
+        // Passcode correct - now send OTP
+        setAdminStep('email');
+        await sendOTPInternal();
+      } else {
+        setAdminError(data.message || 'Incorrect passcode');
+      }
+    } catch {
+      setAdminError('Network error');
+    } finally {
+      setAdminLoading(false);
+    }
+  };
+
+  // ── Admin: Internal OTP sender ──
+  const sendOTPInternal = async () => {
+    setAdminLoading(true);
+    setAdminError('');
+    try {
+      const res = await fetch('/api/admin/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'auto' }),
+      });
+      const data = await res.json();
       if (data.success) {
         setAdminStep('otp');
       } else {
         setAdminError(data.message || 'Failed to send OTP');
       }
-    } catch (error) {
-      setAdminError('Network error. Please try again.');
+    } catch {
+      setAdminError('Network error');
     } finally {
       setAdminLoading(false);
     }
@@ -659,11 +690,12 @@ export function MessMenu() {
   // ── Admin: Close modal ──
   const closeAdminModal = () => {
     setShowAdminModal(false);
-    setAdminStep('email');
+    setAdminStep('passcode');
     setAdminEmail('');
     setAdminOTP('');
     setAdminToken('');
     setAdminError('');
+    setAdminPasscode('');
   };
 
   // ── Check if feedback already submitted for a meal today ──
@@ -1414,6 +1446,36 @@ export function MessMenu() {
             )}
             
             <div className="p-5 space-y-4">
+              {/* Passcode Step */}
+              {adminStep === 'passcode' && (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">Enter Passcode</label>
+                    <input
+                      type="password"
+                      value={adminPasscode}
+                      onChange={(e) => setAdminPasscode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      onKeyDown={(e) => e.key === 'Enter' && handleVerifyPasscode()}
+                      placeholder="••••"
+                      maxLength={6}
+                      autoFocus
+                      className="w-full h-14 px-4 rounded-xl bg-muted/40 border border-border/50 text-foreground text-center text-2xl font-bold tracking-widest placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                      disabled={adminLoading}
+                    />
+                  </div>
+                  {adminError && (
+                    <p className="text-xs text-destructive text-center">{adminError}</p>
+                  )}
+                  <button
+                    onClick={handleVerifyPasscode}
+                    disabled={adminLoading || !adminPasscode}
+                    className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  >
+                    {adminLoading ? 'Verifying...' : 'Continue'}
+                  </button>
+                </>
+              )}
+
               {/* Loading Step */}
               {adminStep === 'email' && (
                 <div className="flex flex-col items-center gap-4 py-4">
