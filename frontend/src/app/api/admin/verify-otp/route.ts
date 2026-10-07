@@ -1,40 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sign } from 'jsonwebtoken';
-
-// Import OTP store (shared with send-otp route)
-const otpStore = new Map<string, { otp: string; expiresAt: number }>();
+import { getOTP, deleteOTP } from '@/lib/otp-store';
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, otp } = await request.json();
+    const { otp } = await request.json();
 
-    // Verify admin email
+    console.log('=== VERIFY OTP DEBUG ===');
+    console.log('Received OTP:', otp);
+
+    // Get admin email from env
     const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-    if (!ADMIN_EMAIL || email !== ADMIN_EMAIL) {
+    console.log('Admin email from env:', ADMIN_EMAIL);
+    
+    if (!ADMIN_EMAIL) {
       return NextResponse.json(
-        { success: false, message: 'Unauthorized access' },
-        { status: 403 }
+        { success: false, message: 'Admin not configured' },
+        { status: 500 }
       );
     }
 
-    // Check OTP
-    const storedData = otpStore.get(email);
-    if (!storedData) {
+    // Check OTP from Redis
+    const storedOTP = await getOTP(ADMIN_EMAIL);
+    
+    if (!storedOTP) {
       return NextResponse.json(
-        { success: false, message: 'OTP expired or invalid' },
+        { success: false, message: 'OTP expired or invalid. Please request a new code.' },
         { status: 400 }
       );
     }
 
-    if (storedData.expiresAt < Date.now()) {
-      otpStore.delete(email);
-      return NextResponse.json(
-        { success: false, message: 'OTP expired' },
-        { status: 400 }
-      );
-    }
-
-    if (storedData.otp !== otp) {
+    console.log('Comparing OTPs - Stored:', storedOTP, 'Received:', otp);
+    console.log('Types - Stored:', typeof storedOTP, 'Received:', typeof otp);
+    
+    if (String(storedOTP).trim() !== String(otp).trim()) {
       return NextResponse.json(
         { success: false, message: 'Invalid OTP' },
         { status: 400 }
@@ -42,15 +41,17 @@ export async function POST(request: NextRequest) {
     }
 
     // OTP verified - delete it and generate session token
-    otpStore.delete(email);
+    await deleteOTP(ADMIN_EMAIL);
 
     const SECRET_KEY = process.env.ADMIN_SECRET_KEY || 'default-secret-key';
     const token = sign(
-      { email, role: 'admin', timestamp: Date.now() },
+      { email: ADMIN_EMAIL, role: 'admin', timestamp: Date.now() },
       SECRET_KEY,
       { expiresIn: '2h' }
     );
 
+    console.log('✓ OTP verified successfully!');
+    
     return NextResponse.json({
       success: true,
       message: 'Access granted',

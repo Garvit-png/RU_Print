@@ -334,6 +334,202 @@ function getLiveSlot(minutesSinceMidnight: number): string {
   return "lunch";
 }
 
+// ─── Admin Menu Editor Component ─────────────────────────────────────────────
+const WEEK_DAYS_LIST = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const MEAL_KEYS = ["breakfast", "lunch", "snacks", "dinner"];
+
+function AdminMenuEditor({ token, onClose }: { token: string; onClose: () => void }) {
+  const [selectedDay, setSelectedDay] = useState(WEEK_DAYS_LIST[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1]);
+  const [selectedMeal, setSelectedMeal] = useState("lunch");
+  const [items, setItems] = useState<string[]>([]);
+  const [newItem, setNewItem] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  // Load existing menu when day/meal changes
+  useEffect(() => {
+    const loadMenu = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        // First check Redis override
+        const res = await fetch(`/api/admin/update-menu?day=${selectedDay}&meal=${selectedMeal}`);
+        const data = await res.json();
+        if (data.success && data.items) {
+          setItems(data.items);
+        } else {
+          // Fall back to default MENU
+          setItems(MENU[selectedDay]?.[selectedMeal] ?? []);
+        }
+      } catch {
+        setItems(MENU[selectedDay]?.[selectedMeal] ?? []);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadMenu();
+    setSaved(false);
+  }, [selectedDay, selectedMeal]);
+
+  const addItem = () => {
+    const trimmed = newItem.trim();
+    if (!trimmed) return;
+    setItems(prev => [...prev, trimmed]);
+    setNewItem("");
+  };
+
+  const removeItem = (index: number) => {
+    setItems(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const moveItem = (index: number, direction: 'up' | 'down') => {
+    setItems(prev => {
+      const arr = [...prev];
+      const swapIndex = direction === 'up' ? index - 1 : index + 1;
+      if (swapIndex < 0 || swapIndex >= arr.length) return arr;
+      [arr[index], arr[swapIndex]] = [arr[swapIndex], arr[index]];
+      return arr;
+    });
+  };
+
+  const saveMenu = async () => {
+    setSaving(true);
+    setError("");
+    try {
+      const res = await fetch('/api/admin/update-menu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, day: selectedDay, meal: selectedMeal, items }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      } else {
+        setError(data.message || 'Save failed');
+      }
+    } catch {
+      setError('Network error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Success Banner */}
+      <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-3 text-center">
+        <p className="text-xs font-semibold text-green-600 dark:text-green-400">✓ Admin Access Granted</p>
+      </div>
+
+      {/* Day Selector */}
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Day</label>
+        <div className="flex flex-wrap gap-1.5">
+          {WEEK_DAYS_LIST.map(day => (
+            <button
+              key={day}
+              onClick={() => setSelectedDay(day)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                selectedDay === day
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted/60 text-muted-foreground hover:bg-muted'
+              }`}
+            >
+              {day.slice(0, 3)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Meal Selector */}
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Meal</label>
+        <div className="flex gap-1.5">
+          {MEAL_KEYS.map(meal => (
+            <button
+              key={meal}
+              onClick={() => setSelectedMeal(meal)}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold capitalize transition-colors ${
+                selectedMeal === meal
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted/60 text-muted-foreground hover:bg-muted'
+              }`}
+            >
+              {meal}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Items List */}
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          Items {loading && <span className="text-primary">Loading...</span>}
+        </label>
+        <div className="max-h-48 overflow-y-auto space-y-1 bg-muted/20 rounded-xl p-2">
+          {items.length === 0 && !loading && (
+            <p className="text-xs text-muted-foreground text-center py-4">No items. Add below.</p>
+          )}
+          {items.map((item, i) => (
+            <div key={i} className="flex items-center gap-1.5 bg-card rounded-lg px-2.5 py-1.5">
+              <span className="flex-1 text-xs text-foreground">{item}</span>
+              <div className="flex gap-0.5">
+                <button onClick={() => moveItem(i, 'up')} className="p-0.5 text-muted-foreground hover:text-foreground" disabled={i === 0}>↑</button>
+                <button onClick={() => moveItem(i, 'down')} className="p-0.5 text-muted-foreground hover:text-foreground" disabled={i === items.length - 1}>↓</button>
+                <button onClick={() => removeItem(i)} className="p-0.5 text-destructive hover:text-destructive/80">✕</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Add Item */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={newItem}
+          onChange={e => setNewItem(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && addItem()}
+          placeholder="Add item..."
+          className="flex-1 h-10 px-3 rounded-xl bg-muted/40 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+        <button
+          onClick={addItem}
+          className="h-10 px-4 rounded-xl bg-primary/20 text-primary font-bold text-sm hover:bg-primary/30 transition-colors"
+        >
+          + Add
+        </button>
+      </div>
+
+      {error && <p className="text-xs text-destructive text-center">{error}</p>}
+
+      {/* Save & Close */}
+      <div className="flex gap-2">
+        <button
+          onClick={onClose}
+          className="flex-1 h-11 rounded-xl bg-muted/60 text-foreground font-bold text-sm hover:bg-muted/80 transition-colors"
+        >
+          Close
+        </button>
+        <button
+          onClick={saveMenu}
+          disabled={saving}
+          className={`flex-1 h-11 rounded-xl font-bold text-sm transition-colors ${
+            saved
+              ? 'bg-green-500 text-white'
+              : 'bg-primary text-primary-foreground hover:bg-primary/90'
+          } disabled:opacity-50`}
+        >
+          {saving ? 'Saving...' : saved ? '✓ Saved!' : 'Save Menu'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function MessMenu() {
   const [now, setNow] = useState<Date | null>(null);
   const [expandedSlot, setExpandedSlot] = useState<string>("");
@@ -367,6 +563,34 @@ export function MessMenu() {
       localStorage.setItem("ru_device_id", id);
     }
     return id;
+  };
+
+  // ── Admin: Send OTP automatically on modal open ──
+  const handleAdminModalOpen = async () => {
+    setShowMessage(false);
+    setShowAdminModal(true);
+    setAdminLoading(true);
+    setAdminError('');
+    
+    try {
+      const response = await fetch('/api/admin/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'auto' }), // Server will use ADMIN_EMAIL from env
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setAdminStep('otp');
+      } else {
+        setAdminError(data.message || 'Failed to send OTP');
+      }
+    } catch (error) {
+      setAdminError('Network error. Please try again.');
+    } finally {
+      setAdminLoading(false);
+    }
   };
 
   // ── Admin: Send OTP ──
@@ -414,7 +638,7 @@ export function MessMenu() {
       const response = await fetch('/api/admin/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: adminEmail, otp: adminOTP }),
+        body: JSON.stringify({ otp: adminOTP }), // Server will verify against stored OTP
       });
       
       const data = await response.json();
@@ -947,7 +1171,7 @@ export function MessMenu() {
               
               {/* Admin Settings Button */}
               <button
-                onClick={() => { setShowMessage(false); setShowAdminModal(true); }}
+                onClick={handleAdminModalOpen}
                 className="w-full h-12 rounded-xl bg-muted/60 text-foreground font-bold text-sm hover:bg-muted/80 transition-colors flex items-center justify-center gap-2"
               >
                 <Settings className="h-4 w-4" />
@@ -1167,45 +1391,38 @@ export function MessMenu() {
       {showAdminModal && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
-          onClick={closeAdminModal}
+          onClick={adminStep === 'editor' ? undefined : closeAdminModal}
         >
           <div
-            className="w-full max-w-sm bg-card rounded-3xl overflow-hidden"
+            className={`w-full bg-card rounded-3xl overflow-hidden ${adminStep === 'editor' ? 'max-w-sm max-h-[90vh] overflow-y-auto' : 'max-w-sm'}`}
             onClick={e => e.stopPropagation()}
           >
-            <div className="bg-primary/10 p-6 flex flex-col items-center gap-3">
-              <div className="p-4 bg-primary/20 rounded-full text-primary">
-                <Settings className="h-8 w-8" />
+            {adminStep !== 'editor' && (
+              <div className="bg-primary/10 p-6 flex flex-col items-center gap-3">
+                <div className="p-4 bg-primary/20 rounded-full text-primary">
+                  <Settings className="h-8 w-8" />
+                </div>
+                <h3 className="font-extrabold text-lg text-foreground">Admin Access</h3>
               </div>
-              <h3 className="font-extrabold text-lg text-foreground">Admin Access</h3>
-            </div>
+            )}
+
+            {adminStep === 'editor' && (
+              <div className="bg-primary/10 px-5 pt-5 pb-3 flex items-center gap-3">
+                <Settings className="h-5 w-5 text-primary" />
+                <h3 className="font-extrabold text-base text-foreground">Menu Editor</h3>
+              </div>
+            )}
             
-            <div className="p-6 space-y-4">
-              {/* Email Step */}
+            <div className="p-5 space-y-4">
+              {/* Loading Step */}
               {adminStep === 'email' && (
-                <>
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Admin Email</label>
-                    <input
-                      type="email"
-                      value={adminEmail}
-                      onChange={(e) => setAdminEmail(e.target.value)}
-                      placeholder="Enter admin email"
-                      className="w-full h-12 px-4 rounded-xl bg-muted/40 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                      disabled={adminLoading}
-                    />
-                  </div>
+                <div className="flex flex-col items-center gap-4 py-4">
+                  <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
+                  <p className="text-sm text-muted-foreground">Sending verification code...</p>
                   {adminError && (
                     <p className="text-xs text-destructive text-center">{adminError}</p>
                   )}
-                  <button
-                    onClick={handleSendOTP}
-                    disabled={adminLoading}
-                    className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
-                  >
-                    {adminLoading ? 'Sending...' : 'Send Verification Code'}
-                  </button>
-                </>
+                </div>
               )}
               
               {/* OTP Step */}
@@ -1219,10 +1436,11 @@ export function MessMenu() {
                       onChange={(e) => setAdminOTP(e.target.value.replace(/\D/g, '').slice(0, 5))}
                       placeholder="12345"
                       maxLength={5}
+                      autoFocus
                       className="w-full h-14 px-4 rounded-xl bg-muted/40 border border-border/50 text-foreground text-center text-2xl font-bold tracking-widest placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                       disabled={adminLoading}
                     />
-                    <p className="text-xs text-muted-foreground text-center">Check your email for the code</p>
+                    <p className="text-xs text-muted-foreground text-center">Check {process.env.NEXT_PUBLIC_ADMIN_EMAIL_HINT || 'your email'} for the code</p>
                   </div>
                   {adminError && (
                     <p className="text-xs text-destructive text-center">{adminError}</p>
@@ -1235,35 +1453,18 @@ export function MessMenu() {
                     {adminLoading ? 'Verifying...' : 'Verify & Access'}
                   </button>
                   <button
-                    onClick={() => { setAdminStep('email'); setAdminOTP(''); setAdminError(''); }}
-                    className="w-full text-xs text-muted-foreground hover:text-foreground"
+                    onClick={handleAdminModalOpen}
+                    disabled={adminLoading}
+                    className="w-full text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
                   >
-                    ← Back to email
+                    Resend Code
                   </button>
                 </>
               )}
               
               {/* Editor Step */}
               {adminStep === 'editor' && (
-                <>
-                  <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-4 text-center">
-                    <p className="text-sm font-semibold text-green-600 dark:text-green-400">✓ Access Granted</p>
-                    <p className="text-xs text-green-600/80 dark:text-green-400/80 mt-1">You can now edit the menu</p>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground text-center">
-                      Menu editor coming soon. You have admin access for 2 hours.
-                    </p>
-                  </div>
-                  
-                  <button
-                    onClick={closeAdminModal}
-                    className="w-full h-12 rounded-xl bg-muted/60 text-foreground font-bold text-sm hover:bg-muted/80 transition-colors"
-                  >
-                    Close
-                  </button>
-                </>
+                <AdminMenuEditor token={adminToken} onClose={closeAdminModal} />
               )}
               
               {adminStep !== 'editor' && (

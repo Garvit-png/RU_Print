@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { storeOTP } from '@/lib/otp-store';
 
 // Generate 5-digit OTP
 function generateOTP(): string {
   return Math.floor(10000 + Math.random() * 90000).toString();
 }
-
-// Store OTP in memory (in production, use Redis with expiry)
-const otpStore = new Map<string, { otp: string; expiresAt: number }>();
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,19 +13,25 @@ export async function POST(request: NextRequest) {
 
     // Verify admin email
     const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-    if (!ADMIN_EMAIL || email !== ADMIN_EMAIL) {
+    if (!ADMIN_EMAIL) {
       return NextResponse.json(
-        { success: false, message: 'Unauthorized access' },
-        { status: 403 }
+        { success: false, message: 'Admin email not configured' },
+        { status: 500 }
       );
     }
 
+    // Use admin email from env (ignore client input for security)
+    const targetEmail = ADMIN_EMAIL;
+
     // Generate OTP
     const otp = generateOTP();
-    const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
 
-    // Store OTP
-    otpStore.set(email, { otp, expiresAt });
+    console.log('=== SEND OTP DEBUG ===');
+    console.log('Target email:', targetEmail);
+    console.log('Generated OTP:', otp);
+
+    // Store OTP in Redis with 5 minute expiry
+    await storeOTP(targetEmail, otp);
 
     // Send email using nodemailer
     const transporter = nodemailer.createTransport({
@@ -40,7 +44,7 @@ export async function POST(request: NextRequest) {
 
     await transporter.sendMail({
       from: ADMIN_EMAIL,
-      to: email,
+      to: targetEmail,
       subject: 'RU Mess Menu - Admin Access Code',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -64,16 +68,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
-// Cleanup expired OTPs periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const [email, data] of otpStore.entries()) {
-    if (data.expiresAt < now) {
-      otpStore.delete(email);
-    }
-  }
-}, 60 * 1000); // Every minute
-
-// Export OTP store for verification route
-export { otpStore };
