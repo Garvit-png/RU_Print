@@ -1,9 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sign } from 'jsonwebtoken';
 import { getOTP, deleteOTP } from '@/lib/otp-store';
+import { Redis } from '@upstash/redis';
+import { Ratelimit } from '@upstash/ratelimit';
+
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL!,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+});
+
+// Max 5 attempts per IP per 15 minutes
+const ratelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.fixedWindow(5, '15m'),
+  prefix: 'admin_verify',
+});
 
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit by IP
+    const ip = request.headers.get('x-forwarded-for') ?? 
+                request.headers.get('x-real-ip') ?? 
+                'unknown';
+    
+    const { success: allowed, remaining } = await ratelimit.limit(ip);
+    
+    if (!allowed) {
+      console.warn(`Rate limit exceeded for IP: ${ip}`);
+      return NextResponse.json(
+        { success: false, message: 'Too many attempts. Try again in 15 minutes.' },
+        { status: 429 }
+      );
+    }
+
+    console.log(`OTP attempt from IP: ${ip}, remaining attempts: ${remaining}`);
+
     const { otp } = await request.json();
 
     console.log('=== VERIFY OTP DEBUG ===');

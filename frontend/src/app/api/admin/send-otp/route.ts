@@ -1,14 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { storeOTP } from '@/lib/otp-store';
+import { Redis } from '@upstash/redis';
+import { Ratelimit } from '@upstash/ratelimit';
 
 // Generate 5-digit OTP
 function generateOTP(): string {
   return Math.floor(10000 + Math.random() * 90000).toString();
 }
 
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL!,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+});
+
+// Max 3 OTP requests per hour per IP
+const ratelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.fixedWindow(3, '1h'),
+  prefix: 'admin_send_otp',
+});
+
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit by IP
+    const ip = request.headers.get('x-forwarded-for') ?? 
+                request.headers.get('x-real-ip') ?? 
+                'unknown';
+
+    const { success: allowed } = await ratelimit.limit(ip);
+
+    if (!allowed) {
+      console.warn(`Send OTP rate limit exceeded for IP: ${ip}`);
+      return NextResponse.json(
+        { success: false, message: 'Too many requests. Try again in 1 hour.' },
+        { status: 429 }
+      );
+    }
     const { email } = await request.json();
 
     // Verify admin email
