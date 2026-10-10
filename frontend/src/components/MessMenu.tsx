@@ -228,7 +228,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Chapati"
     ],
     "snacks": [
-      "Kulcha Aloo",
+      "Aloo Paneer Kulcha",
       "Chutney",
       "Hot Milk (D)",
       "Tea (D)",
