@@ -1128,6 +1128,9 @@ export function MessMenu() {
         <p className="text-xs font-medium text-muted-foreground/80 text-center">
           🙏 Fast (vrat) meal will be provided
         </p>
+        <p className="text-xs font-medium text-muted-foreground/70 text-center">
+          Lunch: 1:00 PM – 2:00 PM &nbsp;•&nbsp; Dinner: 7:30 PM – 8:30 PM
+        </p>
 
       </div>
 
