@@ -1124,6 +1124,11 @@ export function MessMenu() {
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4">
 
+        {/* Fast Meal Message */}
+        <p className="text-xs font-medium text-muted-foreground/80 text-center">
+          🙏 Fast (vrat) meal will be provided for you
+        </p>
+
       </div>
 
 
