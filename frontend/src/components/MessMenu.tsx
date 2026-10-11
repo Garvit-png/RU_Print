@@ -1126,7 +1126,7 @@ export function MessMenu() {
 
         {/* Fast Meal Message */}
         <p className="text-xs font-medium text-muted-foreground/80 text-center">
-          🙏 Fast (vrat) meal will be provided for you
+          🙏 Fast (vrat) meal will be provided
         </p>
 
       </div>
