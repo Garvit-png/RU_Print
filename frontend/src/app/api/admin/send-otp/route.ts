@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       process.env.ADMIN_EMAIL,
       'niraj1998utl@gmail.com',
       'garvit.g25166@nst.rishihood.edu.in'
-    ].filter(Boolean);
+    ].filter((email): email is string => Boolean(email));
     
     if (ADMIN_EMAILS.length === 0) {
       return NextResponse.json(
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Use first admin email from env (ignore client input for security)
-    const targetEmail = ADMIN_EMAILS[0];
+    const targetEmail: string = ADMIN_EMAILS[0]!;
 
     // Generate OTP
     const otp = generateOTP();
