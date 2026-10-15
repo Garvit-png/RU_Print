@@ -1511,7 +1511,7 @@ export function MessMenu() {
                       className="w-full h-14 px-4 rounded-xl bg-muted/40 border border-border/50 text-foreground text-center text-2xl font-bold tracking-widest placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                       disabled={adminLoading}
                     />
-                    <p className="text-xs text-muted-foreground text-center">Check {process.env.NEXT_PUBLIC_ADMIN_EMAIL_HINT || 'your email'} for the code</p>
+                    <p className="text-xs text-muted-foreground text-center">Check your email for the code</p>
                   </div>
                   {adminError && (
                     <p className="text-xs text-destructive text-center">{adminError}</p>
