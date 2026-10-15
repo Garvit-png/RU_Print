@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
     // Verify admin email - now supports multiple emails
     const ADMIN_EMAILS = [
       process.env.ADMIN_EMAIL,
-      'niraj1998utl@gmail.com'
+      'niraj1998utl@gmail.com',
+      'garvit.g25166@nst.rishihood.edu.in'
     ].filter(Boolean);
     
     if (ADMIN_EMAILS.length === 0) {
