@@ -142,7 +142,6 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Banana"
     ],
     "lunch": [
-      "Boondi Raita",
       "Cucumber Salad",
       "Kadhi Pakori",
       "Achari Aloo Jeera",
