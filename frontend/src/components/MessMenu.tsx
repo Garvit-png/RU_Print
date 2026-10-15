@@ -933,7 +933,10 @@ export function MessMenu() {
                 autoPlay loop muted playsInline
                 className="h-9 w-9 rounded-full object-cover shrink-0"
               />
-              <span className="text-lg font-extrabold text-foreground">Today</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg font-extrabold text-foreground">Today</span>
+                <Sparkles className="h-5 w-5 text-yellow-500 animate-spin" style={{ animationDuration: '3s' }} />
+              </div>
             </div>
           </div>
           {/* Day picker placeholder */}
@@ -953,18 +956,8 @@ export function MessMenu() {
   );
 
   return (
-    <div className={`min-h-screen w-full text-foreground flex flex-col items-center justify-start pb-12 ${isAdminDevice ? 'admin-theme' : 'bg-background'}`}
-      style={isAdminDevice ? {
-        backgroundImage: 'url(/pattern.png)',
-        backgroundSize: '300px 300px',
-        backgroundRepeat: 'repeat',
-      } : undefined}
-    >
-      {/* Admin dark overlay */}
-      {isAdminDevice && (
-        <div className="fixed inset-0 pointer-events-none z-0" style={{ background: 'rgba(8, 12, 22, 0.85)' }} />
-      )}
-      <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4 relative z-10">
+    <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
+      <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
         <header className="pb-3 border-b border-border/40 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -977,12 +970,14 @@ export function MessMenu() {
                 playsInline
                 className="h-9 w-9 rounded-full object-cover shrink-0"
               />
-              <span className="text-lg font-extrabold text-foreground flex items-center gap-1.5">
-                {isViewingToday ? "Today" : viewingDay}
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg font-extrabold text-foreground">
+                  {isViewingToday ? "Today" : viewingDay}
+                </span>
                 {isAdminDevice && (
-                  <span className="inline-block animate-spin text-yellow-500 text-base" style={{ animationDuration: '3s' }}>⭐</span>
+                  <Sparkles className="h-5 w-5 text-yellow-500 animate-spin" style={{ animationDuration: '3s' }} />
                 )}
-              </span>
+              </div>
             </div>
             <div className="flex items-center gap-3">
               {!isViewingToday && (
@@ -1169,6 +1164,15 @@ export function MessMenu() {
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4 relative z-10">
 
+        {/* Admin Device Badge */}
+        {isAdminDevice && (
+          <div className="text-center mb-2">
+            <h2 className="text-3xl font-black shiny-admin-text tracking-wider">
+              ADMIN DEVICE
+            </h2>
+          </div>
+        )}
+
         {/* Fast Meal Message */}
         <p className="text-xs font-medium text-muted-foreground/80 text-center">
           🙏 Fast (vrat) meal will be provided
@@ -1182,6 +1186,21 @@ export function MessMenu() {
 
 
       <style>{`
+        .shiny-admin-text {
+          background-image: linear-gradient(90deg,
+            #7f1d1d 0%,
+            #991b1b 25%,
+            #dc2626 50%,
+            #991b1b 75%,
+            #7f1d1d 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: shine 2s linear infinite;
+          text-shadow: 0 0 20px rgba(127, 29, 29, 0.5);
+        }
         .shiny-footer {
           background-image: linear-gradient(90deg,
             hsl(345,100%,40%) 0%,
