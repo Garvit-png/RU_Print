@@ -36,7 +36,7 @@ function verifyAdminToken(token: string | null): boolean {
 // GET - List all admin devices
 export async function GET(request: NextRequest) {
   try {
-    const token = request.headers.get('authorization')?.replace('Bearer ', '');
+    const token = request.headers.get('authorization')?.replace('Bearer ', '') || null;
     
     if (!verifyAdminToken(token)) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
