@@ -547,13 +547,18 @@ export function MessMenu() {
   
   // Admin states
   const [showAdminModal, setShowAdminModal] = useState(false);
-  const [adminStep, setAdminStep] = useState<'passcode' | 'email' | 'otp' | 'editor'>('passcode');
+  const [adminStep, setAdminStep] = useState<'passcode' | 'email' | 'otp' | 'name' | 'editor'>('passcode');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminOTP, setAdminOTP] = useState('');
   const [adminToken, setAdminToken] = useState('');
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminError, setAdminError] = useState('');
   const [adminPasscode, setAdminPasscode] = useState('');
+  const [adminName, setAdminName] = useState('');
+
+  // Admin device state - persisted in localStorage
+  const [isAdminDevice, setIsAdminDevice] = useState(false);
+  const [adminDeviceName, setAdminDeviceName] = useState('');
 
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
@@ -566,9 +571,15 @@ export function MessMenu() {
     return id;
   };
 
-  // ── Admin: Open modal - show passcode first ──
+  // ── Admin: Open modal - skip if already verified device ──
   const handleAdminModalOpen = async () => {
     setShowMessage(false);
+    // If already verified admin device, go straight to editor
+    if (isAdminDevice && adminToken) {
+      setShowAdminModal(true);
+      setAdminStep('editor');
+      return;
+    }
     setShowAdminModal(true);
     setAdminStep('passcode');
     setAdminPasscode('');
@@ -669,14 +680,14 @@ export function MessMenu() {
       const response = await fetch('/api/admin/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ otp: adminOTP }), // Server will verify against stored OTP
+        body: JSON.stringify({ otp: adminOTP }),
       });
       
       const data = await response.json();
       
       if (data.success) {
         setAdminToken(data.token);
-        setAdminStep('editor');
+        setAdminStep('name'); // Go to name step first time
       } else {
         setAdminError(data.message || 'Invalid OTP');
       }
@@ -687,15 +698,27 @@ export function MessMenu() {
     }
   };
 
+  // ── Admin: Save device name permanently ──
+  const handleSaveAdminName = () => {
+    if (!adminName.trim()) { setAdminError('Please enter your name'); return; }
+    localStorage.setItem('ru_admin_device_name', adminName.trim());
+    localStorage.setItem('ru_admin_device_verified', 'true');
+    localStorage.setItem('ru_admin_token', adminToken);
+    setIsAdminDevice(true);
+    setAdminDeviceName(adminName.trim());
+    setAdminStep('editor');
+  };
+
   // ── Admin: Close modal ──
   const closeAdminModal = () => {
     setShowAdminModal(false);
     setAdminStep('passcode');
     setAdminEmail('');
     setAdminOTP('');
-    setAdminToken('');
+    if (!isAdminDevice) setAdminToken('');
     setAdminError('');
     setAdminPasscode('');
+    setAdminName('');
   };
 
   // ── Check if feedback already submitted for a meal today ──
@@ -836,6 +859,17 @@ export function MessMenu() {
     }
   }, []);
 
+  // Load admin device state from localStorage
+  useEffect(() => {
+    const savedName = localStorage.getItem('ru_admin_device_name');
+    const savedVerified = localStorage.getItem('ru_admin_device_verified');
+    if (savedName && savedVerified === 'true') {
+      setIsAdminDevice(true);
+      setAdminDeviceName(savedName);
+      setAdminToken(localStorage.getItem('ru_admin_token') || '');
+    }
+  }, []);
+
   // Load submitted meals from localStorage on mount
   useEffect(() => {
     if (typeof window === "undefined" || !now) return;
@@ -919,10 +953,18 @@ export function MessMenu() {
   );
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
-      <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
-
-        {/* ── Header ── */}
+    <div className={`min-h-screen w-full text-foreground flex flex-col items-center justify-start pb-12 ${isAdminDevice ? 'admin-theme' : 'bg-background'}`}
+      style={isAdminDevice ? {
+        backgroundImage: 'url(/pattern.png)',
+        backgroundSize: '300px 300px',
+        backgroundRepeat: 'repeat',
+      } : undefined}
+    >
+      {/* Admin dark overlay */}
+      {isAdminDevice && (
+        <div className="fixed inset-0 pointer-events-none z-0" style={{ background: 'rgba(8, 12, 22, 0.85)' }} />
+      )}
+      <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4 relative z-10">
         <header className="pb-3 border-b border-border/40 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -935,8 +977,11 @@ export function MessMenu() {
                 playsInline
                 className="h-9 w-9 rounded-full object-cover shrink-0"
               />
-              <span className="text-lg font-extrabold text-foreground">
+              <span className="text-lg font-extrabold text-foreground flex items-center gap-1.5">
                 {isViewingToday ? "Today" : viewingDay}
+                {isAdminDevice && (
+                  <span className="inline-block animate-spin text-yellow-500 text-base" style={{ animationDuration: '3s' }}>⭐</span>
+                )}
               </span>
             </div>
             <div className="flex items-center gap-3">
@@ -1122,7 +1167,7 @@ export function MessMenu() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4">
+      <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4 relative z-10">
 
         {/* Fast Meal Message */}
         <p className="text-xs font-medium text-muted-foreground/80 text-center">
@@ -1183,6 +1228,21 @@ export function MessMenu() {
         @keyframes shine {
           0%   { background-position: 0% center; }
           100% { background-position: 200% center; }
+        }
+        .admin-theme {
+          --tw-bg-opacity: 1;
+        }
+        .admin-theme-overlay {
+          background-color: rgba(10, 14, 26, 0.88);
+        }
+        .admin-badge {
+          background: linear-gradient(135deg, #fbbf24, #f59e0b);
+          color: #1a0a00;
+          font-size: 10px;
+          font-weight: 800;
+          padding: 2px 8px;
+          border-radius: 99px;
+          letter-spacing: 0.05em;
         }
       `}</style>
 
@@ -1447,9 +1507,12 @@ export function MessMenu() {
             )}
 
             {adminStep === 'editor' && (
-              <div className="bg-primary/10 px-5 pt-5 pb-3 flex items-center gap-3">
-                <Settings className="h-5 w-5 text-primary" />
-                <h3 className="font-extrabold text-base text-foreground">Menu Editor</h3>
+              <div className="bg-yellow-500/20 px-5 pt-5 pb-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Settings className="h-5 w-5 text-yellow-500" />
+                  <h3 className="font-extrabold text-base text-foreground">Menu Editor</h3>
+                </div>
+                <span className="admin-badge">{adminDeviceName || 'Admin'}</span>
               </div>
             )}
             
@@ -1532,6 +1595,36 @@ export function MessMenu() {
                 </>
               )}
               
+              {/* Name Step */}
+              {adminStep === 'name' && (
+                <>
+                  <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-3 text-center">
+                    <p className="text-xs font-semibold text-green-600 dark:text-green-400">✓ Verification Successful!</p>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">Your Name</label>
+                    <p className="text-xs text-muted-foreground">This device will be permanently marked as Admin. Name cannot be changed later.</p>
+                    <input
+                      type="text"
+                      value={adminName}
+                      onChange={(e) => setAdminName(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleSaveAdminName()}
+                      placeholder="Enter your name..."
+                      autoFocus
+                      className="w-full h-12 px-4 rounded-xl bg-muted/40 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary font-semibold"
+                    />
+                  </div>
+                  {adminError && <p className="text-xs text-destructive text-center">{adminError}</p>}
+                  <button
+                    onClick={handleSaveAdminName}
+                    disabled={!adminName.trim()}
+                    className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  >
+                    Save & Open Admin Portal
+                  </button>
+                </>
+              )}
+
               {/* Editor Step */}
               {adminStep === 'editor' && (
                 <AdminMenuEditor token={adminToken} onClose={closeAdminModal} />
