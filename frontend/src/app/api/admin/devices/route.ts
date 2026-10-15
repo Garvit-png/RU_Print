@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verify } from 'jsonwebtoken';
 import { Redis } from '@upstash/redis';
 
 const redis = new Redis({
@@ -14,12 +15,30 @@ interface AdminDevice {
   addedAt: string;
 }
 
+// Verify admin token (JWT or direct secret key)
+function verifyAdminToken(token: string | null): boolean {
+  if (!token) return false;
+  
+  const SECRET_KEY = process.env.ADMIN_SECRET_KEY || 'default-secret-key';
+  
+  // Check if it's the direct secret key
+  if (token === SECRET_KEY) return true;
+  
+  // Check if it's a valid JWT
+  try {
+    verify(token, SECRET_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // GET - List all admin devices
 export async function GET(request: NextRequest) {
   try {
     const token = request.headers.get('authorization')?.replace('Bearer ', '');
     
-    if (token !== process.env.ADMIN_SECRET_KEY) {
+    if (!verifyAdminToken(token)) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -40,15 +59,16 @@ export async function POST(request: NextRequest) {
   try {
     const { token, deviceId, deviceName } = await request.json();
     
-    if (token !== process.env.ADMIN_SECRET_KEY) {
+    if (!verifyAdminToken(token)) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
     const devices = await redis.get<AdminDevice[]>(ADMIN_DEVICES_KEY) || [];
     
     // Check if device already exists
-    if (devices.some(d => d.deviceId === deviceId)) {
-      return NextResponse.json({ success: false, message: 'Device already registered' }, { status: 400 });
+    const existingDevice = devices.find(d => d.deviceId === deviceId);
+    if (existingDevice) {
+      return NextResponse.json({ success: true, message: 'Device already registered', device: existingDevice });
     }
 
     const newDevice: AdminDevice = {
@@ -75,7 +95,7 @@ export async function DELETE(request: NextRequest) {
   try {
     const { token, deviceId } = await request.json();
     
-    if (token !== process.env.ADMIN_SECRET_KEY) {
+    if (!verifyAdminToken(token)) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
