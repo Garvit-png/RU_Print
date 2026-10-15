@@ -709,7 +709,7 @@ export function MessMenu() {
     if (!adminName.trim()) { setAdminError('Please enter your name'); return; }
     
     const deviceId = getDeviceId();
-    const token = process.env.NEXT_PUBLIC_MESS_TOKEN || adminToken;
+    const token = adminToken; // Only use JWT token from OTP verification
     
     // Save locally first
     localStorage.setItem('ru_admin_device_name', adminName.trim());
@@ -766,7 +766,13 @@ export function MessMenu() {
   // ── Load Admin Devices ──
   const loadAdminDevices = async () => {
     try {
-      const token = localStorage.getItem('ru_admin_token') || process.env.NEXT_PUBLIC_MESS_TOKEN || adminToken;
+      const token = localStorage.getItem('ru_admin_token') || adminToken;
+      
+      if (!token) {
+        console.error('No admin token available');
+        return;
+      }
+      
       console.log('Loading devices with token:', token ? 'Token present' : 'No token');
       
       const res = await fetch('/api/admin/devices', {
@@ -790,7 +796,13 @@ export function MessMenu() {
     if (!confirm('Are you sure you want to revoke this device?')) return;
     
     try {
-      const token = localStorage.getItem('ru_admin_token') || process.env.NEXT_PUBLIC_MESS_TOKEN;
+      const token = localStorage.getItem('ru_admin_token') || adminToken;
+      
+      if (!token) {
+        alert('Authentication required');
+        return;
+      }
+      
       const res = await fetch('/api/admin/devices', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
@@ -976,23 +988,19 @@ export function MessMenu() {
     const savedVerified = localStorage.getItem('ru_admin_device_verified');
     const savedToken = localStorage.getItem('ru_admin_token');
     
-    if (savedName && savedVerified === 'true') {
+    if (savedName && savedVerified === 'true' && savedToken) {
       setIsAdminDevice(true);
       setAdminDeviceName(savedName);
-      
-      if (savedToken) {
-        setAdminToken(savedToken);
-      }
+      setAdminToken(savedToken);
       
       // Also register this device if not already registered
       const deviceId = getDeviceId();
-      const token = savedToken || process.env.NEXT_PUBLIC_MESS_TOKEN;
       
       fetch('/api/admin/devices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
-          token, 
+          token: savedToken, 
           deviceId, 
           deviceName: savedName 
         }),
