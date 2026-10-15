@@ -131,7 +131,6 @@ const MENU: Record<string, Record<string, string[]>> = {
   },
   "Thursday": {
     "breakfast": [
-      "Watermelon",
       "Dalia",
       "Muesli",
       "Aloo Paneer Paratha",
@@ -139,7 +138,8 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Hot Milk (D)",
       "Cold Milk (D)",
       "Tea (D)",
-      "Coffee Powder"
+      "Coffee Powder",
+      "Banana"
     ],
     "lunch": [
       "Boondi Raita",
