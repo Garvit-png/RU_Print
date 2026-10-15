@@ -709,6 +709,13 @@ export function MessMenu() {
     if (!adminName.trim()) { setAdminError('Please enter your name'); return; }
     
     const deviceId = getDeviceId();
+    const token = process.env.NEXT_PUBLIC_MESS_TOKEN || adminToken;
+    
+    // Save locally first
+    localStorage.setItem('ru_admin_device_name', adminName.trim());
+    localStorage.setItem('ru_admin_device_verified', 'true');
+    localStorage.setItem('ru_admin_token', token);
+    localStorage.setItem('ru_admin_device_id', deviceId);
     
     // Register device on server
     try {
@@ -716,7 +723,7 @@ export function MessMenu() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
-          token: process.env.NEXT_PUBLIC_MESS_TOKEN || adminToken, 
+          token, 
           deviceId, 
           deviceName: adminName.trim() 
         }),
@@ -724,17 +731,16 @@ export function MessMenu() {
       const data = await res.json();
       if (!data.success) {
         console.warn('Device registration failed:', data.message);
+      } else {
+        console.log('Device registered successfully:', data.device);
       }
     } catch (error) {
       console.error('Device registration error:', error);
     }
     
-    localStorage.setItem('ru_admin_device_name', adminName.trim());
-    localStorage.setItem('ru_admin_device_verified', 'true');
-    localStorage.setItem('ru_admin_token', adminToken);
-    localStorage.setItem('ru_admin_device_id', deviceId);
     setIsAdminDevice(true);
     setAdminDeviceName(adminName.trim());
+    setAdminToken(token);
     setAdminStep('editor');
   };
 
@@ -760,13 +766,19 @@ export function MessMenu() {
   // ── Load Admin Devices ──
   const loadAdminDevices = async () => {
     try {
-      const token = localStorage.getItem('ru_admin_token') || process.env.NEXT_PUBLIC_MESS_TOKEN;
+      const token = localStorage.getItem('ru_admin_token') || process.env.NEXT_PUBLIC_MESS_TOKEN || adminToken;
+      console.log('Loading devices with token:', token ? 'Token present' : 'No token');
+      
       const res = await fetch('/api/admin/devices', {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await res.json();
+      console.log('Devices loaded:', data);
+      
       if (data.success) {
         setAdminDevices(data.devices);
+      } else {
+        console.error('Failed to load devices:', data.message);
       }
     } catch (error) {
       console.error('Load devices error:', error);
@@ -962,10 +974,33 @@ export function MessMenu() {
   useEffect(() => {
     const savedName = localStorage.getItem('ru_admin_device_name');
     const savedVerified = localStorage.getItem('ru_admin_device_verified');
+    const savedToken = localStorage.getItem('ru_admin_token');
+    
     if (savedName && savedVerified === 'true') {
       setIsAdminDevice(true);
       setAdminDeviceName(savedName);
-      setAdminToken(localStorage.getItem('ru_admin_token') || '');
+      
+      if (savedToken) {
+        setAdminToken(savedToken);
+      }
+      
+      // Also register this device if not already registered
+      const deviceId = getDeviceId();
+      const token = savedToken || process.env.NEXT_PUBLIC_MESS_TOKEN;
+      
+      fetch('/api/admin/devices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          token, 
+          deviceId, 
+          deviceName: savedName 
+        }),
+      }).then(res => res.json()).then(data => {
+        console.log('Device auto-registration:', data.success ? 'Success' : data.message);
+      }).catch(err => {
+        console.error('Auto-registration error:', err);
+      });
     }
   }, []);
 
