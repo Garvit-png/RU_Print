@@ -39,63 +39,44 @@ export async function POST(request: NextRequest) {
     }
     const { email } = await request.json();
 
-    // Verify admin email - now supports multiple emails
-    const ADMIN_EMAILS = [
-      process.env.ADMIN_EMAIL,
-      'niraj1998utl@gmail.com',
-      'garvit.g25166@nst.rishihood.edu.in'
-    ].filter((email): email is string => Boolean(email));
-    
-    if (ADMIN_EMAILS.length === 0) {
-      return NextResponse.json(
-        { success: false, message: 'Admin email not configured' },
-        { status: 500 }
-      );
-    }
-
-    // Use first admin email from env (ignore client input for security)
-    const targetEmail: string = ADMIN_EMAILS[0]!;
+    // Verify admin email - only garvitgandhi0313@gmail.com
+    const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'garvitgandhi0313@gmail.com';
 
     // Generate OTP
     const otp = generateOTP();
 
     console.log('=== SEND OTP DEBUG ===');
-    console.log('Target email:', targetEmail);
+    console.log('Admin email:', ADMIN_EMAIL);
     console.log('Generated OTP:', otp);
 
     // Store OTP in Redis with 5 minute expiry
-    await storeOTP(targetEmail, otp);
+    await storeOTP(ADMIN_EMAIL, otp);
 
     // Send email using nodemailer
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
-        user: ADMIN_EMAILS[0],
+        user: ADMIN_EMAIL,
         pass: process.env.GMAIL_APP_PASSWORD,
       },
     });
 
-    // Send OTP to all admin emails
-    const emailPromises = ADMIN_EMAILS.map(email => 
-      transporter.sendMail({
-        from: ADMIN_EMAILS[0],
-        to: email,
-        subject: 'RU Mess Menu - Admin Access Code',
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <h2 style="color: #dc2626;">Admin Access Code</h2>
-            <p>Your verification code is:</p>
-            <div style="background: #f3f4f6; padding: 20px; border-radius: 8px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #1f2937;">
-              ${otp}
-            </div>
-            <p style="color: #6b7280; margin-top: 20px;">This code will expire in 5 minutes.</p>
-            <p style="color: #dc2626; font-size: 12px; margin-top: 20px;">If you didn't request this code, please ignore this email.</p>
+    await transporter.sendMail({
+      from: ADMIN_EMAIL,
+      to: ADMIN_EMAIL,
+      subject: 'RU Mess Menu - Admin Access Code',
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h2 style="color: #dc2626;">Admin Access Code</h2>
+          <p>Your verification code is:</p>
+          <div style="background: #f3f4f6; padding: 20px; border-radius: 8px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #1f2937;">
+            ${otp}
           </div>
-        `,
-      })
-    );
-
-    await Promise.all(emailPromises);
+          <p style="color: #6b7280; margin-top: 20px;">This code will expire in 5 minutes.</p>
+          <p style="color: #dc2626; font-size: 12px; margin-top: 20px;">If you didn't request this code, please ignore this email.</p>
+        </div>
+      `,
+    });
 
     return NextResponse.json({ success: true, message: 'OTP sent successfully' });
   } catch (error: any) {

@@ -556,6 +556,12 @@ export function MessMenu() {
   const [adminPasscode, setAdminPasscode] = useState('');
   const [adminName, setAdminName] = useState('');
 
+  // 20-tap counter for device management
+  const [tapCount, setTapCount] = useState(0);
+  const [lastTapTime, setLastTapTime] = useState(0);
+  const [showDeviceManager, setShowDeviceManager] = useState(false);
+  const [adminDevices, setAdminDevices] = useState<Array<{deviceId: string; deviceName: string; addedAt: string}>>([]);
+
   // Admin device state - persisted in localStorage
   const [isAdminDevice, setIsAdminDevice] = useState(false);
   const [adminDeviceName, setAdminDeviceName] = useState('');
@@ -699,14 +705,107 @@ export function MessMenu() {
   };
 
   // ── Admin: Save device name permanently ──
-  const handleSaveAdminName = () => {
+  const handleSaveAdminName = async () => {
     if (!adminName.trim()) { setAdminError('Please enter your name'); return; }
+    
+    const deviceId = getDeviceId();
+    
+    // Register device on server
+    try {
+      const res = await fetch('/api/admin/devices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          token: process.env.NEXT_PUBLIC_MESS_TOKEN || adminToken, 
+          deviceId, 
+          deviceName: adminName.trim() 
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        console.warn('Device registration failed:', data.message);
+      }
+    } catch (error) {
+      console.error('Device registration error:', error);
+    }
+    
     localStorage.setItem('ru_admin_device_name', adminName.trim());
     localStorage.setItem('ru_admin_device_verified', 'true');
     localStorage.setItem('ru_admin_token', adminToken);
+    localStorage.setItem('ru_admin_device_id', deviceId);
     setIsAdminDevice(true);
     setAdminDeviceName(adminName.trim());
     setAdminStep('editor');
+  };
+
+  // ── 20-Tap Counter Handler ──
+  const handleAdminDeviceTap = () => {
+    if (!isAdminDevice) return;
+    
+    const now = Date.now();
+    if (now - lastTapTime > 1000) {
+      setTapCount(1);
+    } else {
+      setTapCount(prev => prev + 1);
+    }
+    setLastTapTime(now);
+    
+    if (tapCount + 1 >= 20) {
+      setShowDeviceManager(true);
+      setTapCount(0);
+      loadAdminDevices();
+    }
+  };
+
+  // ── Load Admin Devices ──
+  const loadAdminDevices = async () => {
+    try {
+      const token = localStorage.getItem('ru_admin_token') || process.env.NEXT_PUBLIC_MESS_TOKEN;
+      const res = await fetch('/api/admin/devices', {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAdminDevices(data.devices);
+      }
+    } catch (error) {
+      console.error('Load devices error:', error);
+    }
+  };
+
+  // ── Revoke Device ──
+  const handleRevokeDevice = async (deviceId: string) => {
+    if (!confirm('Are you sure you want to revoke this device?')) return;
+    
+    try {
+      const token = localStorage.getItem('ru_admin_token') || process.env.NEXT_PUBLIC_MESS_TOKEN;
+      const res = await fetch('/api/admin/devices', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, deviceId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAdminDevices(prev => prev.filter(d => d.deviceId !== deviceId));
+        
+        // If revoking current device, reset
+        if (deviceId === getDeviceId()) {
+          localStorage.removeItem('ru_admin_device_name');
+          localStorage.removeItem('ru_admin_device_verified');
+          localStorage.removeItem('ru_admin_token');
+          localStorage.removeItem('ru_admin_device_id');
+          setIsAdminDevice(false);
+          setAdminDeviceName('');
+          setShowDeviceManager(false);
+          alert('Current device has been revoked. Please verify again to regain access.');
+        }
+      } else {
+        alert(data.message || 'Failed to revoke device');
+      }
+    } catch (error) {
+      console.error('Revoke error:', error);
+      alert('Failed to revoke device');
+    }
   };
 
   // ── Admin: Close modal ──
@@ -1164,12 +1263,21 @@ export function MessMenu() {
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4 relative z-10">
 
-        {/* Admin Device Badge */}
+        {/* Admin Device Badge - Tappable */}
         {isAdminDevice && (
           <div className="text-center mb-2">
-            <h2 className="text-3xl font-black shiny-admin-text tracking-wider">
+            <h2 
+              className="text-3xl font-black shiny-admin-text tracking-wider cursor-pointer select-none"
+              onClick={handleAdminDeviceTap}
+              onTouchStart={handleAdminDeviceTap}
+            >
               ADMIN DEVICE
             </h2>
+            {tapCount > 0 && tapCount < 20 && (
+              <p className="text-xs text-muted-foreground mt-1">
+                {20 - tapCount} more taps...
+              </p>
+            )}
           </div>
         )}
 
@@ -1658,6 +1766,83 @@ export function MessMenu() {
                 </button>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Device Manager Modal ── */}
+      {showDeviceManager && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-3xl p-6 w-full max-w-md shadow-2xl max-h-[80vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-extrabold">Admin Devices</h3>
+              <button
+                onClick={() => setShowDeviceManager(false)}
+                className="text-muted-foreground hover:text-foreground text-2xl leading-none"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground mb-4">
+              {adminDevices.length} device(s) with admin access
+            </p>
+
+            {adminDevices.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <p className="text-sm">No devices registered</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {adminDevices.map((device) => {
+                  const isCurrentDevice = device.deviceId === getDeviceId();
+                  return (
+                    <div
+                      key={device.deviceId}
+                      className="bg-muted/30 rounded-xl p-4 border border-border/50"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-foreground flex items-center gap-2">
+                            {device.deviceName}
+                            {isCurrentDevice && (
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary">
+                                This Device
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Added: {new Date(device.addedAt).toLocaleString('en-IN', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </p>
+                          <p className="text-xs text-muted-foreground/60 mt-0.5 font-mono truncate">
+                            ID: {device.deviceId.slice(0, 8)}...
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => handleRevokeDevice(device.deviceId)}
+                          className="px-3 py-1.5 rounded-lg bg-destructive/10 text-destructive text-xs font-bold hover:bg-destructive/20 transition-colors shrink-0"
+                        >
+                          Revoke
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <button
+              onClick={() => setShowDeviceManager(false)}
+              className="w-full mt-4 h-11 rounded-xl bg-primary/10 text-primary font-bold hover:bg-primary/20 transition-colors"
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
