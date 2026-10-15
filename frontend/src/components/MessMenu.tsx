@@ -1263,7 +1263,7 @@ export function MessMenu() {
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4 relative z-10">
 
-        {/* Admin Device Badge - Tappable */}
+        {/* Admin Device Badge - Tappable (Secret) */}
         {isAdminDevice && (
           <div className="text-center mb-2">
             <h2 
@@ -1273,11 +1273,6 @@ export function MessMenu() {
             >
               ADMIN DEVICE
             </h2>
-            {tapCount > 0 && tapCount < 20 && (
-              <p className="text-xs text-muted-foreground mt-1">
-                {20 - tapCount} more taps...
-              </p>
-            )}
           </div>
         )}
 
