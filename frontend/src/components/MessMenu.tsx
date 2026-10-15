@@ -139,8 +139,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Hot Milk (D)",
       "Cold Milk (D)",
       "Tea (D)",
-      "Coffee Powder",
-      "Bread/Butter/Jam"
+      "Coffee Powder"
     ],
     "lunch": [
       "Boondi Raita",
