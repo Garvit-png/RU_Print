@@ -107,13 +107,13 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Curd",
       "Green Salad",
       "Paneer Makhni",
       "Black Masoor Lasooni",
       "Jeera Rice",
       "Chapati",
-      "Ice Cream"
+      "Ice Cream",
+      "Curdd"
     ],
     "snacks": [
       "Pyaz Kachori",
