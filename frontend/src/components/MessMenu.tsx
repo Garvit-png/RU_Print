@@ -556,6 +556,7 @@ export function MessMenu() {
   const [showPreferences, setShowPreferences] = useState(false);
   const [preferenceResponses, setPreferenceResponses] = useState<Record<string, 'yes' | 'no'>>({});
   const [preferenceStats, setPreferenceStats] = useState<Record<string, {total: number; yesCount: number; noCount: number}>>({});
+  const [loadingStats, setLoadingStats] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
@@ -878,6 +879,8 @@ export function MessMenu() {
   const loadPreferenceStats = async () => {
     if (!isAdminDevice) return;
     
+    setLoadingStats(true);
+    
     try {
       const stats: Record<string, {total: number; yesCount: number; noCount: number}> = {};
       
@@ -897,6 +900,8 @@ export function MessMenu() {
       setPreferenceStats(stats);
     } catch (error) {
       console.error('Failed to load preference stats:', error);
+    } finally {
+      setLoadingStats(false);
     }
   };
 
@@ -1427,14 +1432,22 @@ export function MessMenu() {
                   <p className="font-semibold text-xs text-foreground leading-tight flex-1">{q.question}</p>
                   
                   {/* Admin Stats Badge */}
-                  {isAdminDevice && stats && (
+                  {isAdminDevice && (
                     <div className="flex gap-1 shrink-0">
-                      <span className="px-1.5 py-0.5 rounded bg-green-500/20 text-green-700 dark:text-green-300 text-[10px] font-bold">
-                        ✓ {stats.yesCount}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-red-500/20 text-red-700 dark:text-red-300 text-[10px] font-bold">
-                        ✗ {stats.noCount}
-                      </span>
+                      {loadingStats ? (
+                        <div className="flex items-center gap-1">
+                          <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                        </div>
+                      ) : stats ? (
+                        <>
+                          <span className="px-1.5 py-0.5 rounded bg-green-500/20 text-green-700 dark:text-green-300 text-[10px] font-bold">
+                            ✓ {stats.yesCount}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-red-500/20 text-red-700 dark:text-red-300 text-[10px] font-bold">
+                            ✗ {stats.noCount}
+                          </span>
+                        </>
+                      ) : null}
                     </div>
                   )}
                 </div>
