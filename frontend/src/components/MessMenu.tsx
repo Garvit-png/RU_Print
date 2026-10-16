@@ -555,6 +555,7 @@ export function MessMenu() {
   // Preferences state
   const [showPreferences, setShowPreferences] = useState(false);
   const [preferenceResponses, setPreferenceResponses] = useState<Record<string, 'yes' | 'no'>>({});
+  const [preferenceStats, setPreferenceStats] = useState<Record<string, {total: number; yesCount: number; noCount: number}>>({});
   const [showWelcome, setShowWelcome] = useState(false);
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
@@ -863,8 +864,39 @@ export function MessMenu() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ deviceId, question: questionId, response }),
       });
+      
+      // Refresh stats for admin devices
+      if (isAdminDevice) {
+        loadPreferenceStats();
+      }
     } catch (error) {
       console.error('Failed to save preference:', error);
+    }
+  };
+
+  // ── Load Preference Stats (Admin Only) ──
+  const loadPreferenceStats = async () => {
+    if (!isAdminDevice) return;
+    
+    try {
+      const stats: Record<string, {total: number; yesCount: number; noCount: number}> = {};
+      
+      for (const q of PREFERENCE_QUESTIONS) {
+        const res = await fetch(`/api/preferences?question=${q.id}`);
+        const data = await res.json();
+        
+        if (data.success) {
+          stats[q.id] = {
+            total: data.total,
+            yesCount: data.yesCount,
+            noCount: data.noCount,
+          };
+        }
+      }
+      
+      setPreferenceStats(stats);
+    } catch (error) {
+      console.error('Failed to load preference stats:', error);
     }
   };
 
@@ -1045,6 +1077,9 @@ export function MessMenu() {
       }).catch(err => {
         console.error('Auto-registration error:', err);
       });
+      
+      // Load preference stats for admin
+      loadPreferenceStats();
     }
 
     // Load preference responses
@@ -1057,6 +1092,17 @@ export function MessMenu() {
       }
     }
   }, []);
+
+  // Auto-refresh stats every 10 seconds for admin devices
+  useEffect(() => {
+    if (!isAdminDevice) return;
+    
+    const interval = setInterval(() => {
+      loadPreferenceStats();
+    }, 10000); // 10 seconds
+    
+    return () => clearInterval(interval);
+  }, [isAdminDevice]);
 
   // Load submitted meals from localStorage on mount
   useEffect(() => {
@@ -1367,6 +1413,7 @@ export function MessMenu() {
           {PREFERENCE_QUESTIONS.map((q) => {
             const hasResponded = preferenceResponses[q.id] !== undefined;
             const response = preferenceResponses[q.id];
+            const stats = preferenceStats[q.id];
 
             return (
               <div key={q.id} className={`rounded-xl p-3 border transition-all ${
@@ -1376,7 +1423,21 @@ export function MessMenu() {
                     : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
                   : 'bg-muted/30 border-border/50'
               }`}>
-                <p className="font-semibold text-xs text-foreground mb-2 leading-tight">{q.question}</p>
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <p className="font-semibold text-xs text-foreground leading-tight flex-1">{q.question}</p>
+                  
+                  {/* Admin Stats Badge */}
+                  {isAdminDevice && stats && (
+                    <div className="flex gap-1 shrink-0">
+                      <span className="px-1.5 py-0.5 rounded bg-green-500/20 text-green-700 dark:text-green-300 text-[10px] font-bold">
+                        ✓ {stats.yesCount}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-red-500/20 text-red-700 dark:text-red-300 text-[10px] font-bold">
+                        ✗ {stats.noCount}
+                      </span>
+                    </div>
+                  )}
+                </div>
 
                 {hasResponded ? (
                   <div className={`rounded-lg p-2 flex items-center justify-center ${
