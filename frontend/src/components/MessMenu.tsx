@@ -1352,25 +1352,18 @@ export function MessMenu() {
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4 relative z-10">
 
-        {/* Admin Device Badge - Tappable (Secret) */}
+        {/* Admin Device Badge - Tappable (Secret & Hidden) */}
         {isAdminDevice && (
-          <div className="text-center mb-2">
-            <h2 
-              className="text-3xl font-black shiny-admin-text tracking-wider cursor-pointer select-none"
-              onClick={handleAdminDeviceTap}
-              onTouchStart={handleAdminDeviceTap}
-            >
-              ADMIN DEVICE
-            </h2>
-          </div>
+          <div 
+            className="h-4 w-full cursor-pointer"
+            onClick={handleAdminDeviceTap}
+            onTouchStart={handleAdminDeviceTap}
+          />
         )}
 
         {/* Fast Meal Message */}
         <p className="text-xs font-medium text-muted-foreground/80 text-center">
           🙏 Fast (vrat) meal will be provided
-        </p>
-        <p className="text-xs font-medium text-muted-foreground/70 text-center">
-          Lunch: 1:00 PM – 2:00 PM &nbsp;•&nbsp; Dinner: 7:30 PM – 8:30 PM
         </p>
 
         {/* Preference Questions */}
