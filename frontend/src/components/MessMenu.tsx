@@ -1177,13 +1177,6 @@ export function MessMenu() {
                 </button>
               )}
               <button
-                onClick={() => setShowPreferences(true)}
-                className="p-2 rounded-xl bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors flex items-center justify-center shadow-sm"
-                aria-label="Preferences Survey"
-              >
-                <Sparkles className="h-5 w-5" />
-              </button>
-              <button
                 onClick={() => setShowMessage(true)}
                 className="p-2 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors flex items-center justify-center relative shadow-sm"
                 aria-label="Important Message"
@@ -1379,6 +1372,56 @@ export function MessMenu() {
         <p className="text-xs font-medium text-muted-foreground/70 text-center">
           Lunch: 1:00 PM – 2:00 PM &nbsp;•&nbsp; Dinner: 7:30 PM – 8:30 PM
         </p>
+
+        {/* Preference Questions */}
+        <div className="w-full space-y-3 mt-4">
+          <p className="text-sm font-bold text-center text-foreground">Help us improve your menu!</p>
+          
+          {PREFERENCE_QUESTIONS.map((q) => {
+            const hasResponded = preferenceResponses[q.id] !== undefined;
+            const response = preferenceResponses[q.id];
+
+            return (
+              <div key={q.id} className="bg-muted/30 rounded-2xl p-4 border border-border/50">
+                <p className="font-semibold text-sm text-foreground mb-3">{q.question}</p>
+
+                {hasResponded ? (
+                  <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-2.5 flex items-center justify-between">
+                    <span className="text-green-600 dark:text-green-400 font-bold text-xs">
+                      ✓ Your answer: {response === 'yes' ? 'Yes' : 'No'}
+                    </span>
+                    <button
+                      onClick={() => {
+                        const newResponses = { ...preferenceResponses };
+                        delete newResponses[q.id];
+                        setPreferenceResponses(newResponses);
+                        localStorage.setItem('ru_preference_responses', JSON.stringify(newResponses));
+                      }}
+                      className="text-xs text-muted-foreground hover:text-foreground underline"
+                    >
+                      Change
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handlePreferenceResponse(q.id, 'yes')}
+                      className="flex-1 h-10 rounded-xl bg-green-500/10 hover:bg-green-500/20 text-green-600 dark:text-green-400 font-bold text-sm transition-colors border border-green-500/30"
+                    >
+                      Yes
+                    </button>
+                    <button
+                      onClick={() => handlePreferenceResponse(q.id, 'no')}
+                      className="flex-1 h-10 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-sm transition-colors border border-red-500/30"
+                    >
+                      No
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
 
       </div>
 
