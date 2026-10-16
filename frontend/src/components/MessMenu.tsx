@@ -1362,20 +1362,20 @@ export function MessMenu() {
         )}
 
         {/* Preference Questions */}
-        <div className="w-full space-y-3 mt-4 mb-8">
+        <div className="w-full space-y-2.5 mt-3 mb-8">
           
           {PREFERENCE_QUESTIONS.map((q) => {
             const hasResponded = preferenceResponses[q.id] !== undefined;
             const response = preferenceResponses[q.id];
 
             return (
-              <div key={q.id} className="bg-muted/30 rounded-2xl p-3.5 border border-border/50">
-                <p className="font-semibold text-sm text-foreground mb-3 leading-snug">{q.question}</p>
+              <div key={q.id} className="bg-muted/30 rounded-xl p-3 border border-border/50">
+                <p className="font-semibold text-xs text-foreground mb-2 leading-tight">{q.question}</p>
 
                 {hasResponded ? (
-                  <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                    <span className="text-green-600 dark:text-green-400 font-bold text-xs flex-1">
-                      ✓ Your answer: {response === 'yes' ? 'Yes' : 'No'}
+                  <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg p-2 flex items-center justify-between gap-2">
+                    <span className="text-green-600 dark:text-green-400 font-bold text-[10px] flex-1">
+                      ✓ {response === 'yes' ? 'Yes' : 'No'}
                     </span>
                     <button
                       onClick={() => {
@@ -1384,22 +1384,22 @@ export function MessMenu() {
                         setPreferenceResponses(newResponses);
                         localStorage.setItem('ru_preference_responses', JSON.stringify(newResponses));
                       }}
-                      className="text-xs text-muted-foreground hover:text-foreground underline shrink-0"
+                      className="text-[10px] text-muted-foreground hover:text-foreground underline shrink-0"
                     >
                       Change
                     </button>
                   </div>
                 ) : (
-                  <div className="flex gap-2.5">
+                  <div className="flex gap-2">
                     <button
                       onClick={() => handlePreferenceResponse(q.id, 'yes')}
-                      className="flex-1 h-11 rounded-xl bg-green-500/10 hover:bg-green-500/20 active:scale-95 text-green-600 dark:text-green-400 font-bold text-sm transition-all border border-green-500/30 touch-manipulation"
+                      className="flex-1 h-9 rounded-lg bg-green-500/10 hover:bg-green-500/20 active:scale-95 text-green-600 dark:text-green-400 font-bold text-xs transition-all border border-green-500/30 touch-manipulation"
                     >
                       Yes
                     </button>
                     <button
                       onClick={() => handlePreferenceResponse(q.id, 'no')}
-                      className="flex-1 h-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 active:scale-95 text-red-600 dark:text-red-400 font-bold text-sm transition-all border border-red-500/30 touch-manipulation"
+                      className="flex-1 h-9 rounded-lg bg-red-500/10 hover:bg-red-500/20 active:scale-95 text-red-600 dark:text-red-400 font-bold text-xs transition-all border border-red-500/30 touch-manipulation"
                     >
                       No
                     </button>
