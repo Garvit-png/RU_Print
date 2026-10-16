@@ -17,10 +17,6 @@ import {
 // ─── Preference Questions ─────────────────────────────────────────────
 const PREFERENCE_QUESTIONS = [
   {
-    id: 'soya_milk',
-    question: 'Are you willing to drink Soya Milk?',
-  },
-  {
     id: 'paneer_tofu_breakfast',
     question: 'Would you like Paneer/Tofu with sprouts in breakfast?',
   },
