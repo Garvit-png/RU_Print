@@ -879,6 +879,7 @@ export function MessMenu() {
   const loadPreferenceStats = async () => {
     if (!isAdminDevice) return;
     
+    console.log('🔄 Loading preference stats...');
     setLoadingStats(true);
     
     try {
@@ -897,11 +898,13 @@ export function MessMenu() {
         }
       }
       
+      console.log('✅ Stats loaded:', stats);
       setPreferenceStats(stats);
     } catch (error) {
-      console.error('Failed to load preference stats:', error);
+      console.error('❌ Failed to load preference stats:', error);
     } finally {
       setLoadingStats(false);
+      console.log('🏁 Loading stats finished');
     }
   };
 
@@ -1433,10 +1436,13 @@ export function MessMenu() {
                   
                   {/* Admin Stats Badge */}
                   {isAdminDevice && (
-                    <div className="flex gap-1 shrink-0">
+                    <div className="flex gap-1 shrink-0 items-center">
                       {loadingStats ? (
-                        <div className="flex items-center gap-1">
-                          <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                        <div className="flex items-center justify-center w-10 h-5">
+                          <svg className="animate-spin h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
                         </div>
                       ) : stats ? (
                         <>
@@ -1447,7 +1453,9 @@ export function MessMenu() {
                             ✗ {stats.noCount}
                           </span>
                         </>
-                      ) : null}
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">Loading...</span>
+                      )}
                     </div>
                   )}
                 </div>
