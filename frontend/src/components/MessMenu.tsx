@@ -18,13 +18,11 @@ import {
 const PREFERENCE_QUESTIONS = [
   {
     id: 'soya_milk',
-    question: 'क्या आप Soya Milk पीने के लिए willing हैं?',
-    questionEn: 'Are you willing to drink Soya Milk?',
+    question: 'Are you willing to drink Soya Milk?',
   },
   {
     id: 'paneer_tofu_breakfast',
-    question: 'क्या आप breakfast में sprouts के साथ Paneer/Tofu लेना चाहेंगे?',
-    questionEn: 'Would you like Paneer/Tofu with sprouts in breakfast?',
+    question: 'Would you like Paneer/Tofu with sprouts in breakfast?',
   },
 ];
 
@@ -1945,7 +1943,7 @@ export function MessMenu() {
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-card border border-border rounded-3xl p-6 w-full max-w-md shadow-2xl max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-extrabold">आपकी पसंद बताएं</h3>
+              <h3 className="text-xl font-extrabold">Your Preferences</h3>
               <button
                 onClick={() => setShowPreferences(false)}
                 className="text-muted-foreground hover:text-foreground text-2xl leading-none"
@@ -1965,14 +1963,13 @@ export function MessMenu() {
 
                 return (
                   <div key={q.id} className="bg-muted/20 rounded-2xl p-4 border border-border/50">
-                    <p className="font-bold text-foreground mb-1">{q.question}</p>
-                    <p className="text-xs text-muted-foreground mb-4">{q.questionEn}</p>
+                    <p className="font-bold text-foreground mb-4">{q.question}</p>
 
                     {hasResponded ? (
                       <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-3 flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="text-green-600 dark:text-green-400 font-bold text-sm">
-                            ✓ आपका जवाब: {response === 'yes' ? 'हाँ (Yes)' : 'नहीं (No)'}
+                            ✓ Your answer: {response === 'yes' ? 'Yes' : 'No'}
                           </span>
                         </div>
                         <button
@@ -1993,13 +1990,13 @@ export function MessMenu() {
                           onClick={() => handlePreferenceResponse(q.id, 'yes')}
                           className="flex-1 h-12 rounded-xl bg-green-500/10 hover:bg-green-500/20 text-green-600 dark:text-green-400 font-bold transition-colors border border-green-500/30"
                         >
-                          हाँ / Yes
+                          Yes
                         </button>
                         <button
                           onClick={() => handlePreferenceResponse(q.id, 'no')}
                           className="flex-1 h-12 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold transition-colors border border-red-500/30"
                         >
-                          नहीं / No
+                          No
                         </button>
                       </div>
                     )}
