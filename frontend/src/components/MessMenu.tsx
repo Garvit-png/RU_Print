@@ -14,6 +14,20 @@ import {
 } from "lucide-react";
 
 
+// ─── Preference Questions ─────────────────────────────────────────────
+const PREFERENCE_QUESTIONS = [
+  {
+    id: 'soya_milk',
+    question: 'क्या आप Soya Milk पीने के लिए willing हैं?',
+    questionEn: 'Are you willing to drink Soya Milk?',
+  },
+  {
+    id: 'paneer_tofu_breakfast',
+    question: 'क्या आप breakfast में sprouts के साथ Paneer/Tofu लेना चाहेंगे?',
+    questionEn: 'Would you like Paneer/Tofu with sprouts in breakfast?',
+  },
+];
+
 // ─── Mess Menu Data (Week: Latest Update) ─────────────────────
 const MENU: Record<string, Record<string, string[]>> = {
   "Monday": {
@@ -539,6 +553,10 @@ export function MessMenu() {
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedbackDone, setFeedbackDone] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string>("");
+  
+  // Preferences state
+  const [showPreferences, setShowPreferences] = useState(false);
+  const [preferenceResponses, setPreferenceResponses] = useState<Record<string, 'yes' | 'no'>>({});
   const [showWelcome, setShowWelcome] = useState(false);
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
@@ -831,6 +849,27 @@ export function MessMenu() {
     }
   };
 
+  // ── Preference Response Handler ──
+  const handlePreferenceResponse = async (questionId: string, response: 'yes' | 'no') => {
+    const deviceId = getDeviceId();
+    
+    // Save locally
+    const newResponses = { ...preferenceResponses, [questionId]: response };
+    setPreferenceResponses(newResponses);
+    localStorage.setItem('ru_preference_responses', JSON.stringify(newResponses));
+    
+    // Send to server
+    try {
+      await fetch('/api/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId, question: questionId, response }),
+      });
+    } catch (error) {
+      console.error('Failed to save preference:', error);
+    }
+  };
+
   // ── Admin: Close modal ──
   const closeAdminModal = () => {
     setShowAdminModal(false);
@@ -1009,6 +1048,16 @@ export function MessMenu() {
         console.error('Auto-registration error:', err);
       });
     }
+
+    // Load preference responses
+    const savedPreferences = localStorage.getItem('ru_preference_responses');
+    if (savedPreferences) {
+      try {
+        setPreferenceResponses(JSON.parse(savedPreferences));
+      } catch (e) {
+        console.error('Failed to parse preferences:', e);
+      }
+    }
   }, []);
 
   // Load submitted meals from localStorage on mount
@@ -1129,6 +1178,13 @@ export function MessMenu() {
                   Go to Today
                 </button>
               )}
+              <button
+                onClick={() => setShowPreferences(true)}
+                className="p-2 rounded-xl bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors flex items-center justify-center shadow-sm"
+                aria-label="Preferences Survey"
+              >
+                <Sparkles className="h-5 w-5" />
+              </button>
               <button
                 onClick={() => setShowMessage(true)}
                 className="p-2 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors flex items-center justify-center relative shadow-sm"
@@ -1877,6 +1933,84 @@ export function MessMenu() {
             <button
               onClick={() => setShowDeviceManager(false)}
               className="w-full mt-4 h-11 rounded-xl bg-primary/10 text-primary font-bold hover:bg-primary/20 transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Preferences Modal ── */}
+      {showPreferences && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-3xl p-6 w-full max-w-md shadow-2xl max-h-[80vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-extrabold">आपकी पसंद बताएं</h3>
+              <button
+                onClick={() => setShowPreferences(false)}
+                className="text-muted-foreground hover:text-foreground text-2xl leading-none"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="text-sm text-muted-foreground mb-6">
+              Please answer these questions to help us improve our menu services
+            </p>
+
+            <div className="space-y-6">
+              {PREFERENCE_QUESTIONS.map((q) => {
+                const hasResponded = preferenceResponses[q.id] !== undefined;
+                const response = preferenceResponses[q.id];
+
+                return (
+                  <div key={q.id} className="bg-muted/20 rounded-2xl p-4 border border-border/50">
+                    <p className="font-bold text-foreground mb-1">{q.question}</p>
+                    <p className="text-xs text-muted-foreground mb-4">{q.questionEn}</p>
+
+                    {hasResponded ? (
+                      <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-3 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-green-600 dark:text-green-400 font-bold text-sm">
+                            ✓ आपका जवाब: {response === 'yes' ? 'हाँ (Yes)' : 'नहीं (No)'}
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const newResponses = { ...preferenceResponses };
+                            delete newResponses[q.id];
+                            setPreferenceResponses(newResponses);
+                            localStorage.setItem('ru_preference_responses', JSON.stringify(newResponses));
+                          }}
+                          className="text-xs text-muted-foreground hover:text-foreground underline"
+                        >
+                          Change
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex gap-3">
+                        <button
+                          onClick={() => handlePreferenceResponse(q.id, 'yes')}
+                          className="flex-1 h-12 rounded-xl bg-green-500/10 hover:bg-green-500/20 text-green-600 dark:text-green-400 font-bold transition-colors border border-green-500/30"
+                        >
+                          हाँ / Yes
+                        </button>
+                        <button
+                          onClick={() => handlePreferenceResponse(q.id, 'no')}
+                          className="flex-1 h-12 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold transition-colors border border-red-500/30"
+                        >
+                          नहीं / No
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <button
+              onClick={() => setShowPreferences(false)}
+              className="w-full mt-6 h-11 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-colors"
             >
               Close
             </button>
