@@ -1363,7 +1363,6 @@ export function MessMenu() {
 
         {/* Preference Questions */}
         <div className="w-full space-y-3 mt-4 mb-8">
-          <p className="text-sm font-bold text-center text-foreground">Help us improve your menu!</p>
           
           {PREFERENCE_QUESTIONS.map((q) => {
             const hasResponded = preferenceResponses[q.id] !== undefined;
