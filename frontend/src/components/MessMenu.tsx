@@ -1369,25 +1369,24 @@ export function MessMenu() {
             const response = preferenceResponses[q.id];
 
             return (
-              <div key={q.id} className="bg-muted/30 rounded-xl p-3 border border-border/50">
+              <div key={q.id} className={`rounded-xl p-3 border transition-all ${
+                hasResponded 
+                  ? response === 'yes'
+                    ? 'bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800'
+                    : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
+                  : 'bg-muted/30 border-border/50'
+              }`}>
                 <p className="font-semibold text-xs text-foreground mb-2 leading-tight">{q.question}</p>
 
                 {hasResponded ? (
-                  <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg p-2 flex items-center justify-between gap-2">
-                    <span className="text-green-600 dark:text-green-400 font-bold text-[10px] flex-1">
-                      ✓ {response === 'yes' ? 'Yes' : 'No'}
+                  <div className={`rounded-lg p-2 flex items-center justify-center ${
+                    response === 'yes'
+                      ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300'
+                      : 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
+                  }`}>
+                    <span className="font-bold text-xs">
+                      ✓ {response === 'yes' ? 'Yes - Response Submitted' : 'No - Response Submitted'}
                     </span>
-                    <button
-                      onClick={() => {
-                        const newResponses = { ...preferenceResponses };
-                        delete newResponses[q.id];
-                        setPreferenceResponses(newResponses);
-                        localStorage.setItem('ru_preference_responses', JSON.stringify(newResponses));
-                      }}
-                      className="text-[10px] text-muted-foreground hover:text-foreground underline shrink-0"
-                    >
-                      Change
-                    </button>
                   </div>
                 ) : (
                   <div className="flex gap-2">
