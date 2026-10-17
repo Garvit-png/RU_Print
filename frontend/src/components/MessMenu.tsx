@@ -1414,6 +1414,13 @@ export function MessMenu() {
         {/* Preference Questions */}
         <div className="w-full space-y-2.5 mt-3 mb-8">
           
+          {/* Message about weekend food and Saturday Chole Bhature */}
+          <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl p-3 mb-3">
+            <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 text-center leading-relaxed">
+              📢 We know weekend food wasn't great. Good news - we'll have <span className="font-extrabold">Chole Bhature this Saturday!</span> 🎉
+            </p>
+          </div>
+          
           {PREFERENCE_QUESTIONS.map((q) => {
             const hasResponded = preferenceResponses[q.id] !== undefined;
             const response = preferenceResponses[q.id];
