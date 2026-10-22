@@ -166,10 +166,10 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "dinner": [
       "Chana Sprout with Tofu Salad",
-      "Palak Paneer",
-      "Dal Makhni",
+      "Chana Dal Palak",
+      "Cabbage Matar",
       "Plain Rice",
-      "Tandoori Roti",
+      "Chapati",
       "Pastry"
     ]
   },
