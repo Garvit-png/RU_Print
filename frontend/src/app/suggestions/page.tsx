@@ -15,12 +15,26 @@ export default function SuggestionsPage() {
   const [suggestions, setSuggestions] = useState<SuggestionEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [authChecked, setAuthChecked] = useState(false);
+
+  // Admin-only guard: redirect non-admin users to home
+  useEffect(() => {
+    const isAdmin = localStorage.getItem("ru_admin_device_verified") === "true";
+    if (!isAdmin) {
+      router.replace("/");
+    } else {
+      setAuthChecked(true);
+    }
+  }, [router]);
 
   const loadSuggestions = async (mealType: string) => {
+    const token = localStorage.getItem("ru_admin_token") || "";
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/suggestions?mealType=${mealType}`);
+      const res = await fetch(`/api/suggestions?mealType=${mealType}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await res.json();
       if (data.success) {
         setSuggestions(data.suggestions);
@@ -35,8 +49,10 @@ export default function SuggestionsPage() {
   };
 
   useEffect(() => {
-    loadSuggestions(activeMeal);
-  }, [activeMeal]);
+    if (authChecked) {
+      loadSuggestions(activeMeal);
+    }
+  }, [activeMeal, authChecked]);
 
   const MEAL_TABS = [
     { key: "breakfast", label: "Breakfast" },
@@ -47,6 +63,8 @@ export default function SuggestionsPage() {
 
   return (
     <div className="min-h-screen bg-background max-w-md mx-auto flex flex-col">
+      {!authChecked ? null : (
+        <>
       {/* Header */}
       <div className="sticky top-0 z-10 border-b border-border/50 bg-background/95 backdrop-blur px-4 py-3 flex items-center justify-between">
         <button
@@ -125,6 +143,8 @@ export default function SuggestionsPage() {
           ))
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

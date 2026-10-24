@@ -12,18 +12,7 @@ import {
   Mail,
   AlertTriangle,
   Settings,
-  CheckCircle2,
-  X as XIcon,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
 
 
 // ─── Suggestion Entry Interface ──────────────────────────────────────────────
