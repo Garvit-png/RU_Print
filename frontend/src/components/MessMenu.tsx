@@ -25,6 +25,13 @@ import {
 } from "@/components/ui/table";
 
 
+// ─── Suggestion Entry Interface ──────────────────────────────────────────────
+interface SuggestionEntry {
+  dishes: string[];
+  deviceId: string;
+  timestamp: string;
+}
+
 // ─── Preference Questions ─────────────────────────────────────────────
 const PREFERENCE_QUESTIONS: Array<{ id: string; question: string }> = [
   // Questions removed for now
@@ -592,29 +599,13 @@ export function MessMenu() {
   const [suggestionInputs, setSuggestionInputs] = useState<Record<string, string[]>>({});
   const [openSuggestionMeal, setOpenSuggestionMeal] = useState<string | null>(null);
   const [showAdminSuggestionsSheet, setShowAdminSuggestionsSheet] = useState(false);
-
-  // ── localStorage helpers for menu suggestions ──
-  const saveSuggestions = (mealType: string, dishes: string[]): void => {
-    if (typeof window === "undefined") return;
-    try {
-      const key = `ru_menu_suggestions_${mealType}`;
-      localStorage.setItem(key, JSON.stringify(dishes.filter(d => d.trim())));
-    } catch (error) {
-      console.error("Failed to save suggestions:", error);
-    }
-  };
-
-  const getSuggestions = (mealType: string): string[] => {
-    if (typeof window === "undefined") return [];
-    try {
-      const key = `ru_menu_suggestions_${mealType}`;
-      const saved = localStorage.getItem(key);
-      return saved ? JSON.parse(saved) : [];
-    } catch (error) {
-      console.error("Failed to load suggestions:", error);
-      return [];
-    }
-  };
+  const [suggestionSubmitting, setSuggestionSubmitting] = useState(false);
+  const [suggestionDone, setSuggestionDone] = useState(false);
+  const [suggestionError, setSuggestionError] = useState('');
+  const [adminSuggestions, setAdminSuggestions] = useState<SuggestionEntry[]>([]);
+  const [adminSuggestionsLoading, setAdminSuggestionsLoading] = useState(false);
+  const [adminSuggestionsError, setAdminSuggestionsError] = useState('');
+  const [adminSuggestionsMeal, setAdminSuggestionsMeal] = useState<string>('breakfast');
 
 
   // ── deviceId — persistent per browser ──
@@ -626,6 +617,52 @@ export function MessMenu() {
       localStorage.setItem("ru_device_id", id);
     }
     return id;
+  };
+
+  // ── Submit suggestion to Redis via API ──
+  const submitSuggestion = async (mealType: string) => {
+    const dishes = (suggestionInputs[mealType] || []).filter(d => d.trim());
+    if (dishes.length === 0) { setSuggestionError('Please enter at least one dish'); return; }
+    setSuggestionSubmitting(true);
+    setSuggestionError('');
+    try {
+      const res = await fetch('/api/suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mealType, dishes, deviceId: getDeviceId() }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSuggestionDone(true);
+        setSuggestionInputs(prev => ({ ...prev, [mealType]: [] }));
+        setTimeout(() => { setSuggestionDone(false); setOpenSuggestionMeal(null); }, 1500);
+      } else {
+        setSuggestionError(data.message || 'Failed to submit');
+      }
+    } catch {
+      setSuggestionError('Network error');
+    } finally {
+      setSuggestionSubmitting(false);
+    }
+  };
+
+  // ── Load suggestions from Redis for admin ──
+  const loadAdminSuggestions = async (mealType: string) => {
+    setAdminSuggestionsLoading(true);
+    setAdminSuggestionsError('');
+    try {
+      const res = await fetch(`/api/suggestions?mealType=${mealType}`);
+      const data = await res.json();
+      if (data.success) {
+        setAdminSuggestions(data.suggestions);
+      } else {
+        setAdminSuggestionsError(data.message || 'Failed to load');
+      }
+    } catch {
+      setAdminSuggestionsError('Network error');
+    } finally {
+      setAdminSuggestionsLoading(false);
+    }
   };
 
   // ── Admin: Open modal - skip if already verified device ──
@@ -1137,10 +1174,7 @@ export function MessMenu() {
     // Load suggestion inputs from localStorage
     const suggestionState: Record<string, string[]> = {};
     MEAL_SLOTS.forEach(slot => {
-      const existing = getSuggestions(slot.key);
-      if (existing.length > 0) {
-        suggestionState[slot.key] = existing;
-      }
+      suggestionState[slot.key] = [];
     });
     setSuggestionInputs(suggestionState);
   }, []);
@@ -1462,20 +1496,19 @@ export function MessMenu() {
             {/* 2x2 Grid of Meal Types */}
             <div className="grid grid-cols-2 gap-2">
               {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => {
-                const dishes = suggestionInputs[key] || getSuggestions(key);
-                const filledCount = dishes.filter(d => d.trim()).length;
+                const dishes = suggestionInputs[key] || [];
                 
                 return (
                   <button
                     key={key}
-                    onClick={() => setOpenSuggestionMeal(key)}
+                    onClick={() => { setSuggestionDone(false); setSuggestionError(''); setOpenSuggestionMeal(key); }}
                     className="relative p-3 rounded-lg border border-border/50 bg-card/80 hover:bg-muted/50 active:scale-[0.98] transition-colors touch-manipulation text-left"
                   >
                     <div className="flex items-center gap-2">
                       <Icon className={`h-5 w-5 ${color} shrink-0`} />
                       <div className="flex-1 min-w-0">
                         <span className="text-xs font-semibold text-foreground block truncate">{label}</span>
-                        <span className="text-[9px] text-muted-foreground">{filledCount}/5</span>
+                        <span className="text-[9px] text-muted-foreground">{dishes.filter(d => d.trim()).length}/5</span>
                       </div>
                     </div>
                   </button>
@@ -1514,47 +1547,51 @@ export function MessMenu() {
 
             {/* Content – 5 simple inputs, scrollable */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
-              {Array.from({ length: 5 }, (_, i) => {
-                const dishes = suggestionInputs[openSuggestionMeal] || getSuggestions(openSuggestionMeal);
-                const dishValue = dishes[i] || "";
-                
-                return (
-                  <input
-                    key={i}
-                    type="text"
-                    value={dishValue}
-                    onChange={(e) => {
-                      const updated = [...dishes];
-                      updated[i] = e.target.value;
-                      setSuggestionInputs(prev => ({ ...prev, [openSuggestionMeal!]: updated }));
-                    }}
-                    onBlur={() => {
-                      const updated = [...dishes];
-                      updated[i] = dishes[i];
-                      saveSuggestions(openSuggestionMeal!, updated.filter(d => d.trim()));
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
+              {suggestionDone ? (
+                <div className="flex items-center justify-center py-8 text-sm text-foreground">
+                  ✓&nbsp; Suggestion submitted
+                </div>
+              ) : (
+                Array.from({ length: 5 }, (_, i) => {
+                  const dishes = suggestionInputs[openSuggestionMeal] || [];
+                  const dishValue = dishes[i] || "";
+                  
+                  return (
+                    <input
+                      key={i}
+                      type="text"
+                      value={dishValue}
+                      onChange={(e) => {
                         const updated = [...dishes];
-                        saveSuggestions(openSuggestionMeal!, updated.filter(d => d.trim()));
-                        (e.target as HTMLInputElement).blur();
-                      }
-                    }}
-                    placeholder={`Dish ${i + 1}`}
-                    className="w-full h-10 px-3 text-sm bg-muted/30 border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/60"
-                    autoComplete="off"
-                  />
-                );
-              })}
+                        updated[i] = e.target.value;
+                        setSuggestionInputs(prev => ({ ...prev, [openSuggestionMeal!]: updated }));
+                      }}
+                      placeholder={`Dish ${i + 1}`}
+                      className="w-full h-10 px-3 text-sm bg-muted/30 border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/60"
+                      autoComplete="off"
+                    />
+                  );
+                })
+              )}
             </div>
 
+            {/* Error message */}
+            {suggestionError && <p className="text-xs text-destructive px-3 pb-1">{suggestionError}</p>}
+
             {/* Footer – stays at bottom of sheet, above keyboard */}
-            <div className="px-3 py-2.5 border-t border-border/50 bg-muted/30 flex-shrink-0">
+            <div className="px-3 py-2.5 border-t border-border/50 bg-muted/30 flex-shrink-0 flex gap-2">
               <button
-                onClick={() => setOpenSuggestionMeal(null)}
-                className="w-full h-10 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors"
+                onClick={() => { setSuggestionDone(false); setSuggestionError(''); setOpenSuggestionMeal(null); }}
+                className="h-10 px-4 rounded-lg bg-muted/60 text-foreground text-sm font-medium"
               >
-                Done
+                Cancel
+              </button>
+              <button
+                onClick={() => submitSuggestion(openSuggestionMeal!)}
+                disabled={suggestionSubmitting || suggestionDone}
+                className="flex-1 h-10 rounded-lg bg-primary text-primary-foreground font-bold text-sm disabled:opacity-50"
+              >
+                {suggestionSubmitting ? 'Submitting...' : suggestionDone ? '✓ Submitted!' : 'Submit'}
               </button>
             </div>
           </div>
@@ -1572,7 +1609,7 @@ export function MessMenu() {
                 <h3 className="text-base font-bold text-foreground">Student Menu Suggestions</h3>
               </div>
               <button
-                onClick={() => setShowAdminSuggestionsSheet(true)}
+                onClick={() => { setShowAdminSuggestionsSheet(true); loadAdminSuggestions(adminSuggestionsMeal); }}
                 className="px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/50 rounded-lg border border-amber-300/50 dark:border-amber-700/50 hover:bg-amber-200 dark:hover:bg-amber-800/50 transition-colors"
               >
                 See suggested responses
@@ -1601,33 +1638,60 @@ export function MessMenu() {
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-6">
-              {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => {
-                const suggestions = getSuggestions(key);
-                if (suggestions.length === 0) return null;
-                return (
-                  <div key={key} className="space-y-3">
-                    <div className="flex items-center gap-2 px-1">
-                      <Icon className={`h-5 w-5 ${color}`} />
-                      <span className="font-bold text-foreground capitalize">{label}</span>
-                      <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{suggestions.length}</span>
-                    </div>
-                    <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-                      {suggestions.map((dish, idx) => (
-                        <div key={idx} className="flex items-center gap-2 px-3 py-2 bg-muted/30 border border-border/50 rounded-lg">
-                          <span className="text-xs font-medium text-muted-foreground w-6 text-right">{idx + 1}.</span>
-                          <span className="text-sm text-foreground flex-1 truncate">{dish}</span>
+            <div className="flex-1 overflow-y-auto flex flex-col">
+              {/* Meal tabs */}
+              <div className="flex border-b border-border/50 bg-muted/20 flex-shrink-0">
+                {MEAL_SLOTS.map(({ key, label }) => (
+                  <button
+                    key={key}
+                    onClick={() => { setAdminSuggestionsMeal(key); loadAdminSuggestions(key); }}
+                    className={`flex-1 py-2 text-xs font-semibold transition-colors ${
+                      adminSuggestionsMeal === key
+                        ? 'border-b-2 border-primary text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {/* Refresh row */}
+              <div className="flex items-center justify-between px-4 py-2 border-b border-border/30 flex-shrink-0">
+                <span className="text-xs text-muted-foreground">{adminSuggestions.length} submission{adminSuggestions.length !== 1 ? 's' : ''}</span>
+                <button
+                  onClick={() => loadAdminSuggestions(adminSuggestionsMeal)}
+                  disabled={adminSuggestionsLoading}
+                  className="text-xs text-primary font-medium disabled:opacity-50"
+                >
+                  {adminSuggestionsLoading ? 'Loading...' : 'Refresh'}
+                </button>
+              </div>
+              {/* Entries */}
+              <div className="flex-1 overflow-y-auto p-4">
+                {adminSuggestionsLoading && adminSuggestions.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">Loading...</p>
+                ) : adminSuggestionsError ? (
+                  <p className="text-sm text-destructive text-center py-8">{adminSuggestionsError}</p>
+                ) : adminSuggestions.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">No suggestions yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {adminSuggestions.map((entry, idx) => (
+                      <div key={idx} className="p-3 rounded-lg border border-border/50 bg-muted/20">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-[10px] font-mono text-muted-foreground">{entry.deviceId.slice(0, 8)}...</span>
+                          <span className="text-[10px] text-muted-foreground">{new Date(entry.timestamp).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex flex-wrap gap-1">
+                          {entry.dishes.map((dish, di) => (
+                            <span key={di} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">{dish}</span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                );
-              })}
-              {MEAL_SLOTS.every(s => getSuggestions(s.key).length === 0) && (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p className="text-sm">No suggestions submitted yet</p>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>
