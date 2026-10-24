@@ -243,7 +243,7 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "dinner": [
       "Cucumber Salad",
-      "Lauki Kofta Curry",
+      "Soya Chaap",
       "Dal Bukhara",
       "Dondakai Koora",
       "Ghee Rice",
