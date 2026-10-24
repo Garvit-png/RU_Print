@@ -591,6 +591,7 @@ export function MessMenu() {
   // Menu Suggestion states - list form per meal type
   const [suggestionInputs, setSuggestionInputs] = useState<Record<string, string[]>>({});
   const [openSuggestionMeal, setOpenSuggestionMeal] = useState<string | null>(null);
+  const [showAdminSuggestionsSheet, setShowAdminSuggestionsSheet] = useState(false);
 
   // ── localStorage helpers for menu suggestions ──
   const saveSuggestions = (mealType: string, dishes: string[]): void => {
@@ -1564,76 +1565,69 @@ export function MessMenu() {
       {isAdminDevice && menuForDay && (
         <div className="w-full max-w-md px-4 mt-6">
           <div className="space-y-3">
-            {/* Section Header */}
-            <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="h-5 w-5 text-amber-500" />
-              <h3 className="text-base font-bold text-foreground">Student Menu Suggestions</h3>
-              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
-                ADMIN VIEW
-              </span>
+            {/* Section Header + Open Button */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-amber-500" />
+                <h3 className="text-base font-bold text-foreground">Student Menu Suggestions</h3>
+              </div>
+              <button
+                onClick={() => setShowAdminSuggestionsSheet(true)}
+                className="px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/50 rounded-lg border border-amber-300/50 dark:border-amber-700/50 hover:bg-amber-200 dark:hover:bg-amber-800/50 transition-colors"
+              >
+                See suggested responses
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Admin Suggestions Sheet (Bottom Sheet) ── */}
+      {showAdminSuggestionsSheet && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => setShowAdminSuggestionsSheet(false)}>
+          <div className="fixed bottom-0 left-0 right-0 bg-card rounded-t-3xl border-t-2 border-border shadow-2xl flex flex-col max-h-[85dvh] animate-in slide-in-from-bottom duration-200" onClick={e => e.stopPropagation()}>
+            {/* Header */}
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-muted/30 flex-shrink-0">
+              <h3 className="font-bold text-foreground text-lg">All Student Suggestions</h3>
+              <button
+                onClick={() => setShowAdminSuggestionsSheet(false)}
+                className="p-2 rounded-lg bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                aria-label="Close"
+              >
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
             </div>
 
-            {/* Display suggestions grouped by meal type */}
-            <div className="space-y-4">
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-6">
               {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => {
                 const suggestions = getSuggestions(key);
-                const hasSuggestions = suggestions.length > 0;
-
+                if (suggestions.length === 0) return null;
                 return (
-                  <div 
-                    key={key}
-                    className="rounded-2xl border-2 border-amber-200/60 dark:border-amber-800/40 bg-amber-50/80 dark:bg-amber-950/30 overflow-hidden"
-                    style={{
-                      backgroundImage: 'repeating-linear-gradient(transparent, transparent 19px, rgba(203, 213, 225, 0.15) 19px, rgba(203, 213, 225, 0.15) 20px)',
-                    }}
-                  >
-                    {/* Meal Type Header */}
-                    <div className="flex items-center gap-2 px-4 py-3 bg-amber-100/60 dark:bg-amber-950/40 border-b border-amber-200/60 dark:border-amber-800/40">
-                      <Icon className={`h-4 w-4 ${color}`} />
-                      <span className="font-bold text-sm text-foreground">{label}</span>
-                      {hasSuggestions && (
-                        <span className="ml-auto px-2 py-0.5 rounded-full bg-green-500/20 text-green-700 dark:text-green-300 text-[10px] font-bold">
-                          {suggestions.length} {suggestions.length === 1 ? 'suggestion' : 'suggestions'}
-                        </span>
-                      )}
+                  <div key={key} className="space-y-3">
+                    <div className="flex items-center gap-2 px-1">
+                      <Icon className={`h-5 w-5 ${color}`} />
+                      <span className="font-bold text-foreground capitalize">{label}</span>
+                      <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{suggestions.length}</span>
                     </div>
-
-                    {/* Suggestions Display */}
-                    <div className="p-4">
-                      {hasSuggestions ? (
-                        <div className="bg-white/60 dark:bg-gray-900/40 rounded-xl overflow-hidden border border-amber-200/40 dark:border-amber-800/30">
-                          <Table>
-                            <TableHeader>
-                              <TableRow className="bg-amber-50/60 dark:bg-amber-950/40 hover:bg-amber-50/60 dark:hover:bg-amber-950/40">
-                                <TableHead className="font-bold text-foreground">#</TableHead>
-                                <TableHead className="font-bold text-foreground">Dish Name</TableHead>
-                              </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {suggestions.map((dish, index) => (
-                                <TableRow key={index}>
-                                  <TableCell className="font-semibold text-muted-foreground w-12">
-                                    {index + 1}
-                                  </TableCell>
-                                  <TableCell className="font-medium text-foreground">
-                                    {dish}
-                                  </TableCell>
-                                </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
+                    <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                      {suggestions.map((dish, idx) => (
+                        <div key={idx} className="flex items-center gap-2 px-3 py-2 bg-muted/30 border border-border/50 rounded-lg">
+                          <span className="text-xs font-medium text-muted-foreground w-6 text-right">{idx + 1}.</span>
+                          <span className="text-sm text-foreground flex-1 truncate">{dish}</span>
                         </div>
-                      ) : (
-                        <div className="text-center py-6">
-                          <p className="text-xs text-muted-foreground italic">
-                            No suggestions submitted yet
-                          </p>
-                        </div>
-                      )}
+                      ))}
                     </div>
                   </div>
                 );
               })}
+              {MEAL_SLOTS.every(s => getSuggestions(s.key).length === 0) && (
+                <div className="text-center py-8 text-muted-foreground">
+                  <p className="text-sm">No suggestions submitted yet</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
