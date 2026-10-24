@@ -11,7 +11,17 @@ import {
   Mail,
   AlertTriangle,
   Settings,
+  CheckCircle2,
+  X as XIcon,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 
 // ─── Preference Questions ─────────────────────────────────────────────
@@ -577,6 +587,36 @@ export function MessMenu() {
   const [isAdminDevice, setIsAdminDevice] = useState(false);
   const [adminDeviceName, setAdminDeviceName] = useState('');
 
+  // Menu Suggestion states (Admin-only feature)
+  const [showSuggestionModal, setShowSuggestionModal] = useState(false);
+  const [selectedMealType, setSelectedMealType] = useState<string | null>(null);
+  const [suggestionInputs, setSuggestionInputs] = useState<string[]>(["", "", "", "", ""]);
+  const [suggestionSubmitted, setSuggestionSubmitted] = useState(false);
+
+  // ── localStorage helpers for menu suggestions ──
+  const saveSuggestions = (mealType: string, dishes: string[]): void => {
+    if (typeof window === "undefined") return;
+    try {
+      const key = `ru_menu_suggestions_${mealType}`;
+      localStorage.setItem(key, JSON.stringify(dishes));
+    } catch (error) {
+      console.error("Failed to save suggestions:", error);
+    }
+  };
+
+  const getSuggestions = (mealType: string): string[] => {
+    if (typeof window === "undefined") return [];
+    try {
+      const key = `ru_menu_suggestions_${mealType}`;
+      const saved = localStorage.getItem(key);
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.error("Failed to load suggestions:", error);
+      return [];
+    }
+  };
+
+
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
     if (typeof window === "undefined") return "";
@@ -842,6 +882,60 @@ export function MessMenu() {
       alert('Failed to revoke device');
     }
   };
+
+  // ── Menu Suggestion Handlers ──
+  const handleOpenSuggestionModal = (mealType: string) => {
+    setSelectedMealType(mealType);
+    const existing = getSuggestions(mealType);
+    // Pre-fill with existing suggestions or empty strings
+    const filled = [...existing];
+    while (filled.length < 5) filled.push("");
+    setSuggestionInputs(filled.slice(0, 5));
+    setShowSuggestionModal(true);
+    setSuggestionSubmitted(false);
+  };
+
+  const handleSuggestionInputChange = (index: number, value: string) => {
+    // Limit to 50 characters per dish
+    const trimmed = value.slice(0, 50);
+    setSuggestionInputs(prev => {
+      const updated = [...prev];
+      updated[index] = trimmed;
+      return updated;
+    });
+  };
+
+  const handleSubmitSuggestions = () => {
+    if (!selectedMealType) return;
+    
+    // Filter out empty inputs
+    const dishes = suggestionInputs.map(s => s.trim()).filter(s => s.length > 0);
+    
+    // Validate at least one dish is entered
+    if (dishes.length === 0) {
+      alert("Please enter at least one dish suggestion");
+      return;
+    }
+    
+    // Save to localStorage
+    saveSuggestions(selectedMealType, dishes);
+    
+    // Show success state
+    setSuggestionSubmitted(true);
+    
+    // Close modal after 2 seconds
+    setTimeout(() => {
+      handleCloseSuggestionModal();
+    }, 2000);
+  };
+
+  const handleCloseSuggestionModal = () => {
+    setShowSuggestionModal(false);
+    setSuggestionInputs(["", "", "", "", ""]);
+    setSelectedMealType(null);
+    setSuggestionSubmitted(false);
+  };
+
 
   // ── Preference Response Handler ──
   const handlePreferenceResponse = async (questionId: string, response: 'yes' | 'no') => {
@@ -1396,6 +1490,45 @@ export function MessMenu() {
           )}
         </div>
       </div>
+
+      {/* ── Admin: Menu Suggestions ── */}
+      {isAdminDevice && menuForDay && (
+        <div className="w-full max-w-md px-4 mt-6">
+          <div className="space-y-3">
+            {/* Section Header */}
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-amber-500" />
+              <h3 className="text-sm font-bold text-foreground">Admin: Menu Suggestions</h3>
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
+                ADMIN ONLY
+              </span>
+            </div>
+
+            {/* 4 Meal Type Buttons in 2x2 Grid */}
+            <div className="grid grid-cols-2 gap-3">
+              {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => (
+                <button
+                  key={key}
+                  onClick={() => handleOpenSuggestionModal(key)}
+                  className="group relative overflow-hidden rounded-2xl border-2 border-amber-200/60 dark:border-amber-800/40 bg-amber-50/80 dark:bg-amber-950/30 p-4 transition-all hover:scale-105 hover:shadow-lg active:scale-95"
+                  style={{
+                    backgroundImage: 'repeating-linear-gradient(transparent, transparent 19px, rgba(203, 213, 225, 0.15) 19px, rgba(203, 213, 225, 0.15) 20px)',
+                  }}
+                >
+                  <div className="flex flex-col items-center gap-2">
+                    <div className={`p-2 rounded-xl bg-white/60 dark:bg-gray-900/40 ${color} transition-transform group-hover:rotate-6`}>
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <span className="text-sm font-semibold text-foreground">
+                      {label}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4 relative z-10">
@@ -2044,6 +2177,94 @@ export function MessMenu() {
           </div>
         </div>
       )}
+
+      {/* ── Menu Suggestion Modal ── */}
+      <Dialog open={showSuggestionModal} onOpenChange={(open) => !open && handleCloseSuggestionModal()}>
+        <DialogContent 
+          className="w-full max-w-md rounded-3xl p-0 border-2 border-amber-200/60 dark:border-amber-800/40 overflow-hidden"
+          style={{
+            backgroundImage: 'repeating-linear-gradient(transparent, transparent 39px, rgba(203, 213, 225, 0.1) 39px, rgba(203, 213, 225, 0.1) 40px)',
+            backgroundColor: 'rgb(255 251 235 / 0.95)',
+          }}
+        >
+          <div className="bg-amber-100/60 dark:bg-amber-950/40 px-6 pt-6 pb-4 border-b-2 border-amber-200/60 dark:border-amber-800/40">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold text-foreground capitalize flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-amber-500" />
+                Suggest Menu for {selectedMealType}
+              </DialogTitle>
+            </DialogHeader>
+          </div>
+
+          <div className="p-6 space-y-4 dark:bg-amber-950/20">
+            {suggestionSubmitted ? (
+              /* Success State */
+              <div className="flex flex-col items-center gap-4 py-8">
+                <div className="p-4 rounded-full bg-green-500/20">
+                  <CheckCircle2 className="h-12 w-12 text-green-600 dark:text-green-400" />
+                </div>
+                <div className="text-center space-y-2">
+                  <h4 className="text-lg font-bold text-green-600 dark:text-green-400">
+                    ✓ Suggestions Saved!
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    Your suggestions have been stored locally.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              /* Input Form */
+              <>
+                <p className="text-xs text-muted-foreground font-medium">
+                  Enter up to 5 dish suggestions for this meal. Leave blank if you have fewer suggestions.
+                </p>
+
+                <div className="space-y-3">
+                  {suggestionInputs.map((value, index) => (
+                    <div key={index} className="space-y-1">
+                      <label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                        Dish {index + 1}
+                      </label>
+                      <Input
+                        type="text"
+                        value={value}
+                        onChange={(e) => handleSuggestionInputChange(index, e.target.value)}
+                        placeholder={`e.g., ${index === 0 ? 'Paneer Butter Masala' : index === 1 ? 'Dal Makhani' : index === 2 ? 'Jeera Rice' : index === 3 ? 'Mixed Vegetables' : 'Gulab Jamun'}`}
+                        maxLength={50}
+                        className="h-10 rounded-xl border-b-2 border-amber-300/40 bg-white/60 dark:bg-gray-900/40 text-sm font-medium placeholder:text-muted-foreground/60 focus:border-amber-500 transition-colors"
+                        style={{
+                          backgroundImage: 'linear-gradient(transparent 38px, rgba(203, 213, 225, 0.2) 38px)',
+                          backgroundSize: '100% 40px',
+                        }}
+                      />
+                      {value.length > 40 && (
+                        <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                          {50 - value.length} characters remaining
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <DialogFooter className="flex flex-row gap-2 pt-2">
+                  <button
+                    onClick={handleCloseSuggestionModal}
+                    className="flex-1 h-11 rounded-xl bg-muted/60 text-foreground font-bold text-sm hover:bg-muted/80 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleSubmitSuggestions}
+                    className="flex-1 h-11 rounded-xl bg-amber-500 text-white font-bold text-sm hover:bg-amber-600 transition-colors shadow-md"
+                  >
+                    Submit
+                  </button>
+                </DialogFooter>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* ── Preferences Modal ── */}
       {showPreferences && (
