@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Redis } from '@upstash/redis';
-import { verify } from 'jsonwebtoken';
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL!,
@@ -18,18 +17,6 @@ interface SuggestionEntry {
 
 function isValidMealType(value: string): value is MealType {
   return (VALID_MEAL_TYPES as readonly string[]).includes(value);
-}
-
-function verifyAdminToken(token: string | null): boolean {
-  if (!token) return false;
-  const SECRET_KEY = process.env.ADMIN_SECRET_KEY || 'default-secret-key';
-  if (token === SECRET_KEY) return true;
-  try {
-    verify(token, SECRET_KEY);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export async function POST(request: NextRequest) {
@@ -90,11 +77,6 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    const token = request.headers.get('authorization')?.replace('Bearer ', '') || null;
-    if (!verifyAdminToken(token)) {
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
-    }
-
     const { searchParams } = new URL(request.url);
     const mealType = searchParams.get('mealType');
 

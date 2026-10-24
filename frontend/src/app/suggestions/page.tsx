@@ -28,13 +28,10 @@ export default function SuggestionsPage() {
   }, [router]);
 
   const loadSuggestions = async (mealType: string) => {
-    const token = localStorage.getItem("ru_admin_token") || "";
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/suggestions?mealType=${mealType}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(`/api/suggestions?mealType=${mealType}`);
       const data = await res.json();
       if (data.success) {
         setSuggestions(data.suggestions);
