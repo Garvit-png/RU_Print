@@ -22,6 +22,14 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableCell,
+  TableRow,
+} from "@/components/ui/table";
 
 
 // ─── Preference Questions ─────────────────────────────────────────────
@@ -1491,16 +1499,16 @@ export function MessMenu() {
         </div>
       </div>
 
-      {/* ── Admin: Menu Suggestions ── */}
-      {isAdminDevice && menuForDay && (
+      {/* ── Student: Menu Suggestions ── */}
+      {!isAdminDevice && menuForDay && (
         <div className="w-full max-w-md px-4 mt-6">
           <div className="space-y-3">
             {/* Section Header */}
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-amber-500" />
-              <h3 className="text-sm font-bold text-foreground">Admin: Menu Suggestions</h3>
-              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
-                ADMIN ONLY
+              <h3 className="text-sm font-bold text-foreground">Suggest Menu Items</h3>
+              <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
+                STUDENT
               </span>
             </div>
 
@@ -1525,6 +1533,85 @@ export function MessMenu() {
                   </div>
                 </button>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Admin: View Student Menu Suggestions ── */}
+      {isAdminDevice && menuForDay && (
+        <div className="w-full max-w-md px-4 mt-6">
+          <div className="space-y-3">
+            {/* Section Header */}
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="h-5 w-5 text-amber-500" />
+              <h3 className="text-base font-bold text-foreground">Student Menu Suggestions</h3>
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
+                ADMIN VIEW
+              </span>
+            </div>
+
+            {/* Display suggestions grouped by meal type */}
+            <div className="space-y-4">
+              {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => {
+                const suggestions = getSuggestions(key);
+                const hasSuggestions = suggestions.length > 0;
+
+                return (
+                  <div 
+                    key={key}
+                    className="rounded-2xl border-2 border-amber-200/60 dark:border-amber-800/40 bg-amber-50/80 dark:bg-amber-950/30 overflow-hidden"
+                    style={{
+                      backgroundImage: 'repeating-linear-gradient(transparent, transparent 19px, rgba(203, 213, 225, 0.15) 19px, rgba(203, 213, 225, 0.15) 20px)',
+                    }}
+                  >
+                    {/* Meal Type Header */}
+                    <div className="flex items-center gap-2 px-4 py-3 bg-amber-100/60 dark:bg-amber-950/40 border-b border-amber-200/60 dark:border-amber-800/40">
+                      <Icon className={`h-4 w-4 ${color}`} />
+                      <span className="font-bold text-sm text-foreground">{label}</span>
+                      {hasSuggestions && (
+                        <span className="ml-auto px-2 py-0.5 rounded-full bg-green-500/20 text-green-700 dark:text-green-300 text-[10px] font-bold">
+                          {suggestions.length} {suggestions.length === 1 ? 'suggestion' : 'suggestions'}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Suggestions Display */}
+                    <div className="p-4">
+                      {hasSuggestions ? (
+                        <div className="bg-white/60 dark:bg-gray-900/40 rounded-xl overflow-hidden border border-amber-200/40 dark:border-amber-800/30">
+                          <Table>
+                            <TableHeader>
+                              <TableRow className="bg-amber-50/60 dark:bg-amber-950/40 hover:bg-amber-50/60 dark:hover:bg-amber-950/40">
+                                <TableHead className="font-bold text-foreground">#</TableHead>
+                                <TableHead className="font-bold text-foreground">Dish Name</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {suggestions.map((dish, index) => (
+                                <TableRow key={index}>
+                                  <TableCell className="font-semibold text-muted-foreground w-12">
+                                    {index + 1}
+                                  </TableCell>
+                                  <TableCell className="font-medium text-foreground">
+                                    {dish}
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      ) : (
+                        <div className="text-center py-6">
+                          <p className="text-xs text-muted-foreground italic">
+                            No suggestions submitted yet
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
