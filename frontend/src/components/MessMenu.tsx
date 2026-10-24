@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import {
   Coffee,
   Soup,
@@ -554,6 +555,7 @@ function AdminMenuEditor({ token, onClose }: { token: string; onClose: () => voi
 }
 
 export function MessMenu() {
+  const router = useRouter();
   const [now, setNow] = useState<Date | null>(null);
   const [expandedSlot, setExpandedSlot] = useState<string>("");
   const [showMessage, setShowMessage] = useState(false);
@@ -598,14 +600,9 @@ export function MessMenu() {
   // Menu Suggestion states - list form per meal type
   const [suggestionInputs, setSuggestionInputs] = useState<Record<string, string[]>>({});
   const [openSuggestionMeal, setOpenSuggestionMeal] = useState<string | null>(null);
-  const [showAdminSuggestionsSheet, setShowAdminSuggestionsSheet] = useState(false);
   const [suggestionSubmitting, setSuggestionSubmitting] = useState(false);
   const [suggestionDone, setSuggestionDone] = useState(false);
   const [suggestionError, setSuggestionError] = useState('');
-  const [adminSuggestions, setAdminSuggestions] = useState<SuggestionEntry[]>([]);
-  const [adminSuggestionsLoading, setAdminSuggestionsLoading] = useState(false);
-  const [adminSuggestionsError, setAdminSuggestionsError] = useState('');
-  const [adminSuggestionsMeal, setAdminSuggestionsMeal] = useState<string>('breakfast');
 
 
   // ── deviceId — persistent per browser ──
@@ -643,25 +640,6 @@ export function MessMenu() {
       setSuggestionError('Network error');
     } finally {
       setSuggestionSubmitting(false);
-    }
-  };
-
-  // ── Load suggestions from Redis for admin ──
-  const loadAdminSuggestions = async (mealType: string) => {
-    setAdminSuggestionsLoading(true);
-    setAdminSuggestionsError('');
-    try {
-      const res = await fetch(`/api/suggestions?mealType=${mealType}`);
-      const data = await res.json();
-      if (data.success) {
-        setAdminSuggestions(data.suggestions);
-      } else {
-        setAdminSuggestionsError(data.message || 'Failed to load');
-      }
-    } catch {
-      setAdminSuggestionsError('Network error');
-    } finally {
-      setAdminSuggestionsLoading(false);
     }
   };
 
@@ -1609,89 +1587,11 @@ export function MessMenu() {
                 <h3 className="text-base font-bold text-foreground">Student Menu Suggestions</h3>
               </div>
               <button
-                onClick={() => { setShowAdminSuggestionsSheet(true); loadAdminSuggestions(adminSuggestionsMeal); }}
+                onClick={() => router.push('/suggestions')}
                 className="px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/50 rounded-lg border border-amber-300/50 dark:border-amber-700/50 hover:bg-amber-200 dark:hover:bg-amber-800/50 transition-colors"
               >
                 See suggested responses
               </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Admin Suggestions Sheet (Bottom Sheet) ── */}
-      {showAdminSuggestionsSheet && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => setShowAdminSuggestionsSheet(false)}>
-          <div className="fixed bottom-0 left-0 right-0 bg-card rounded-t-3xl border-t-2 border-border shadow-2xl flex flex-col max-h-[85dvh] animate-in slide-in-from-bottom duration-200" onClick={e => e.stopPropagation()}>
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-muted/30 flex-shrink-0">
-              <h3 className="font-bold text-foreground text-lg">All Student Suggestions</h3>
-              <button
-                onClick={() => setShowAdminSuggestionsSheet(false)}
-                className="p-2 rounded-lg bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                aria-label="Close"
-              >
-                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-              </button>
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto flex flex-col">
-              {/* Meal tabs */}
-              <div className="flex border-b border-border/50 bg-muted/20 flex-shrink-0">
-                {MEAL_SLOTS.map(({ key, label }) => (
-                  <button
-                    key={key}
-                    onClick={() => { setAdminSuggestionsMeal(key); loadAdminSuggestions(key); }}
-                    className={`flex-1 py-2 text-xs font-semibold transition-colors ${
-                      adminSuggestionsMeal === key
-                        ? 'border-b-2 border-primary text-primary'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {/* Refresh row */}
-              <div className="flex items-center justify-between px-4 py-2 border-b border-border/30 flex-shrink-0">
-                <span className="text-xs text-muted-foreground">{adminSuggestions.length} submission{adminSuggestions.length !== 1 ? 's' : ''}</span>
-                <button
-                  onClick={() => loadAdminSuggestions(adminSuggestionsMeal)}
-                  disabled={adminSuggestionsLoading}
-                  className="text-xs text-primary font-medium disabled:opacity-50"
-                >
-                  {adminSuggestionsLoading ? 'Loading...' : 'Refresh'}
-                </button>
-              </div>
-              {/* Entries */}
-              <div className="flex-1 overflow-y-auto p-4">
-                {adminSuggestionsLoading && adminSuggestions.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">Loading...</p>
-                ) : adminSuggestionsError ? (
-                  <p className="text-sm text-destructive text-center py-8">{adminSuggestionsError}</p>
-                ) : adminSuggestions.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">No suggestions yet</p>
-                ) : (
-                  <div className="space-y-3">
-                    {adminSuggestions.map((entry, idx) => (
-                      <div key={idx} className="p-3 rounded-lg border border-border/50 bg-muted/20">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-[10px] font-mono text-muted-foreground">{entry.deviceId.slice(0, 8)}...</span>
-                          <span className="text-[10px] text-muted-foreground">{new Date(entry.timestamp).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-                        </div>
-                        <div className="flex flex-wrap gap-1">
-                          {entry.dishes.map((dish, di) => (
-                            <span key={di} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">{dish}</span>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
           </div>
         </div>
