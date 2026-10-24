@@ -1485,11 +1485,12 @@ export function MessMenu() {
         </div>
       )}
 
-      {/* ── Suggestion Modal ── */}
+      {/* ── Suggestion Modal (Bottom Sheet) ── */}
       {openSuggestionMeal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm">
-          <div className="fixed inset-0 bg-card flex flex-col rounded-t-3xl border-t-2 border-border shadow-2xl animate-in slide-in-from-bottom duration-200">
-            {/* Modal Header */}
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => setOpenSuggestionMeal(null)}>
+          {/* Sheet anchored bottom, max 80dvh so footer stays above keyboard */}
+          <div className="fixed bottom-0 left-0 right-0 bg-card rounded-t-3xl border-t-2 border-border shadow-2xl flex flex-col max-h-[80dvh] animate-in slide-in-from-bottom duration-200" onClick={e => e.stopPropagation()}>
+            {/* Header */}
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-border/50 bg-muted/30 flex-shrink-0">
               <div className="flex items-center gap-2">
                 {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => 
@@ -1510,53 +1511,47 @@ export function MessMenu() {
               </button>
             </div>
 
-            {/* Modal Content - 5 Input Fields */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
-              <p className="text-[10px] text-muted-foreground text-center mb-1">Tap to edit. All optional.</p>
-              
+            {/* Content – 5 simple inputs, scrollable */}
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {Array.from({ length: 5 }, (_, i) => {
                 const dishes = suggestionInputs[openSuggestionMeal] || getSuggestions(openSuggestionMeal);
                 const dishValue = dishes[i] || "";
                 
                 return (
-                  <div key={i} className="relative">
-                    <label className="block text-[9px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
-                      Dish {i + 1}
-                    </label>
-                    <input
-                      type="text"
-                      value={dishValue}
-                      onChange={(e) => {
+                  <input
+                    key={i}
+                    type="text"
+                    value={dishValue}
+                    onChange={(e) => {
+                      const updated = [...dishes];
+                      updated[i] = e.target.value;
+                      setSuggestionInputs(prev => ({ ...prev, [openSuggestionMeal!]: updated }));
+                    }}
+                    onBlur={() => {
+                      const updated = [...dishes];
+                      updated[i] = dishes[i];
+                      saveSuggestions(openSuggestionMeal!, updated.filter(d => d.trim()));
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
                         const updated = [...dishes];
-                        updated[i] = e.target.value;
-                        setSuggestionInputs(prev => ({ ...prev, [openSuggestionMeal!]: updated }));
-                      }}
-                      onBlur={() => {
-                        const updated = [...dishes];
-                        updated[i] = dishes[i];
                         saveSuggestions(openSuggestionMeal!, updated.filter(d => d.trim()));
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          const updated = [...dishes];
-                          saveSuggestions(openSuggestionMeal!, updated.filter(d => d.trim()));
-                          (e.target as HTMLInputElement).blur();
-                        }
-                      }}
-                      placeholder={`e.g., Paneer Butter Masala`}
-                      className="w-full h-9 px-2.5 text-sm bg-muted/30 border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/60"
-                      autoComplete="off"
-                    />
-                  </div>
+                        (e.target as HTMLInputElement).blur();
+                      }
+                    }}
+                    placeholder={`Dish ${i + 1}`}
+                    className="w-full h-10 px-3 text-sm bg-muted/30 border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/60"
+                    autoComplete="off"
+                  />
                 );
               })}
             </div>
 
-            {/* Modal Footer */}
+            {/* Footer – stays at bottom of sheet, above keyboard */}
             <div className="px-3 py-2.5 border-t border-border/50 bg-muted/30 flex-shrink-0">
               <button
                 onClick={() => setOpenSuggestionMeal(null)}
-                className="w-full h-9 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors"
+                className="w-full h-10 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors"
               >
                 Done
               </button>
