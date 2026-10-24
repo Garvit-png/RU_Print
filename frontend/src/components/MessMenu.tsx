@@ -619,6 +619,12 @@ export function MessMenu() {
       });
       const data = await res.json();
       if (data.success) {
+        // Save submitted dishes to localStorage so they show as locked on re-open
+        const key = `ru_suggestions_submitted_${mealType}`;
+        const existing: string[] = JSON.parse(localStorage.getItem(key) || '[]');
+        const merged = Array.from(new Set([...existing, ...dishes]));
+        localStorage.setItem(key, JSON.stringify(merged));
+
         setSuggestionDone(true);
         setSuggestionInputs(prev => ({ ...prev, [mealType]: [] }));
         setTimeout(() => { setSuggestionDone(false); setOpenSuggestionMeal(null); }, 1500);
@@ -1463,7 +1469,10 @@ export function MessMenu() {
             {/* 2x2 Grid of Meal Types */}
             <div className="grid grid-cols-2 gap-2">
               {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => {
-                const dishes = suggestionInputs[key] || [];
+                const submittedKey = `ru_suggestions_submitted_${key}`;
+                const submittedCount: number = typeof window !== 'undefined'
+                  ? JSON.parse(localStorage.getItem(submittedKey) || '[]').length
+                  : 0;
                 
                 return (
                   <button
@@ -1475,7 +1484,7 @@ export function MessMenu() {
                       <Icon className={`h-5 w-5 ${color} shrink-0`} />
                       <div className="flex-1 min-w-0">
                         <span className="text-xs font-semibold text-foreground block truncate">{label}</span>
-                        <span className="text-[9px] text-muted-foreground">{dishes.filter(d => d.trim()).length}/5</span>
+                        <span className="text-[9px] text-muted-foreground">{submittedCount}/5</span>
                       </div>
                     </div>
                   </button>
@@ -1518,28 +1527,58 @@ export function MessMenu() {
                 <div className="flex items-center justify-center py-8 text-sm text-foreground">
                   ✓&nbsp; Suggestion submitted
                 </div>
-              ) : (
-                Array.from({ length: 5 }, (_, i) => {
-                  const dishes = suggestionInputs[openSuggestionMeal] || [];
-                  const dishValue = dishes[i] || "";
-                  
+              ) : (() => {
+                  const submittedKey = `ru_suggestions_submitted_${openSuggestionMeal}`;
+                  const submittedDishes: string[] = JSON.parse(localStorage.getItem(submittedKey) || '[]');
+                  const newDishes = suggestionInputs[openSuggestionMeal!] || [];
+                  const totalSubmitted = submittedDishes.length;
+                  const slotsLeft = Math.max(0, 5 - totalSubmitted);
+
                   return (
-                    <input
-                      key={i}
-                      type="text"
-                      value={dishValue}
-                      onChange={(e) => {
-                        const updated = [...dishes];
-                        updated[i] = e.target.value;
-                        setSuggestionInputs(prev => ({ ...prev, [openSuggestionMeal!]: updated }));
-                      }}
-                      placeholder={`Dish ${i + 1}`}
-                      className="w-full h-10 px-3 text-sm bg-muted/30 border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/60"
-                      autoComplete="off"
-                    />
+                    <>
+                      {/* Already submitted — locked */}
+                      {submittedDishes.map((dish, i) => (
+                        <div key={`locked-${i}`} className="flex items-center gap-2 h-10 px-3 rounded-lg bg-muted/20 border border-border/30">
+                          <span className="text-xs text-muted-foreground w-4 shrink-0">{i + 1}.</span>
+                          <span className="flex-1 text-sm text-muted-foreground line-through truncate">{dish}</span>
+                          <span className="text-[10px] text-muted-foreground shrink-0">✓</span>
+                        </div>
+                      ))}
+
+                      {/* Counter */}
+                      {totalSubmitted > 0 && (
+                        <p className="text-[10px] text-muted-foreground px-1">
+                          {totalSubmitted}/5 already submitted · {slotsLeft} slot{slotsLeft !== 1 ? 's' : ''} left
+                        </p>
+                      )}
+
+                      {/* Empty slots for new dishes */}
+                      {slotsLeft === 0 ? (
+                        <p className="text-xs text-muted-foreground text-center py-4">All 5 slots filled ✓</p>
+                      ) : (
+                        Array.from({ length: slotsLeft }, (_, i) => {
+                          const dishValue = newDishes[i] || "";
+                          return (
+                            <input
+                              key={`new-${i}`}
+                              type="text"
+                              value={dishValue}
+                              onChange={(e) => {
+                                const updated = [...newDishes];
+                                updated[i] = e.target.value;
+                                setSuggestionInputs(prev => ({ ...prev, [openSuggestionMeal!]: updated }));
+                              }}
+                              placeholder={`Dish ${totalSubmitted + i + 1}`}
+                              className="w-full h-10 px-3 text-sm bg-muted/30 border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/60"
+                              autoComplete="off"
+                            />
+                          );
+                        })
+                      )}
+                    </>
                   );
-                })
-              )}
+              })()
+              }
             </div>
 
             {/* Error message */}
@@ -1553,13 +1592,22 @@ export function MessMenu() {
               >
                 Cancel
               </button>
-              <button
-                onClick={() => submitSuggestion(openSuggestionMeal!)}
-                disabled={suggestionSubmitting || suggestionDone}
-                className="flex-1 h-10 rounded-lg bg-primary text-primary-foreground font-bold text-sm disabled:opacity-50"
-              >
-                {suggestionSubmitting ? 'Submitting...' : suggestionDone ? '✓ Submitted!' : 'Submit'}
-              </button>
+              {(() => {
+                const submittedKey = `ru_suggestions_submitted_${openSuggestionMeal}`;
+                const submittedCount: number = typeof window !== 'undefined'
+                  ? JSON.parse(localStorage.getItem(submittedKey) || '[]').length
+                  : 0;
+                const allFull = submittedCount >= 5;
+                return (
+                  <button
+                    onClick={() => submitSuggestion(openSuggestionMeal!)}
+                    disabled={suggestionSubmitting || suggestionDone || allFull}
+                    className="flex-1 h-10 rounded-lg bg-primary text-primary-foreground font-bold text-sm disabled:opacity-50"
+                  >
+                    {suggestionSubmitting ? 'Submitting...' : suggestionDone ? '✓ Submitted!' : allFull ? '✓ All Submitted' : 'Submit'}
+                  </button>
+                );
+              })()}
             </div>
           </div>
         </div>
