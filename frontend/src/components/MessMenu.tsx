@@ -96,13 +96,12 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Coffee Powder"
     ],
     "dinner": [
-      "Green Salad",
-      "Rajma Jammu Style",
-      "Bhindi Aloo Do-Pyaza",
-      "Beans Coconut Fry",
-      "Ghee Rice",
-      "Chapati",
-      "Ice Cream"
+      "Cucumber Salad",
+      "Dal Makhni",
+      "Tofu Manchurian",
+      "Tomato Pappu",
+      "Rice Tossed with Schezwan Sauce",
+      "Chapati"
     ]
   },
   "Wednesday": {
@@ -135,12 +134,13 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Tea (D)"
     ],
     "dinner": [
-      "Cucumber Salad",
-      "Dal Makhni",
-      "Tofu Manchurian",
-      "Tomato Pappu",
-      "Rice Tossed with Schezwan Sauce",
-      "Chapati"
+      "Green Salad",
+      "Rajma Jammu Style",
+      "Bhindi Aloo Do-Pyaza",
+      "Beans Coconut Fry",
+      "Ghee Rice",
+      "Chapati",
+      "Ice Cream"
     ]
   },
   "Thursday": {
