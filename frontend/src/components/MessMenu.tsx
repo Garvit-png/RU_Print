@@ -96,12 +96,13 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Coffee Powder"
     ],
     "dinner": [
-      "Cucumber Salad",
-      "Dal Makhni",
-      "Tofu Manchurian",
-      "Tomato Pappu",
-      "Rice Tossed with Schezwan Sauce",
-      "Chapati"
+      "Green Salad",
+      "Rajma Jammu Style",
+      "Bhindi Aloo Do-Pyaza",
+      "Beans Coconut Fry",
+      "Ghee Rice",
+      "Chapati",
+      "Ice Cream"
     ]
   },
   "Wednesday": {
@@ -134,13 +135,12 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Tea (D)"
     ],
     "dinner": [
-      "Green Salad",
-      "Rajma Jammu Style",
-      "Bhindi Aloo Do-Pyaza",
-      "Beans Coconut Fry",
-      "Ghee Rice",
-      "Chapati",
-      "Ice Cream"
+      "Cucumber Salad",
+      "Dal Makhni",
+      "Tofu Manchurian",
+      "Tomato Pappu",
+      "Rice Tossed with Schezwan Sauce",
+      "Chapati"
     ]
   },
   "Thursday": {
@@ -1494,6 +1494,17 @@ export function MessMenu() {
               })}
             </div>
           </div>
+
+          {/* ── Announcement Banner ── */}
+          <div className="w-full mt-3 rounded-xl border border-orange-200 dark:border-orange-800/50 bg-orange-50 dark:bg-orange-950/30 px-4 py-3 space-y-1">
+            <p className="text-xs font-bold text-orange-700 dark:text-orange-300">
+              🎉 We are having Special Dinner on 2 Nov. Stay Connected!
+            </p>
+            <p className="text-[11px] text-orange-600/80 dark:text-orange-400/70">
+              New menu will be uploaded at 11pm
+            </p>
+          </div>
+
         </div>
       )}
 
