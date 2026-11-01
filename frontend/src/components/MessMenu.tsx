@@ -1375,7 +1375,7 @@ export function MessMenu() {
                                   key={i}
                                   className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold ${
                                     key === 'dinner'
-                                      ? 'bg-amber-500/10 border-amber-400/30 text-amber-600 dark:text-amber-400'
+                                      ? 'bg-amber-500/10 border-amber-400/30 text-amber-600 dark:text-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.25)] dark:shadow-[0_0_10px_3px_rgba(251,191,36,0.2)]'
                                       : 'bg-primary/10 border-primary/20 text-primary'
                                   }`}
                                 >
@@ -1620,19 +1620,7 @@ export function MessMenu() {
         </div>
       )}
 
-      {/* ── Announcement Banner (visible to all) ── */}
-      {menuForDay && (
-        <div className="w-full max-w-md px-4 mt-4">
-          <div className="rounded-xl border border-orange-200 dark:border-orange-800/50 bg-orange-50 dark:bg-orange-950/30 px-4 py-3 space-y-1">
-            <p className="text-xs font-bold text-orange-700 dark:text-orange-300">
-              🎉 We are having Special Dinner on 2 Nov. Stay Connected!
-            </p>
-            <p className="text-[11px] text-orange-600/80 dark:text-orange-400/70">
-              New menu will be uploaded at 11pm
-            </p>
-          </div>
-        </div>
-      )}
+
 
       {/* ── Admin: View Student Menu Suggestions ── */}
       {isAdminDevice && menuForDay && (
