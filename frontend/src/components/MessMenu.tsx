@@ -1374,12 +1374,12 @@ export function MessMenu() {
                                 <span
                                   key={i}
                                   className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold ${
-                                    key === 'dinner'
+                                    key === 'dinner' && viewingDay === 'Monday'
                                       ? 'bg-amber-500/10 border-amber-400/30 text-amber-600 dark:text-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.25)] dark:shadow-[0_0_10px_3px_rgba(251,191,36,0.2)]'
                                       : 'bg-primary/10 border-primary/20 text-primary'
                                   }`}
                                 >
-                                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${key === 'dinner' ? 'bg-amber-500' : 'bg-primary'}`} />
+                                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${key === 'dinner' && viewingDay === 'Monday' ? 'bg-amber-500' : 'bg-primary'}`} />
                                   {item}
                                 </span>
                               ))}
