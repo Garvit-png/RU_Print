@@ -12,6 +12,7 @@ import {
   Mail,
   AlertTriangle,
   Settings,
+  type LucideIcon,
 } from "lucide-react";
 
 
@@ -350,6 +351,45 @@ function getLiveSlot(minutesSinceMidnight: number): string {
   return "lunch";
 }
 
+// Returns the meal being served right now, or null between meals
+function getServingSlot(minutesSinceMidnight: number): string | null {
+  const slot = MEAL_SLOTS.find(s => minutesSinceMidnight >= s.start && minutesSinceMidnight < s.end);
+  return slot ? slot.key : null;
+}
+
+// ─── Animated postage-stamp meal icon (pure CSS, see globals.css) ───────────
+function MealStamp({
+  mealKey,
+  Icon,
+  live = false,
+  small = false,
+  delay = 0,
+}: {
+  mealKey: string;
+  Icon: LucideIcon;
+  live?: boolean;
+  small?: boolean;
+  delay?: number;
+}) {
+  const hasSteam = mealKey === "snacks" || mealKey === "dinner";
+  return (
+    <span
+      className={`meal-stamp meal-stamp--${mealKey}${small ? " meal-stamp--sm" : ""}`}
+      data-live={live || undefined}
+      style={delay ? { animationDelay: `${delay}ms` } : undefined}
+      aria-hidden
+    >
+      {hasSteam && (
+        <span className="meal-stamp__steam"><i /><i /><i /></span>
+      )}
+      <span className="meal-stamp__inner">
+        {mealKey === "breakfast" && <span className="meal-stamp__rays" />}
+        <Icon className="meal-stamp__icon" strokeWidth={2.25} />
+      </span>
+    </span>
+  );
+}
+
 // ─── Admin Menu Editor Component ─────────────────────────────────────────────
 const WEEK_DAYS_LIST = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const MEAL_KEYS = ["breakfast", "lunch", "snacks", "dinner"];
@@ -566,7 +606,6 @@ export function MessMenu() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
-  const [timeLeft, setTimeLeft] = useState<string>("");
   
   // Admin states
   const [showAdminModal, setShowAdminModal] = useState(false);
@@ -1064,30 +1103,6 @@ export function MessMenu() {
     return () => clearInterval(timer);
   }, []);
 
-  // Countdown timer to Oct 5, 2024 12:00 PM
-  useEffect(() => {
-    const calculateTimeLeft = () => {
-      const targetDate = new Date('2024-10-05T12:00:00');
-      const now = new Date();
-      const difference = targetDate.getTime() - now.getTime();
-
-      if (difference <= 0) {
-        setTimeLeft("Starts At 12 PM");
-        return;
-      }
-
-      const hours = Math.floor(difference / (1000 * 60 * 60));
-      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-      setTimeLeft(`${hours}h ${minutes}m ${seconds}s`);
-    };
-
-    calculateTimeLeft();
-    const interval = setInterval(calculateTimeLeft, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Set selectedDay to today on mount
   useEffect(() => {
     if (now && !selectedDay) {
@@ -1216,35 +1231,40 @@ export function MessMenu() {
   const viewingDay = selectedDay || todayDayName;
   const menuForDay = MENU[viewingDay] ?? null;
   const isViewingToday = viewingDay === todayDayName;
+  const servingSlot = now && isViewingToday ? getServingSlot(now.getHours() * 60 + now.getMinutes()) : null;
+  const dateLabel = now
+    ? now.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short" }).toUpperCase()
+    : "";
 
   // Skeleton — same outer layout, only cards shimmer
   if (!now) return (
-    <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
+    <div className="retro-paper min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
       <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
-        <header className="pb-3 border-b border-border/40 space-y-3">
+        <header className="pb-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <video
-                src="/From Klickpin.com- Reflective life lessons for busy days that bring color comfort and meaning to pin and keep forever-pin-id-1092404453387916830.mp4"
-                autoPlay loop muted playsInline
-                className="h-9 w-9 rounded-full object-cover shrink-0"
+              <img
+                src="/avatar.jpg"
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full object-cover shrink-0"
               />
               <div className="flex items-center gap-1.5">
-                <span className="text-lg font-extrabold text-foreground">Today</span>
-                <Sparkles className="h-5 w-5 text-yellow-500 animate-spin" style={{ animationDuration: '3s' }} />
+                <span className="font-display text-xl leading-none text-foreground">TODAY</span>
               </div>
             </div>
           </div>
           {/* Day picker placeholder */}
           <div className="flex gap-1.5">
             {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => (
-              <div key={d} className="flex-1 h-9 rounded-xl bg-muted/40" />
+              <div key={d} className="flex-1 h-11 rounded-lg bg-muted/40" />
             ))}
           </div>
         </header>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {[1,2,3,4].map(i => (
-            <div key={i} className="h-16 w-full rounded-2xl bg-muted/40 animate-pulse" />
+            <div key={i} className="h-[78px] w-full rounded-[14px] bg-muted/40 animate-pulse" />
           ))}
         </div>
       </div>
@@ -1252,24 +1272,28 @@ export function MessMenu() {
   );
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
+    <div className="retro-paper min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
       <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
-        <header className="pb-3 border-b border-border/40 space-y-3">
+        <header className="pb-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              {/* Looping video logo */}
-              <video
-                src="/From Klickpin.com- Reflective life lessons for busy days that bring color comfort and meaning to pin and keep forever-pin-id-1092404453387916830.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="h-9 w-9 rounded-full object-cover shrink-0"
+              {/* Profile avatar */}
+              <img
+                src="/avatar.jpg"
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full object-cover shrink-0"
               />
               <div className="flex items-center gap-1.5">
-                <span className="text-lg font-extrabold text-foreground">
-                  {isViewingToday ? "Today" : viewingDay}
-                </span>
+                <div className="leading-none">
+                  <span className="block font-display text-xl text-foreground">
+                    {isViewingToday ? "TODAY" : viewingDay.toUpperCase()}
+                  </span>
+                  <span className="block mt-1 text-[11px] text-muted-foreground">
+                    {isViewingToday ? dateLabel : "Mess menu"}
+                  </span>
+                </div>
                 {isAdminDevice && (
                   <Sparkles className="h-5 w-5 text-yellow-500 animate-spin" style={{ animationDuration: '3s' }} />
                 )}
@@ -1279,18 +1303,18 @@ export function MessMenu() {
               {!isViewingToday && (
                 <button
                   onClick={() => setSelectedDay(todayDayName)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary"
                 >
                   Go to Today
                 </button>
               )}
               <button
                 onClick={() => setShowMessage(true)}
-                className="p-2 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors flex items-center justify-center relative shadow-sm"
+                className="p-2 rounded-lg text-destructive flex items-center justify-center relative"
                 aria-label="Important Message"
               >
                 <Mail className="h-5 w-5" />
-                <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-destructive border-2 border-background" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive" />
               </button>
             </div>
           </div>
@@ -1304,13 +1328,13 @@ export function MessMenu() {
                 <button
                   key={day}
                   onClick={() => { setSelectedDay(day); setExpandedSlot(""); }}
-                  className={`flex-1 flex flex-col items-center gap-0.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  className={`flex-1 flex flex-col items-center justify-center gap-1 h-10 rounded-lg text-xs font-semibold transition-colors ${
                     isSelected
                       ? "bg-primary text-primary-foreground"
-                      : "bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                      : "text-muted-foreground active:bg-muted/50"
                   }`}
                 >
-                  <span>{day.slice(0, 3)}</span>
+                  <span className="leading-none">{day.slice(0, 3)}</span>
                   {isToday && (
                     <span className={`h-1 w-1 rounded-full ${isSelected ? "bg-primary-foreground" : "bg-primary"}`} />
                   )}
@@ -1321,7 +1345,7 @@ export function MessMenu() {
         </header>
 
         {/* ── Meal Cards ── */}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {!menuForDay ? (
             <div className="p-10 rounded-3xl border border-dashed border-border bg-card/40 text-center space-y-2">
               <Sparkles className="h-9 w-9 text-primary mx-auto opacity-60" />
@@ -1331,32 +1355,34 @@ export function MessMenu() {
               </p>
             </div>
           ) : (
-            MEAL_SLOTS.map(({ key, label, time, icon: Icon, color }) => {
+            MEAL_SLOTS.map(({ key, label, time, icon: Icon }, idx) => {
               const isExpanded = expandedSlot === key;
               const items = menuForDay[key] ?? [];
+              const isLive = servingSlot === key;
 
               return (
                 <div
                   key={key}
-                  className="rounded-2xl overflow-hidden border border-border/60 bg-card/80"
+                  className="retro-card"
                 >
                   {/* Card Header */}
                   <div
                     onClick={() => setExpandedSlot(isExpanded ? "" : key)}
-                    className="w-full p-4 flex items-center justify-between cursor-pointer select-none"
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer select-none"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-xl bg-muted/60 ${color}`}>
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h4 className="font-extrabold text-base">{label}</h4>
-                        <span className="text-xs text-muted-foreground">{time}</span>
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <MealStamp mealKey={key} Icon={Icon} live={isLive} delay={idx * 90} />
+                      <div className="min-w-0">
+                        <h4 className="font-semibold text-base leading-none">{label}</h4>
+                        <span className="block mt-1.5 text-xs text-muted-foreground">{time}</span>
                       </div>
                     </div>
-                    <ChevronDown
-                      className={`h-5 w-5 text-muted-foreground ${isExpanded ? "rotate-180" : ""}`}
-                    />
+                    <div className="flex items-center gap-2 shrink-0">
+                      {isLive && <span className="rubber-stamp">NOW SERVING</span>}
+                      <ChevronDown
+                        className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+                      />
+                    </div>
                   </div>
 
                   {/* Dropdown */}
@@ -1364,7 +1390,7 @@ export function MessMenu() {
                     const special = items.filter(item => !isRegular(item));
                     const regular = items.filter(item => isRegular(item));
                     return (
-                      <div className="border-t border-border/40 bg-muted/20 px-4 py-3">
+                      <div className="ticket-divider drop-in px-4 pt-3 pb-4">
                         <div className="flex gap-3">
 
                           {/* ── Left: Special items — shaded ── */}
@@ -1373,13 +1399,13 @@ export function MessMenu() {
                               {special.map((item, i) => (
                                 <span
                                   key={i}
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold ${
+                                  className={`inline-flex items-center gap-1.5 px-1 py-1.5 rounded-md text-xs font-bold ${
                                     key === 'dinner' && viewingDay === 'Monday'
-                                      ? 'bg-amber-500/10 border-amber-400/30 text-amber-600 dark:text-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.25)] dark:shadow-[0_0_10px_3px_rgba(251,191,36,0.2)]'
-                                      : 'bg-primary/10 border-primary/20 text-primary'
+                                      ? 'px-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.25)] dark:shadow-[0_0_10px_3px_rgba(251,191,36,0.2)]'
+                                      : 'text-primary dark:text-rose-400'
                                   }`}
                                 >
-                                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${key === 'dinner' && viewingDay === 'Monday' ? 'bg-amber-500' : 'bg-primary'}`} />
+                                  <span className="shrink-0 text-[9px] leading-none opacity-70">★</span>
                                   {item}
                                 </span>
                               ))}
@@ -1388,7 +1414,7 @@ export function MessMenu() {
 
                           {/* ── Vertical divider ── */}
                           {special.length > 0 && regular.length > 0 && (
-                            <div className="w-px bg-border/40 self-stretch" />
+                            <div className="w-px bg-border/60 self-stretch" />
                           )}
 
                           {/* ── Right: Regular items — unshaded ── */}
@@ -1397,9 +1423,9 @@ export function MessMenu() {
                               {regular.map((item, i) => (
                                 <span
                                   key={i}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground"
+                                  className="inline-flex items-center gap-1.5 px-1 py-1 text-xs text-muted-foreground"
                                 >
-                                  <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30 shrink-0" />
+                                  <span className="shrink-0 opacity-50">·</span>
                                   {item}
                                 </span>
                               ))}
@@ -1426,12 +1452,12 @@ export function MessMenu() {
                             setFeedbackError(""); 
                           }}
                           disabled={!isMealAllowed(key, viewingDay) || isFeedbackSubmitted(key, viewingDay)}
-                          className={`mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border/50 text-xs font-bold transition-all ${
+                          className={`mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                             isFeedbackSubmitted(key, viewingDay)
-                              ? 'bg-green-50 dark:bg-green-950/30 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 cursor-default'
+                              ? 'text-green-600 dark:text-green-400 cursor-default'
                               : isMealAllowed(key, viewingDay) 
-                                ? 'bg-card/60 text-muted-foreground hover:text-foreground hover:bg-muted/40 active:scale-95' 
-                                : 'bg-muted/20 text-muted-foreground/40 cursor-not-allowed'
+                                ? 'border border-border text-foreground active:bg-muted/50' 
+                                : 'border border-border/50 text-muted-foreground/50 cursor-not-allowed'
                           }`}
                         >
                           {isFeedbackSubmitted(key, viewingDay) ? (
@@ -1460,167 +1486,6 @@ export function MessMenu() {
           )}
         </div>
       </div>
-
-      {/* ── Student: Menu Suggestions (2x2 Grid + Modal) ── */}
-      {!isAdminDevice && menuForDay && (
-        <div className="w-full max-w-md px-4 mt-6">
-          <div className="space-y-3">
-            {/* Section Header */}
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-amber-500" />
-              <h3 className="text-sm font-bold text-foreground">
-                Suggest Menu Items <span className="font-normal text-muted-foreground">(Student)</span>
-              </h3>
-            </div>
-
-            {/* 2x2 Grid of Meal Types */}
-            <div className="grid grid-cols-2 gap-2">
-              {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => {
-                const submittedKey = `ru_suggestions_submitted_${key}`;
-                const submittedCount: number = typeof window !== 'undefined'
-                  ? JSON.parse(localStorage.getItem(submittedKey) || '[]').length
-                  : 0;
-                
-                return (
-                  <button
-                    key={key}
-                    onClick={() => { setSuggestionDone(false); setSuggestionError(''); setOpenSuggestionMeal(key); }}
-                    className="relative p-3 rounded-lg border border-border/50 bg-card/80 hover:bg-muted/50 active:scale-[0.98] transition-colors touch-manipulation text-left"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Icon className={`h-5 w-5 ${color} shrink-0`} />
-                      <div className="flex-1 min-w-0">
-                        <span className="text-xs font-semibold text-foreground block truncate">{label}</span>
-                        <span className="text-[9px] text-muted-foreground">{submittedCount}/5</span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Suggestion Modal (Bottom Sheet) ── */}
-      {openSuggestionMeal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => setOpenSuggestionMeal(null)}>
-          {/* Sheet anchored bottom, max 80dvh so footer stays above keyboard */}
-          <div className="fixed bottom-0 left-0 right-0 bg-card rounded-t-3xl border-t-2 border-border shadow-2xl flex flex-col max-h-[80dvh] animate-in slide-in-from-bottom duration-200" onClick={e => e.stopPropagation()}>
-            {/* Header */}
-            <div className="flex items-center justify-between px-3 py-2.5 border-b border-border/50 bg-muted/30 flex-shrink-0">
-              <div className="flex items-center gap-2">
-                {MEAL_SLOTS.map(({ key, label, icon: Icon, color }) => 
-                  key === openSuggestionMeal && (
-                    <Icon key={key} className={`h-5 w-5 ${color}`} />
-                  )
-                )}
-                <h3 className="font-bold text-foreground capitalize text-base">{openSuggestionMeal}</h3>
-              </div>
-              <button
-                onClick={() => setOpenSuggestionMeal(null)}
-                className="p-1.5 rounded-lg bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                aria-label="Close"
-              >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-              </button>
-            </div>
-
-            {/* Content – 5 simple inputs, scrollable */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-2">
-              {suggestionDone ? (
-                <div className="flex items-center justify-center py-8 text-sm text-foreground">
-                  ✓&nbsp; Suggestion submitted
-                </div>
-              ) : (() => {
-                  const submittedKey = `ru_suggestions_submitted_${openSuggestionMeal}`;
-                  const submittedDishes: string[] = JSON.parse(localStorage.getItem(submittedKey) || '[]');
-                  const newDishes = suggestionInputs[openSuggestionMeal!] || [];
-                  const totalSubmitted = submittedDishes.length;
-                  const slotsLeft = Math.max(0, 5 - totalSubmitted);
-
-                  return (
-                    <>
-                      {/* Already submitted — locked */}
-                      {submittedDishes.map((dish, i) => (
-                        <div key={`locked-${i}`} className="flex items-center gap-2 h-10 px-3 rounded-lg bg-muted/20 border border-border/30">
-                          <span className="text-xs text-muted-foreground w-4 shrink-0">{i + 1}.</span>
-                          <span className="flex-1 text-sm text-muted-foreground line-through truncate">{dish}</span>
-                          <span className="text-[10px] text-muted-foreground shrink-0">✓</span>
-                        </div>
-                      ))}
-
-                      {/* Counter */}
-                      {totalSubmitted > 0 && (
-                        <p className="text-[10px] text-muted-foreground px-1">
-                          {totalSubmitted}/5 already submitted · {slotsLeft} slot{slotsLeft !== 1 ? 's' : ''} left
-                        </p>
-                      )}
-
-                      {/* Empty slots for new dishes */}
-                      {slotsLeft === 0 ? (
-                        <p className="text-xs text-muted-foreground text-center py-4">All 5 slots filled ✓</p>
-                      ) : (
-                        Array.from({ length: slotsLeft }, (_, i) => {
-                          const dishValue = newDishes[i] || "";
-                          return (
-                            <input
-                              key={`new-${i}`}
-                              type="text"
-                              value={dishValue}
-                              onChange={(e) => {
-                                const updated = [...newDishes];
-                                updated[i] = e.target.value;
-                                setSuggestionInputs(prev => ({ ...prev, [openSuggestionMeal!]: updated }));
-                              }}
-                              placeholder={`Dish ${totalSubmitted + i + 1}`}
-                              className="w-full h-10 px-3 text-sm bg-muted/30 border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/60"
-                              autoComplete="off"
-                            />
-                          );
-                        })
-                      )}
-                    </>
-                  );
-              })()
-              }
-            </div>
-
-            {/* Error message */}
-            {suggestionError && <p className="text-xs text-destructive px-3 pb-1">{suggestionError}</p>}
-
-            {/* Footer – stays at bottom of sheet, above keyboard */}
-            <div className="px-3 py-2.5 border-t border-border/50 bg-muted/30 flex-shrink-0 flex gap-2">
-              <button
-                onClick={() => { setSuggestionDone(false); setSuggestionError(''); setOpenSuggestionMeal(null); }}
-                className="h-10 px-4 rounded-lg bg-muted/60 text-foreground text-sm font-medium"
-              >
-                Cancel
-              </button>
-              {(() => {
-                const submittedKey = `ru_suggestions_submitted_${openSuggestionMeal}`;
-                const submittedCount: number = typeof window !== 'undefined'
-                  ? JSON.parse(localStorage.getItem(submittedKey) || '[]').length
-                  : 0;
-                const allFull = submittedCount >= 5;
-                return (
-                  <button
-                    onClick={() => submitSuggestion(openSuggestionMeal!)}
-                    disabled={suggestionSubmitting || suggestionDone || allFull}
-                    className="flex-1 h-10 rounded-lg bg-primary text-primary-foreground font-bold text-sm disabled:opacity-50"
-                  >
-                    {suggestionSubmitting ? 'Submitting...' : suggestionDone ? '✓ Submitted!' : allFull ? '✓ All Submitted' : 'Submit'}
-                  </button>
-                );
-              })()}
-            </div>
-          </div>
-        </div>
-      )}
-
-
 
       {/* ── Admin: View Student Menu Suggestions ── */}
       {isAdminDevice && menuForDay && (
@@ -1732,6 +1597,11 @@ export function MessMenu() {
           })}
         </div>
         )}
+
+        <p className="mt-4 text-xs text-muted-foreground">
+          Made with <span aria-label="love">❤️</span> by{" "}
+          <span className="font-semibold text-foreground">Garvit Gandhi</span>
+        </p>
 
       </div>
 

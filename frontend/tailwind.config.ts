@@ -21,6 +21,8 @@ const config: Config = {
         poppins: ["var(--font-poppins)", "Poppins", "sans-serif"],
         mono: ["var(--font-montserrat)", "Montserrat", "sans-serif"],
         montserrat: ["var(--font-montserrat)", "Montserrat", "sans-serif"],
+        display: ["var(--font-display)", "Impact", "system-ui", "sans-serif"],
+        receipt: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",

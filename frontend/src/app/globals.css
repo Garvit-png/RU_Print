@@ -38,6 +38,8 @@
     --chart-3: 345 80% 55%;
     --chart-4: 36 80% 60%;
     --chart-5: 0 0% 45%;
+
+    --ink: 0 0% 12%;
   }
 
   .dark {
@@ -74,6 +76,8 @@
     --chart-3: 345 80% 55%;
     --chart-4: 36 80% 75%;
     --chart-5: 0 0% 60%;
+
+    --ink: 36 60% 80%;
   }
 }
 
@@ -97,7 +101,195 @@
   }
 }
 
-/* ─── no custom utilities needed ─── */
+/* ─── Retro / stamp theme ───────────────────────────────────────────
+   Everything below animates only transform + opacity (GPU-composited),
+   so it stays smooth on low-end phones. No JS, no images. */
+
+/* grid paper — two static gradients, no image, cheap to paint */
+.retro-paper {
+  background-image:
+    linear-gradient(hsl(var(--ink) / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--ink) / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
+
+.retro-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+}
+
+.retro-btn {
+  border: 1.5px solid hsl(var(--ink));
+  box-shadow: 2px 2px 0 hsl(var(--ink));
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.retro-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 hsl(var(--ink));
+}
+
+.ticket-divider {
+  border-top: 1px dashed hsl(var(--border));
+}
+
+/* ── Postage stamp around each meal icon ── */
+.meal-stamp {
+  --stamp: #e4572e;
+  --stamp-ink: #fff8ec;
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  background: var(--stamp);
+  /* card-coloured dots over the stamp colour = perforated edge */
+  border: 3px dotted hsl(var(--card));
+  transform: rotate(-4deg);
+  animation: stamp-slam 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.meal-stamp--sm { width: 36px; height: 36px; border-width: 3px; padding: 2px; animation: none; }
+.meal-stamp--sm .meal-stamp__icon,
+.meal-stamp--sm .meal-stamp__rays { animation: none; }
+.meal-stamp--sm .meal-stamp__steam { display: none; }
+.meal-stamp--breakfast { --stamp: #f2b705; --stamp-ink: #2b1d00; }
+.meal-stamp--lunch     { --stamp: #e4572e; }
+.meal-stamp--snacks    { --stamp: #1f9e89; }
+.meal-stamp--dinner    { --stamp: #4b3f9e; }
+
+.meal-stamp__inner {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--stamp-ink);
+  border: 1.5px solid currentColor;
+  overflow: hidden;
+}
+.meal-stamp__icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+.meal-stamp--sm .meal-stamp__icon { width: 18px; height: 18px; }
+
+/* breakfast — sun rays spin behind a bobbing croissant */
+.meal-stamp__rays {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px dashed currentColor;
+  opacity: 0.45;
+  animation: spin 7s linear infinite;
+}
+.meal-stamp--breakfast .meal-stamp__icon { animation: bob 2.2s ease-in-out infinite; }
+/* lunch — fork & knife clink */
+.meal-stamp--lunch .meal-stamp__icon { animation: clink 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+/* snacks — cup takes a sip */
+.meal-stamp--snacks .meal-stamp__icon { animation: sip 3s ease-in-out infinite; transform-origin: 30% 90%; }
+/* dinner — bowl simmers */
+.meal-stamp--dinner .meal-stamp__icon { animation: simmer 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
+
+/* steam wisps rising out of the stamp */
+.meal-stamp__steam {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.meal-stamp__steam i {
+  display: block;
+  width: 3px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--stamp);
+  opacity: 0;
+  animation: steam 1.8s ease-out infinite;
+}
+.meal-stamp__steam i:nth-child(2) { animation-delay: 0.6s; }
+.meal-stamp__steam i:nth-child(3) { animation-delay: 1.2s; }
+
+/* the meal being served right now goes a little crazy */
+.meal-stamp[data-live] .meal-stamp__icon { animation-duration: 0.9s; }
+
+
+/* "NOW SERVING" rubber stamp */
+.rubber-stamp {
+  display: inline-block;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: hsl(var(--primary));
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 3px 5px 2px;
+  transform: rotate(-8deg);
+  animation: rubber-slam 0.5s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+
+
+.dark .rubber-stamp { color: #fb7185; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bob {
+  0%, 100% { transform: translateY(1px) rotate(-8deg); }
+  50%      { transform: translateY(-2px) rotate(8deg); }
+}
+@keyframes clink {
+  0%, 55%, 100% { transform: rotate(0); }
+  65% { transform: rotate(-20deg) scale(1.1); }
+  75% { transform: rotate(16deg) scale(1.1); }
+  85% { transform: rotate(-8deg); }
+  93% { transform: rotate(4deg); }
+}
+@keyframes sip {
+  0%, 50%, 100% { transform: rotate(0) translateY(0); }
+  65%, 80%      { transform: rotate(-22deg) translateY(-2px); }
+}
+@keyframes simmer {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(1.1, 0.9); }
+}
+@keyframes steam {
+  0%   { transform: translateY(6px) scaleY(0.5); opacity: 0; }
+  30%  { opacity: 0.9; }
+  100% { transform: translateY(-8px) scaleY(1.2); opacity: 0; }
+}
+@keyframes ping {
+  0%   { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+@keyframes stamp-slam {
+  0%   { transform: scale(2.4) rotate(-25deg); opacity: 0; }
+  55%  { transform: scale(0.9) rotate(2deg); opacity: 1; }
+  78%  { transform: scale(1.06) rotate(-5deg); }
+  100% { transform: scale(1) rotate(-4deg); }
+}
+@keyframes rubber-slam {
+  0%   { transform: scale(2.2) rotate(-20deg); opacity: 0; }
+  60%  { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-8deg); opacity: 0.9; }
+}
+@keyframes drop-in {
+  from { transform: translateY(-6px); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+.drop-in { animation: drop-in 0.22s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .meal-stamp, .meal-stamp *, .rubber-stamp, .drop-in {
+    animation: none !important;
+  }
+  .meal-stamp__steam { display: none; }
+}
 
 ::view-transition-old(root),
 ::view-transition-new(root) {

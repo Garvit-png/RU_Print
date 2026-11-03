@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Montserrat } from "next/font/google";
+import { Poppins, Montserrat, Bungee } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Analytics } from "@vercel/analytics/next";
@@ -18,6 +18,13 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
+const bungee = Bungee({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-display",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "RU Print Portal",
   description: "Print management portal for Rishihood University printers.",
@@ -32,7 +39,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${poppins.variable} ${montserrat.variable}`}
+      className={`${poppins.variable} ${montserrat.variable} ${bungee.variable}`}
     >
       <head>
         {/* Turnstile removed per user request */}
