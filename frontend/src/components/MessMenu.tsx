@@ -81,12 +81,13 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "lunch": [
       "Curd",
-      "Green Salad",
-      "Arhar Dal Home Style",
-      "Paneer Do-Pyaza",
-      "Ullipai Pacchadi",
-      "Jeera Rice",
-      "Chapati"
+      "Cucumber-Carrot Salad",
+      "Rajma Masala",
+      "Menthi Baingan Aloo Tamatar",
+      "Suran Curry S.I Style",
+      "Dhania Rice",
+      "Chapati",
+      "Mal-Pua"
     ],
     "snacks": [
       "Bread Pakora",
@@ -197,13 +198,12 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "lunch": [
       "Curd",
-      "Cucumber-Carrot Salad",
-      "Rajma Masala",
-      "Menthi Baingan Aloo Tamatar",
-      "Suran Curry S.I Style",
-      "Dhania Rice",
-      "Chapati",
-      "Mal-Pua"
+      "Green Salad",
+      "Arhar Dal Home Style",
+      "Paneer Do-Pyaza",
+      "Ullipai Pacchadi",
+      "Jeera Rice",
+      "Chapati"
     ],
     "snacks": [
       "Veg Puff",
