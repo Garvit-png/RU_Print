@@ -1490,18 +1490,10 @@ export function MessMenu() {
       {/* ── Diwali Break Announcement ── */}
       {menuForDay && (
         <div className="w-full max-w-md px-4 mt-4">
-          <div className="rounded-xl border border-border/50 bg-muted/30 px-4 py-3 space-y-2">
-            <p className="text-xs font-bold text-foreground">Namaste,</p>
+          <div className="rounded-xl border border-border/50 bg-muted/30 px-4 py-3">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              As the strength of the learners on the campus is significantly reduced during the Diwali break, meals will be served in the <span className="font-semibold text-foreground">A Block Dining Hall only</span> from tomorrow till <span className="font-semibold text-foreground">13th November 2026</span>. The meal timings during this period will be as follows:
+              As the strength of the learners on the campus is significantly reduced during the Diwali break, meals will be served in the <span className="font-semibold text-foreground">A Block Dining Hall only</span> from tomorrow till <span className="font-semibold text-foreground">13th November 2026</span>.
             </p>
-            <div className="text-xs text-foreground space-y-0.5 pt-1">
-              <p>Breakfast: 8 to 9:30 am</p>
-              <p>Lunch: 12:30 to 2 pm</p>
-              <p>Snacks: 4:30 to 5:30 pm</p>
-              <p>Dinner: 7:30 to 9 pm</p>
-            </div>
-            <p className="text-xs text-muted-foreground pt-1">Thanks</p>
           </div>
         </div>
       )}
