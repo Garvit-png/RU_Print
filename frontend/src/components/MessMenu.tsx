@@ -336,10 +336,10 @@ function isRegular(item: string): boolean {
 }
 
 const MEAL_SLOTS = [
-  { key: "breakfast", label: "Breakfast", time: "07:30 - 09:30 AM", icon: Croissant, color: "text-amber-500", start: 450,  end: 570  },
-  { key: "lunch",     label: "Lunch",     time: "12:00 - 02:30 PM", icon: Utensils,  color: "text-orange-500", start: 720,  end: 870  },
-  { key: "snacks",    label: "Snacks",    time: "04:30 - 06:30 PM", icon: Coffee,    color: "text-purple-500", start: 990,  end: 1110 },
-  { key: "dinner",    label: "Dinner",    time: "07:30 - 09:30 PM", icon: Soup,      color: "text-blue-500",   start: 1170, end: 1290 },
+  { key: "breakfast", label: "Breakfast", time: "08:00 - 09:30 AM", icon: Croissant, color: "text-amber-500", start: 480,  end: 570  },
+  { key: "lunch",     label: "Lunch",     time: "12:30 - 02:00 PM", icon: Utensils,  color: "text-orange-500", start: 750,  end: 840  },
+  { key: "snacks",    label: "Snacks",    time: "04:30 - 05:30 PM", icon: Coffee,    color: "text-purple-500", start: 990,  end: 1050 },
+  { key: "dinner",    label: "Dinner",    time: "07:30 - 09:00 PM", icon: Soup,      color: "text-blue-500",   start: 1170, end: 1260 },
 ] as const;
 
 function getLiveSlot(minutesSinceMidnight: number): string {
@@ -1244,7 +1244,7 @@ export function MessMenu() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <img
-                src="/avatar.jpg"
+                src="/image.png"
                 alt=""
                 width={40}
                 height={40}
@@ -1279,7 +1279,7 @@ export function MessMenu() {
             <div className="flex items-center gap-2.5">
               {/* Profile avatar */}
               <img
-                src="/avatar.jpg"
+                src="/image.png"
                 alt=""
                 width={40}
                 height={40}
@@ -1486,6 +1486,25 @@ export function MessMenu() {
           )}
         </div>
       </div>
+
+      {/* ── Diwali Break Announcement ── */}
+      {menuForDay && (
+        <div className="w-full max-w-md px-4 mt-4">
+          <div className="rounded-xl border border-border/50 bg-muted/30 px-4 py-3 space-y-2">
+            <p className="text-xs font-bold text-foreground">Namaste,</p>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              As the strength of the learners on the campus is significantly reduced during the Diwali break, meals will be served in the <span className="font-semibold text-foreground">A Block Dining Hall only</span> from tomorrow till <span className="font-semibold text-foreground">13th November 2026</span>. The meal timings during this period will be as follows:
+            </p>
+            <div className="text-xs text-foreground space-y-0.5 pt-1">
+              <p>Breakfast: 8 to 9:30 am</p>
+              <p>Lunch: 12:30 to 2 pm</p>
+              <p>Snacks: 4:30 to 5:30 pm</p>
+              <p>Dinner: 7:30 to 9 pm</p>
+            </div>
+            <p className="text-xs text-muted-foreground pt-1">Thanks</p>
+          </div>
+        </div>
+      )}
 
       {/* ── Admin: View Student Menu Suggestions ── */}
       {isAdminDevice && menuForDay && (
