@@ -339,10 +339,10 @@ function isRegular(item: string): boolean {
 }
 
 const MEAL_SLOTS = [
-  { key: "breakfast", label: "Breakfast", time: "08:00 - 09:30 AM", icon: Croissant, color: "text-amber-500", start: 480,  end: 570  },
-  { key: "lunch",     label: "Lunch",     time: "12:30 - 02:00 PM", icon: Utensils,  color: "text-orange-500", start: 750,  end: 840  },
-  { key: "snacks",    label: "Snacks",    time: "04:30 - 05:30 PM", icon: Coffee,    color: "text-purple-500", start: 990,  end: 1050 },
-  { key: "dinner",    label: "Dinner",    time: "07:30 - 09:00 PM", icon: Soup,      color: "text-blue-500",   start: 1170, end: 1260 },
+  { key: "breakfast", label: "Breakfast", time: "07:30 - 09:30 AM", icon: Croissant, color: "text-amber-500", start: 450,  end: 570  },
+  { key: "lunch",     label: "Lunch",     time: "12:00 - 02:30 PM", icon: Utensils,  color: "text-orange-500", start: 720,  end: 870  },
+  { key: "snacks",    label: "Snacks",    time: "04:30 - 06:30 PM", icon: Coffee,    color: "text-purple-500", start: 990,  end: 1110 },
+  { key: "dinner",    label: "Dinner",    time: "07:30 - 09:30 PM", icon: Soup,      color: "text-blue-500",   start: 1170, end: 1290 },
 ] as const;
 
 function getLiveSlot(minutesSinceMidnight: number): string {
@@ -1489,17 +1489,6 @@ export function MessMenu() {
           )}
         </div>
       </div>
-
-      {/* ── Diwali Break Announcement ── */}
-      {menuForDay && (
-        <div className="w-full max-w-md px-4 mt-4">
-          <div className="rounded-xl border border-border/50 bg-muted/30 px-4 py-3">
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              As the strength of the learners on the campus is significantly reduced during the Diwali break, meals will be served in the <span className="font-semibold text-foreground">A Block Dining Hall only</span> from tomorrow till <span className="font-semibold text-foreground">13th November 2026</span>.
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* ── Admin: View Student Menu Suggestions ── */}
       {isAdminDevice && menuForDay && (
