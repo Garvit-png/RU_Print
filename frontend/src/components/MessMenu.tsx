@@ -60,11 +60,12 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Tea (D)"
     ],
     "dinner": [
-      "Onion",
-      "Dal Makhni",
-      "Paneer Sabzi",
-      "Tandoori Roti",
-      "Ice Cream"
+      "Cucumber Salad",
+      "Arhar Dal Lassoni",
+      "Matar Mushroom Makhana",
+      "Andhra Aloo",
+      "Rice",
+      "Chapati"
     ]
   },
   "Tuesday": {
