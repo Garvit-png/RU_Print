@@ -1505,6 +1505,43 @@ export function MessMenu() {
         </div>
       )}
 
+      {/* ── Event + WhatsApp Cards ── */}
+      <div className="w-full max-w-md px-4 mt-4 grid grid-cols-2 gap-3">
+
+        {/* Gemini Game on Night */}
+        <a
+          href="https://docs.google.com/forms/d/e/1FAIpQLSe0iX8IrNrnFHjvX1WchA-qQIeHXOY7GC4Zul9uxmXHPcLEOg/viewform"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-col items-center justify-between gap-2 rounded-xl border border-border/50 bg-card p-4 active:scale-95 transition-transform"
+        >
+          <div className="flex flex-col items-center gap-1 text-center">
+            <span className="text-2xl">🎮</span>
+            <span className="text-xs font-bold text-foreground leading-tight">Gemini Game on Night</span>
+          </div>
+          <span className="w-full text-center py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold">
+            Register Now
+          </span>
+        </a>
+
+        {/* Join WhatsApp Channel */}
+        <a
+          href="https://chat.whatsapp.com/L4SWAgYxsSR7xr7hfeFvGB?s=cl&p=a&iam=2"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-col items-center justify-between gap-2 rounded-xl border border-border/50 bg-card p-4 active:scale-95 transition-transform"
+        >
+          <div className="flex flex-col items-center gap-1 text-center">
+            <span className="text-2xl">💬</span>
+            <span className="text-xs font-bold text-foreground leading-tight">Join WhatsApp Channel</span>
+          </div>
+          <span className="w-full text-center py-1.5 rounded-lg bg-green-500 text-white text-xs font-bold">
+            Join Now
+          </span>
+        </a>
+
+      </div>
+
       {/* ── Footer ── */}
       <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md px-4 relative z-10">
 
