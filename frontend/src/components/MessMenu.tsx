@@ -16,13 +16,6 @@ import {
 } from "lucide-react";
 
 
-// ─── Suggestion Entry Interface ──────────────────────────────────────────────
-interface SuggestionEntry {
-  dishes: string[];
-  deviceId: string;
-  timestamp: string;
-}
-
 // ─── Preference Questions ─────────────────────────────────────────────
 const PREFERENCE_QUESTIONS: Array<{ id: string; question: string }> = [
   // Questions removed for now
@@ -625,14 +618,6 @@ export function MessMenu() {
   const [isAdminDevice, setIsAdminDevice] = useState(false);
   const [adminDeviceName, setAdminDeviceName] = useState('');
 
-  // Menu Suggestion states - list form per meal type
-  const [suggestionInputs, setSuggestionInputs] = useState<Record<string, string[]>>({});
-  const [openSuggestionMeal, setOpenSuggestionMeal] = useState<string | null>(null);
-  const [suggestionSubmitting, setSuggestionSubmitting] = useState(false);
-  const [suggestionDone, setSuggestionDone] = useState(false);
-  const [suggestionError, setSuggestionError] = useState('');
-
-
   // ── deviceId — persistent per browser ──
   const getDeviceId = (): string => {
     if (typeof window === "undefined") return "";
@@ -642,39 +627,6 @@ export function MessMenu() {
       localStorage.setItem("ru_device_id", id);
     }
     return id;
-  };
-
-  // ── Submit suggestion to Redis via API ──
-  const submitSuggestion = async (mealType: string) => {
-    const dishes = (suggestionInputs[mealType] || []).filter(d => d.trim());
-    if (dishes.length === 0) { setSuggestionError('Please enter at least one dish'); return; }
-    setSuggestionSubmitting(true);
-    setSuggestionError('');
-    try {
-      const res = await fetch('/api/suggestions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mealType, dishes, deviceId: getDeviceId() }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        // Save submitted dishes to localStorage so they show as locked on re-open
-        const key = `ru_suggestions_submitted_${mealType}`;
-        const existing: string[] = JSON.parse(localStorage.getItem(key) || '[]');
-        const merged = Array.from(new Set([...existing, ...dishes]));
-        localStorage.setItem(key, JSON.stringify(merged));
-
-        setSuggestionDone(true);
-        setSuggestionInputs(prev => ({ ...prev, [mealType]: [] }));
-        setTimeout(() => { setSuggestionDone(false); setOpenSuggestionMeal(null); }, 1500);
-      } else {
-        setSuggestionError(data.message || 'Failed to submit');
-      }
-    } catch {
-      setSuggestionError('Network error');
-    } finally {
-      setSuggestionSubmitting(false);
-    }
   };
 
   // ── Admin: Open modal - skip if already verified device ──
@@ -1159,12 +1111,6 @@ export function MessMenu() {
       }
     }
 
-    // Load suggestion inputs from localStorage
-    const suggestionState: Record<string, string[]> = {};
-    MEAL_SLOTS.forEach(slot => {
-      suggestionState[slot.key] = [];
-    });
-    setSuggestionInputs(suggestionState);
   }, []);
 
   // Auto-refresh stats every 10 seconds for admin devices
