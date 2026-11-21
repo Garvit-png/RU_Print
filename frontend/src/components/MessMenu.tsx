@@ -229,7 +229,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Curd",
+      "Sweet Lassi",
       "Cucumber-Carrot Salad",
       "Chole Masale",
       "Cabbage Peas Tamatar",
@@ -1545,11 +1545,11 @@ export function MessMenu() {
         <div className="mt-4 mb-2 text-xs text-muted-foreground/80 space-y-1.5">
           <p className="flex items-start gap-1.5">
             <span className="shrink-0 text-primary">●</span>
-            <span>On days with <strong className="text-foreground">Veg Uthappam</strong> or <strong className="text-foreground">Veg Thali</strong> in breakfast, <strong className="text-foreground">Chocos</strong> will be served.</span>
+            <span>On days with <strong className="text-foreground">Veg Uthappam</strong> or <strong className="text-foreground">Vermicelli</strong> in breakfast, <strong className="text-foreground">Chocos</strong> will be served.</span>
           </p>
           <p className="flex items-start gap-1.5">
             <span className="shrink-0 text-primary">●</span>
-            <span>We&apos;re trying to provide <strong className="text-foreground">onion salad</strong> with every meal (including paneer sabzi).</span>
+            <span>We&apos;re trying to provide <strong className="text-foreground">onion salad</strong> with every <strong className="text-foreground">paneer sabzi</strong>.</span>
           </p>
           <p className="flex items-start gap-1.5">
             <span className="shrink-0 text-primary">●</span>
