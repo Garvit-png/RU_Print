@@ -40,14 +40,15 @@ export async function POST(request: NextRequest) {
     const { email } = await request.json();
 
     // Verify admin email - only garvitgandhi0313@gmail.com
-    const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'garvitgandhi0313@gmail.com';
+    const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+    if (!ADMIN_EMAIL) {
+      return NextResponse.json({ success: false, message: 'Server misconfigured' }, { status: 500 });
+    }
 
     // Generate OTP
     const otp = generateOTP();
 
     console.log('=== SEND OTP DEBUG ===');
-    console.log('Admin email:', ADMIN_EMAIL);
-    console.log('Generated OTP:', otp);
 
     // Store OTP in Redis with 5 minute expiry
     await storeOTP(ADMIN_EMAIL, otp);

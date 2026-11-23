@@ -38,11 +38,10 @@ export async function POST(request: NextRequest) {
     const { otp } = await request.json();
 
     console.log('=== VERIFY OTP DEBUG ===');
-    console.log('Received OTP:', otp);
 
     // Get admin email from env
     const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-    console.log('Admin email from env:', ADMIN_EMAIL);
+
     
     if (!ADMIN_EMAIL) {
       return NextResponse.json(
@@ -61,8 +60,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('Comparing OTPs - Stored:', storedOTP, 'Received:', otp);
-    console.log('Types - Stored:', typeof storedOTP, 'Received:', typeof otp);
+
     
     if (String(storedOTP).trim() !== String(otp).trim()) {
       return NextResponse.json(
