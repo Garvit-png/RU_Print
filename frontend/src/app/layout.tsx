@@ -43,6 +43,7 @@ export default function RootLayout({
     >
       <head>
         {/* Turnstile removed per user request */}
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9284399399320020" crossOrigin="anonymous"></script>
       </head>
       <body
         className="min-h-screen bg-background font-sans antialiased"
