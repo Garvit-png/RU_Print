@@ -1344,11 +1344,7 @@ export function MessMenu() {
                               {special.map((item, i) => (
                                 <span
                                   key={i}
-                                  className={`inline-flex items-center gap-1.5 px-1 py-1.5 rounded-md text-xs font-bold ${
-                                    key === 'dinner' && viewingDay === 'Monday'
-                                      ? 'px-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.25)] dark:shadow-[0_0_10px_3px_rgba(251,191,36,0.2)]'
-                                      : 'text-primary dark:text-rose-400'
-                                  }`}
+                                  className="inline-flex items-center gap-1.5 px-1 py-1.5 rounded-md text-xs font-bold text-primary dark:text-rose-400"
                                 >
                                   <span className="shrink-0 text-[9px] leading-none opacity-70">★</span>
                                   {item}
