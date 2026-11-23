@@ -1539,25 +1539,6 @@ export function MessMenu() {
         </div>
         )}
 
-        {/* ── Info Pointers ── */}
-        <div className="mt-4 mb-2 text-xs text-muted-foreground/80 space-y-1.5">
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span>On days with <strong className="text-foreground">Veg Uthappam</strong> or <strong className="text-foreground">Vermicelli</strong> in breakfast, <strong className="text-foreground">Chocos</strong> will be served.</span>
-          </p>
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span>We&apos;re trying to provide <strong className="text-foreground">onion salad</strong> with every <strong className="text-foreground">paneer sabzi</strong>.</span>
-          </p>
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span><strong className="text-foreground">Ragda Patties</strong> replaced with <strong className="text-foreground">Donut</strong> next week.</span>
-          </p>
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span><strong className="text-foreground">Milk at night</strong> starting very soon.</span>
-          </p>
-        </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
           Made with <span aria-label="love">❤️</span> by{" "}
