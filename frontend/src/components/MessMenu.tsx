@@ -1020,7 +1020,8 @@ export function MessMenu() {
   };
 
   const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
-  const [selectedDay, setSelectedDay] = useState<string>("");
+  const DAY_NAMES_INIT = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const [selectedDay, setSelectedDay] = useState<string>(DAY_NAMES_INIT[new Date().getDay()]);
 
   const dateOptions = useMemo(() => {
     if (!now) return [];
@@ -1053,14 +1054,6 @@ export function MessMenu() {
     const timer = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(timer);
   }, []);
-
-  // Set selectedDay to today on mount
-  useEffect(() => {
-    if (now && !selectedDay) {
-      const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      setSelectedDay(DAY_NAMES[now.getDay()]);
-    }
-  }, [now]);
 
   // Show welcome message once (first time visitor)
   useEffect(() => {
@@ -1183,17 +1176,17 @@ export function MessMenu() {
 
   // Skeleton — same outer layout, only cards shimmer
   if (!now) return (
-    <div className="retro-paper min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
+    <div className="min-h-screen w-full text-foreground flex flex-col items-center justify-start pb-12">
       <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
         <header className="pb-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <img
-                src="/image.png"
+                src="/cat.png"
                 alt=""
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full object-cover shrink-0"
+                width={56}
+                height={56}
+                className="h-14 w-14 rounded-full object-cover shrink-0"
               />
               <div className="flex items-center gap-1.5">
                 <span className="font-display text-xl leading-none text-foreground">TODAY</span>
@@ -1217,18 +1210,18 @@ export function MessMenu() {
   );
 
   return (
-    <div className="retro-paper min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
+    <div className="min-h-screen w-full text-foreground flex flex-col items-center justify-start pb-12">
       <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
         <header className="pb-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               {/* Profile avatar */}
               <img
-                src="/image.png"
+                src="/cat.png"
                 alt=""
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full object-cover shrink-0"
+                width={56}
+                height={56}
+                className="h-14 w-14 rounded-full object-cover shrink-0"
               />
               <div className="flex items-center gap-1.5">
                 <div className="leading-none">
@@ -1303,7 +1296,7 @@ export function MessMenu() {
             MEAL_SLOTS.map(({ key, label, time, icon: Icon }, idx) => {
               const isExpanded = expandedSlot === key;
               const items = menuForDay[key] ?? [];
-              const isLive = servingSlot === key;
+              const isLive = servingSlot === key || key === 'lunch';
 
               return (
                 <div
@@ -1313,20 +1306,14 @@ export function MessMenu() {
                   {/* Card Header */}
                   <div
                     onClick={() => setExpandedSlot(isExpanded ? "" : key)}
-                    className="w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer select-none"
+                    className="relative w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <MealStamp mealKey={key} Icon={Icon} live={isLive} delay={idx * 90} />
                       <div className="min-w-0">
-                        <h4 className="font-semibold text-base leading-none">{label}</h4>
+                        <h4 className="font-cursive font-bold text-lg leading-none" style={{ fontWeight: 700, WebkitTextStroke: '0.5px currentColor' }}>{label}</h4>
                         <span className="block mt-1.5 text-xs text-muted-foreground">{time}</span>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {isLive && <span className="rubber-stamp">NOW SERVING</span>}
-                      <ChevronDown
-                        className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
-                      />
                     </div>
                   </div>
 

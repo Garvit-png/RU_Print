@@ -99,7 +99,7 @@ export default function SuggestionsPage() {
   if (!authChecked) return null;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col max-w-md mx-auto">
+    <div className="min-h-screen flex flex-col max-w-md mx-auto">
 
       {/* ── Header ── */}
       <div className="sticky top-0 z-10 border-b border-border/50 bg-background/95 backdrop-blur px-4 py-3 flex items-center justify-between gap-2">
