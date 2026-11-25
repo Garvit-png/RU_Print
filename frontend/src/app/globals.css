@@ -304,7 +304,6 @@
 
 @layer utilities {
   .font-cursive {
-    font-family: var(--font-cursive), 'Comfortaa', cursive;
-    letter-spacing: 0.05em;
+    font-family: var(--font-cursive), 'Dancing Script', cursive;
   }
 }
