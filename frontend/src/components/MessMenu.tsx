@@ -1549,6 +1549,13 @@ export function MessMenu() {
         )}
 
 
+        {/* Footer Image */}
+        <img 
+          src="/footer.png" 
+          alt="" 
+          className="w-16 h-16 object-contain mx-auto"
+        />
+
         <p className="mt-4 text-xs text-black dark:text-white">
           Made with <span aria-label="love">❤️</span> by{" "}
           <span className="font-semibold text-foreground">Garvit Gandhi</span>
