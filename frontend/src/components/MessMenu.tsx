@@ -1310,7 +1310,7 @@ export function MessMenu() {
                   >
                     {/* Now Serving Badge */}
                     {servingSlot === key && (
-                      <div className="absolute -top-2 -right-2 bg-gradient-to-br from-red-500 to-pink-600 text-white px-3 py-1 rounded-lg shadow-lg transform rotate-12 animate-pulse z-10">
+                      <div className="absolute -top-2 -right-2 bg-gradient-to-br from-red-500 to-pink-600 text-white px-3 py-1 rounded-lg shadow-lg transform rotate-12 z-10 animate-blink">
                         <span className="text-[10px] font-black uppercase tracking-wider">Now Serving</span>
                       </div>
                     )}
