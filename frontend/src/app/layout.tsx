@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Montserrat, Bungee, Dancing_Script } from "next/font/google";
+import { Poppins, Montserrat, Bungee, Comfortaa } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Analytics } from "@vercel/analytics/next";
@@ -25,7 +25,7 @@ const bungee = Bungee({
   display: "swap",
 });
 
-const dancingScript = Dancing_Script({
+const comfortaa = Comfortaa({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-cursive",
@@ -46,7 +46,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${poppins.variable} ${montserrat.variable} ${bungee.variable} ${dancingScript.variable}`}
+      className={`${poppins.variable} ${montserrat.variable} ${bungee.variable} ${comfortaa.variable}`}
     >
       <head>
         {/* Turnstile removed per user request */}
