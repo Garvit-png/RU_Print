@@ -517,7 +517,7 @@ function AdminMenuEditor({ token, onClose }: { token: string; onClose: () => voi
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
           Items {loading && <span className="text-primary">Loading...</span>}
         </label>
-        <div className="space-y-1 bg-muted/20 rounded-xl p-2">
+        <div className="max-h-48 overflow-y-auto space-y-1 bg-muted/20 rounded-xl p-2">
           {items.length === 0 && !loading && (
             <p className="text-xs text-muted-foreground text-center py-4">No items. Add below.</p>
           )}
@@ -1308,6 +1308,13 @@ export function MessMenu() {
                     onClick={() => setExpandedSlot(isExpanded ? "" : key)}
                     className="relative w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer select-none"
                   >
+                    {/* Now Serving Badge */}
+                    {servingSlot === key && (
+                      <div className="absolute -top-2 -right-2 bg-gradient-to-br from-red-500 to-pink-600 text-white px-3 py-1 rounded-lg shadow-lg transform rotate-12 animate-pulse z-10">
+                        <span className="text-[10px] font-black uppercase tracking-wider">Now Serving</span>
+                      </div>
+                    )}
+                    
                     <div className="flex items-center gap-3.5 min-w-0">
                       <MealStamp mealKey={key} Icon={Icon} live={isLive} delay={idx * 90} />
                       <div className="min-w-0">
@@ -1864,7 +1871,7 @@ export function MessMenu() {
           onClick={adminStep === 'editor' ? undefined : closeAdminModal}
         >
           <div
-            className={`w-full bg-card rounded-3xl overflow-hidden max-w-sm`}
+            className={`w-full bg-card rounded-3xl overflow-hidden ${adminStep === 'editor' ? 'max-w-sm max-h-[90vh] overflow-y-auto' : 'max-w-sm'}`}
             onClick={e => e.stopPropagation()}
           >
             {adminStep !== 'editor' && (
@@ -2016,7 +2023,7 @@ export function MessMenu() {
       {/* ── Device Manager Modal ── */}
       {showDeviceManager && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-3xl p-6 w-full max-w-md shadow-2xl">
+          <div className="bg-card border border-border rounded-3xl p-6 w-full max-w-md shadow-2xl max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-extrabold">Admin Devices</h3>
               <button
@@ -2093,7 +2100,7 @@ export function MessMenu() {
       {/* ── Preferences Modal ── */}
       {showPreferences && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-3xl p-6 w-full max-w-md shadow-2xl">
+          <div className="bg-card border border-border rounded-3xl p-6 w-full max-w-md shadow-2xl max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-extrabold">Your Preferences</h3>
               <button
