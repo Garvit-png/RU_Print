@@ -1327,7 +1327,7 @@ export function MessMenu() {
                                 d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
                               />
                             </defs>
-                            <text className="text-[10px] font-black fill-primary uppercase" letterSpacing="2">
+                            <text className="text-[10px] font-black uppercase" letterSpacing="2" fill="#b91c1c">
                               <textPath href="#circlePath" startOffset="0%">
                                 Now Serving • Now Serving • 
                               </textPath>
