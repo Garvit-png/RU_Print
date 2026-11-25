@@ -1146,23 +1146,26 @@ export function MessMenu() {
     setSubmittedMeals(submitted);
   }, [now, selectedDay]);
 
-  // Auto-refresh PWA
+  // Auto-refresh on app open/website visit (once per day)
   useEffect(() => {
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") {
-        if (window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true) {
-          const lastReload = localStorage.getItem("last_pwa_reload");
-          const now = Date.now();
-          if (!lastReload || now - parseInt(lastReload) > 3 * 60 * 1000) {
-            localStorage.setItem("last_pwa_reload", now.toString());
-            window.location.reload();
-          }
-        }
+    const today = new Date().toDateString();
+    const lastReloadDate = localStorage.getItem("last_reload_date");
+    
+    // If this is the first visit today, reload once to get fresh data
+    if (lastReloadDate !== today) {
+      const hasReloadedThisSession = sessionStorage.getItem("reloaded_this_session");
+      
+      if (!hasReloadedThisSession) {
+        // Mark that we've reloaded in this session to avoid loops
+        sessionStorage.setItem("reloaded_this_session", "true");
+        localStorage.setItem("last_reload_date", today);
+        
+        // Small delay to ensure sessionStorage is saved
+        setTimeout(() => {
+          window.location.reload();
+        }, 100);
       }
-    };
-    handleVisibility();
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
+    }
   }, []);
 
   const todayDayName = dateOptions[0]?.day ?? "Monday";
