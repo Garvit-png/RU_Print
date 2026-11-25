@@ -1230,7 +1230,7 @@ export function MessMenu() {
                   <span className="block font-display text-xl text-foreground">
                     {isViewingToday ? "TODAY" : viewingDay.toUpperCase()}
                   </span>
-                  <span className="block mt-1 text-[11px] text-muted-foreground">
+                  <span className="block mt-1 text-[11px] text-black dark:text-white">
                     {isViewingToday ? dateLabel : "Mess menu"}
                   </span>
                 </div>
@@ -1268,7 +1268,7 @@ export function MessMenu() {
                   className={`flex-1 flex flex-col items-center justify-center gap-1 h-10 rounded-lg text-xs font-semibold transition-colors ${
                     isSelected
                       ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground active:bg-muted/50"
+                      : "text-black dark:text-white active:bg-muted/50"
                   }`}
                 >
                   <span className="leading-none">{day.slice(0, 3)}</span>
@@ -1554,7 +1554,7 @@ export function MessMenu() {
         )}
 
 
-        <p className="mt-4 text-xs text-muted-foreground">
+        <p className="mt-4 text-xs text-black dark:text-white">
           Made with <span aria-label="love">❤️</span> by{" "}
           <span className="font-semibold text-foreground">Garvit Gandhi</span>
         </p>
