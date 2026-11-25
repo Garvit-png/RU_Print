@@ -1228,7 +1228,10 @@ export function MessMenu() {
               <div className="flex items-center gap-1.5">
                 <div className="leading-none">
                   <span className="block font-display text-xl text-foreground">
-                    {isViewingToday ? "TODAY" : viewingDay.toUpperCase()}
+                    {getDeviceId() === 'a79e1e6f-80fb-4868-a493-069695ebac3a' 
+                      ? 'WELCOME YASH PRASAD' 
+                      : isViewingToday ? "TODAY" : viewingDay.toUpperCase()
+                    }
                   </span>
                   <span className="block mt-1 text-[11px] text-black dark:text-white">
                     {isViewingToday ? dateLabel : "Mess menu"}
