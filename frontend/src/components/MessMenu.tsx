@@ -1248,11 +1248,6 @@ export function MessMenu() {
                   Go to Today
                 </button>
               )}
-              <img 
-                src="/heart.png" 
-                alt="Love" 
-                className="h-8 w-8 object-contain cursor-pointer hover:scale-110 transition-transform"
-              />
             </div>
           </div>
 
