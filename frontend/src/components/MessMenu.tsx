@@ -9,7 +9,6 @@ import {
   Utensils,
   ChevronDown,
   Sparkles,
-  Mail,
   AlertTriangle,
   Settings,
   type LucideIcon,
@@ -1249,14 +1248,11 @@ export function MessMenu() {
                   Go to Today
                 </button>
               )}
-              <button
-                onClick={() => setShowMessage(true)}
-                className="p-2 rounded-lg text-destructive flex items-center justify-center relative"
-                aria-label="Important Message"
-              >
-                <Mail className="h-5 w-5" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive" />
-              </button>
+              <img 
+                src="/heart.png" 
+                alt="Love" 
+                className="h-8 w-8 object-contain cursor-pointer hover:scale-110 transition-transform"
+              />
             </div>
           </div>
 
