@@ -1146,25 +1146,18 @@ export function MessMenu() {
     setSubmittedMeals(submitted);
   }, [now, selectedDay]);
 
-  // Auto-refresh on app open/website visit (once per day)
+  // Auto-refresh on every app open/website visit
   useEffect(() => {
-    const today = new Date().toDateString();
-    const lastReloadDate = localStorage.getItem("last_reload_date");
+    const hasReloadedThisSession = sessionStorage.getItem("reloaded_this_session");
     
-    // If this is the first visit today, reload once to get fresh data
-    if (lastReloadDate !== today) {
-      const hasReloadedThisSession = sessionStorage.getItem("reloaded_this_session");
+    if (!hasReloadedThisSession) {
+      // Mark that we've reloaded in this session to avoid loops
+      sessionStorage.setItem("reloaded_this_session", "true");
       
-      if (!hasReloadedThisSession) {
-        // Mark that we've reloaded in this session to avoid loops
-        sessionStorage.setItem("reloaded_this_session", "true");
-        localStorage.setItem("last_reload_date", today);
-        
-        // Small delay to ensure sessionStorage is saved
-        setTimeout(() => {
-          window.location.reload();
-        }, 100);
-      }
+      // Small delay to ensure sessionStorage is saved
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
     }
   }, []);
 
@@ -1559,11 +1552,11 @@ export function MessMenu() {
             onClick={() => setShowBdayMessage(!showBdayMessage)}
           />
           {showBdayMessage && (
-            <div className="absolute -top-10 -right-2 bg-white dark:bg-gray-800 px-3 py-1.5 rounded-lg shadow-lg border border-gray-300 dark:border-gray-600 whitespace-nowrap">
+            <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-white dark:bg-gray-800 px-3 py-1.5 rounded-lg shadow-lg border border-gray-300 dark:border-gray-600 whitespace-nowrap">
               <p className="text-[10px] text-black dark:text-white font-semibold text-center">
                 Happy Bday to her 🎂
               </p>
-              <div className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-0 h-0 border-t-4 border-b-4 border-r-6 border-t-transparent border-b-transparent border-r-gray-300 dark:border-r-gray-600"></div>
+              <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-6 border-l-transparent border-r-transparent border-t-gray-300 dark:border-t-gray-600"></div>
             </div>
           )}
         </div>
