@@ -597,6 +597,7 @@ export function MessMenu() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
+  const [showBdayMessage, setShowBdayMessage] = useState(false);
   
   // Admin states
   const [showAdminModal, setShowAdminModal] = useState(false);
@@ -1550,11 +1551,19 @@ export function MessMenu() {
 
 
         {/* Footer Image */}
-        <img 
-          src="/footer.png" 
-          alt="" 
-          className="w-16 h-16 object-contain mx-auto"
-        />
+        <div className="relative">
+          <img 
+            src="/footer.png" 
+            alt="" 
+            className="w-16 h-16 object-contain mx-auto cursor-pointer hover:scale-110 transition-transform"
+            onClick={() => setShowBdayMessage(!showBdayMessage)}
+          />
+          {showBdayMessage && (
+            <p className="absolute -top-8 left-1/2 -translate-x-1/2 text-[10px] text-pink-600 dark:text-pink-400 font-semibold whitespace-nowrap animate-bounce">
+              Happy Bday to her 🎂
+            </p>
+          )}
+        </div>
 
         <p className="mt-4 text-xs text-black dark:text-white">
           Made with <span aria-label="love">❤️</span> by{" "}
