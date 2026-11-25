@@ -1559,11 +1559,11 @@ export function MessMenu() {
             onClick={() => setShowBdayMessage(!showBdayMessage)}
           />
           {showBdayMessage && (
-            <div className="absolute -top-16 left-1/2 -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-2 rounded-xl shadow-lg border-2 border-pink-300 dark:border-pink-600 animate-bounce whitespace-nowrap">
-              <p className="text-xs text-pink-600 dark:text-pink-400 font-bold text-center">
+            <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-2 rounded-xl shadow-lg border-2 border-gray-300 dark:border-gray-600 whitespace-nowrap">
+              <p className="text-xs text-black dark:text-white font-bold text-center">
                 Happy Bday to her 🎂
               </p>
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-pink-300 dark:border-t-pink-600"></div>
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-gray-300 dark:border-t-gray-600"></div>
             </div>
           )}
         </div>
