@@ -1308,13 +1308,6 @@ export function MessMenu() {
                     onClick={() => setExpandedSlot(isExpanded ? "" : key)}
                     className="relative w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer select-none"
                   >
-                    {/* Now Serving Badge */}
-                    {servingSlot === key && (
-                      <div className="absolute -top-2 -right-2 bg-gradient-to-br from-red-500 to-pink-600 text-white px-3 py-1 rounded-lg shadow-lg transform rotate-12 z-10 animate-blink">
-                        <span className="text-[10px] font-black uppercase tracking-wider">Now Serving</span>
-                      </div>
-                    )}
-                    
                     <div className="flex items-center gap-3.5 min-w-0">
                       <MealStamp mealKey={key} Icon={Icon} live={isLive} delay={idx * 90} />
                       <div className="min-w-0">
@@ -1322,6 +1315,34 @@ export function MessMenu() {
                         <span className="block mt-1.5 text-xs text-muted-foreground">{time}</span>
                       </div>
                     </div>
+                    
+                    {/* Now Serving Rotating Badge */}
+                    {servingSlot === key && (
+                      <div className="relative w-16 h-16 shrink-0">
+                        <div className="absolute inset-0 animate-spin-slow">
+                          <svg viewBox="0 0 100 100" className="w-full h-full">
+                            <defs>
+                              <path
+                                id="circlePath"
+                                d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
+                              />
+                            </defs>
+                            <text className="text-[10px] font-black fill-primary uppercase" letterSpacing="2">
+                              <textPath href="#circlePath" startOffset="0%">
+                                Now Serving • Now Serving • 
+                              </textPath>
+                            </text>
+                          </svg>
+                        </div>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <img 
+                            src="/button.png" 
+                            alt="Now Serving" 
+                            className="w-10 h-10 object-contain"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Dropdown */}

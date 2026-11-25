@@ -274,6 +274,12 @@
 }
 .animate-blink { animation: blink 1s ease-in-out infinite; }
 
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow { animation: spin-slow 8s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .meal-stamp, .meal-stamp *, .rubber-stamp, .drop-in {
     animation: none !important;
