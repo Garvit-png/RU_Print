@@ -597,7 +597,6 @@ export function MessMenu() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [submittedMeals, setSubmittedMeals] = useState<Set<string>>(new Set());
   const [showNote, setShowNote] = useState(false);
-  const [showBdayMessage, setShowBdayMessage] = useState(false);
   
   // Admin states
   const [showAdminModal, setShowAdminModal] = useState(false);
@@ -1544,22 +1543,11 @@ export function MessMenu() {
 
 
         {/* Footer Image */}
-        <div className="relative">
-          <img 
-            src="/footer.png" 
-            alt="" 
-            className="w-16 h-16 object-contain mx-auto cursor-pointer hover:scale-110 transition-transform"
-            onClick={() => setShowBdayMessage(!showBdayMessage)}
-          />
-          {showBdayMessage && (
-            <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-white dark:bg-gray-800 px-3 py-1.5 rounded-lg shadow-lg border border-gray-300 dark:border-gray-600 whitespace-nowrap">
-              <p className="text-[10px] text-black dark:text-white font-semibold text-center">
-                Happy Bday to her 🎂
-              </p>
-              <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-6 border-l-transparent border-r-transparent border-t-gray-300 dark:border-t-gray-600"></div>
-            </div>
-          )}
-        </div>
+        <img 
+          src="/footer.png" 
+          alt="" 
+          className="w-16 h-16 object-contain mx-auto"
+        />
 
         <p className="mt-4 text-xs text-black dark:text-white">
           Made with <span aria-label="love">❤️</span> by{" "}
