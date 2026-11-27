@@ -1539,24 +1539,18 @@ export function MessMenu() {
         </div>
         )}
 
-        {/* ── Info Pointers ── */}
-        <div className="mt-4 mb-2 text-xs text-muted-foreground/80 space-y-1.5">
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span>On days with <strong className="text-foreground">Veg Uthappam</strong> or <strong className="text-foreground">Vermicelli</strong> in breakfast, <strong className="text-foreground">Chocos</strong> will be served.</span>
-          </p>
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span>We&apos;re trying to provide <strong className="text-foreground">onion salad</strong> with every <strong className="text-foreground">paneer sabzi</strong>.</span>
-          </p>
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span><strong className="text-foreground">Ragda Patties</strong> replaced with <strong className="text-foreground">Donut</strong> next week.</span>
-          </p>
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span><strong className="text-foreground">Milk at night</strong> starting very soon.</span>
-          </p>
+        {/* ── Special Announcement ── */}
+        <div className="mt-4 mb-2">
+          <div className="relative overflow-hidden rounded-lg bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 p-4 border border-primary/20">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-pink-500/5 animate-pulse"></div>
+            <div className="relative flex items-center gap-3">
+              <Sparkles className="w-5 h-5 text-yellow-500 animate-pulse" />
+              <p className="text-sm font-semibold shiny-milk-text">
+                🥛 Milk Tonight! 9:45 PM - 10:45 PM | Available in Both Messes
+              </p>
+              <Sparkles className="w-5 h-5 text-yellow-500 animate-pulse" />
+            </div>
+          </div>
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
@@ -1583,6 +1577,20 @@ export function MessMenu() {
           -webkit-text-fill-color: transparent;
           animation: shine 2s linear infinite;
           text-shadow: 0 0 20px rgba(127, 29, 29, 0.5);
+        }
+        .shiny-milk-text {
+          background-image: linear-gradient(90deg,
+            #3b82f6 0%,
+            #8b5cf6 25%,
+            #ec4899 50%,
+            #8b5cf6 75%,
+            #3b82f6 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: shine 2s linear infinite;
         }
         .shiny-footer {
           background-image: linear-gradient(90deg,
