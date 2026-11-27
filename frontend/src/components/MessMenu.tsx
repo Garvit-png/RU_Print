@@ -9,6 +9,7 @@ import {
   Utensils,
   ChevronDown,
   Sparkles,
+  Mail,
   AlertTriangle,
   Settings,
   type LucideIcon,
@@ -182,8 +183,8 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Mix Fruit",
       "Sabudana Aloo Peanut",
       "Muesli",
-      "Vermicelli",
-      "Spicy Peanut Chutney",
+      "Kulcha",
+      "Matar",
       "Hot Milk (D)",
       "Cold Milk (D)",
       "Tea (D)",
@@ -220,7 +221,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Watermelon",
       "Chana Sprout with Tofu",
       "Muesli",
-      "Methi Parantha",
+      "Vermicelli Upma",
       "Spicy Peanut Chutney",
       "Hot Milk (D)",
       "Cold Milk (D)",
@@ -1019,8 +1020,7 @@ export function MessMenu() {
   };
 
   const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
-  const DAY_NAMES_INIT = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const [selectedDay, setSelectedDay] = useState<string>(DAY_NAMES_INIT[new Date().getDay()]);
+  const [selectedDay, setSelectedDay] = useState<string>("");
 
   const dateOptions = useMemo(() => {
     if (!now) return [];
@@ -1053,6 +1053,14 @@ export function MessMenu() {
     const timer = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(timer);
   }, []);
+
+  // Set selectedDay to today on mount
+  useEffect(() => {
+    if (now && !selectedDay) {
+      const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      setSelectedDay(DAY_NAMES[now.getDay()]);
+    }
+  }, [now]);
 
   // Show welcome message once (first time visitor)
   useEffect(() => {
@@ -1145,19 +1153,23 @@ export function MessMenu() {
     setSubmittedMeals(submitted);
   }, [now, selectedDay]);
 
-  // Auto-refresh on every app open/website visit
+  // Auto-refresh PWA
   useEffect(() => {
-    const hasReloadedThisSession = sessionStorage.getItem("reloaded_this_session");
-    
-    if (!hasReloadedThisSession) {
-      // Mark that we've reloaded in this session to avoid loops
-      sessionStorage.setItem("reloaded_this_session", "true");
-      
-      // Small delay to ensure sessionStorage is saved
-      setTimeout(() => {
-        window.location.reload();
-      }, 100);
-    }
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        if (window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true) {
+          const lastReload = localStorage.getItem("last_pwa_reload");
+          const now = Date.now();
+          if (!lastReload || now - parseInt(lastReload) > 3 * 60 * 1000) {
+            localStorage.setItem("last_pwa_reload", now.toString());
+            window.location.reload();
+          }
+        }
+      }
+    };
+    handleVisibility();
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
   }, []);
 
   const todayDayName = dateOptions[0]?.day ?? "Monday";
@@ -1171,17 +1183,17 @@ export function MessMenu() {
 
   // Skeleton — same outer layout, only cards shimmer
   if (!now) return (
-    <div className="min-h-screen w-full text-foreground flex flex-col items-center justify-start pb-12">
+    <div className="retro-paper min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
       <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
         <header className="pb-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <img
-                src="/cat.png"
+                src="/image.png"
                 alt=""
-                width={56}
-                height={56}
-                className="h-14 w-14 rounded-full object-cover shrink-0"
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full object-cover shrink-0"
               />
               <div className="flex items-center gap-1.5">
                 <span className="font-display text-xl leading-none text-foreground">TODAY</span>
@@ -1205,25 +1217,25 @@ export function MessMenu() {
   );
 
   return (
-    <div className="min-h-screen w-full text-foreground flex flex-col items-center justify-start pb-12">
+    <div className="retro-paper min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pb-12">
       <div className="w-full max-w-md px-4 py-4 flex flex-col gap-4">
         <header className="pb-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               {/* Profile avatar */}
               <img
-                src="/cat.png"
+                src="/image.png"
                 alt=""
-                width={56}
-                height={56}
-                className="h-14 w-14 rounded-full object-cover shrink-0"
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full object-cover shrink-0"
               />
               <div className="flex items-center gap-1.5">
                 <div className="leading-none">
                   <span className="block font-display text-xl text-foreground">
                     {isViewingToday ? "TODAY" : viewingDay.toUpperCase()}
                   </span>
-                  <span className="block mt-1 text-[11px] text-black dark:text-white">
+                  <span className="block mt-1 text-[11px] text-muted-foreground">
                     {isViewingToday ? dateLabel : "Mess menu"}
                   </span>
                 </div>
@@ -1241,6 +1253,14 @@ export function MessMenu() {
                   Go to Today
                 </button>
               )}
+              <button
+                onClick={() => setShowMessage(true)}
+                className="p-2 rounded-lg text-destructive flex items-center justify-center relative"
+                aria-label="Important Message"
+              >
+                <Mail className="h-5 w-5" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive" />
+              </button>
             </div>
           </div>
 
@@ -1256,7 +1276,7 @@ export function MessMenu() {
                   className={`flex-1 flex flex-col items-center justify-center gap-1 h-10 rounded-lg text-xs font-semibold transition-colors ${
                     isSelected
                       ? "bg-primary text-primary-foreground"
-                      : "text-black dark:text-white active:bg-muted/50"
+                      : "text-muted-foreground active:bg-muted/50"
                   }`}
                 >
                   <span className="leading-none">{day.slice(0, 3)}</span>
@@ -1283,7 +1303,7 @@ export function MessMenu() {
             MEAL_SLOTS.map(({ key, label, time, icon: Icon }, idx) => {
               const isExpanded = expandedSlot === key;
               const items = menuForDay[key] ?? [];
-              const isLive = servingSlot === key || key === 'lunch';
+              const isLive = servingSlot === key;
 
               return (
                 <div
@@ -1293,43 +1313,21 @@ export function MessMenu() {
                   {/* Card Header */}
                   <div
                     onClick={() => setExpandedSlot(isExpanded ? "" : key)}
-                    className="relative w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer select-none"
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <MealStamp mealKey={key} Icon={Icon} live={isLive} delay={idx * 90} />
                       <div className="min-w-0">
-                        <h4 className="font-cursive font-bold text-lg leading-none" style={{ fontWeight: 700, WebkitTextStroke: '0.5px currentColor' }}>{label}</h4>
+                        <h4 className="font-semibold text-base leading-none">{label}</h4>
                         <span className="block mt-1.5 text-xs text-muted-foreground">{time}</span>
                       </div>
                     </div>
-                    
-                    {/* Now Serving Rotating Badge */}
-                    {servingSlot === key && (
-                      <div className="relative w-16 h-16 shrink-0">
-                        <div className="absolute inset-0 animate-spin-slow">
-                          <svg viewBox="0 0 100 100" className="w-full h-full">
-                            <defs>
-                              <path
-                                id="circlePath"
-                                d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
-                              />
-                            </defs>
-                            <text className="text-[10px] font-black uppercase" letterSpacing="2" fill="#b91c1c">
-                              <textPath href="#circlePath" startOffset="0%">
-                                Now Serving • Now Serving • 
-                              </textPath>
-                            </text>
-                          </svg>
-                        </div>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <img 
-                            src="/button.png" 
-                            alt="Now Serving" 
-                            className="w-10 h-10 object-contain"
-                          />
-                        </div>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {isLive && <span className="rubber-stamp">NOW SERVING</span>}
+                      <ChevronDown
+                        className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+                      />
+                    </div>
                   </div>
 
                   {/* Dropdown */}
@@ -1541,8 +1539,27 @@ export function MessMenu() {
         </div>
         )}
 
+        {/* ── Info Pointers ── */}
+        <div className="mt-4 mb-2 text-xs text-muted-foreground/80 space-y-1.5">
+          <p className="flex items-start gap-1.5">
+            <span className="shrink-0 text-primary">●</span>
+            <span>On days with <strong className="text-foreground">Veg Uthappam</strong> or <strong className="text-foreground">Vermicelli</strong> in breakfast, <strong className="text-foreground">Chocos</strong> will be served.</span>
+          </p>
+          <p className="flex items-start gap-1.5">
+            <span className="shrink-0 text-primary">●</span>
+            <span>We&apos;re trying to provide <strong className="text-foreground">onion salad</strong> with every <strong className="text-foreground">paneer sabzi</strong>.</span>
+          </p>
+          <p className="flex items-start gap-1.5">
+            <span className="shrink-0 text-primary">●</span>
+            <span><strong className="text-foreground">Ragda Patties</strong> replaced with <strong className="text-foreground">Donut</strong> next week.</span>
+          </p>
+          <p className="flex items-start gap-1.5">
+            <span className="shrink-0 text-primary">●</span>
+            <span><strong className="text-foreground">Milk at night</strong> starting very soon.</span>
+          </p>
+        </div>
 
-        <p className="mt-4 text-xs text-black dark:text-white">
+        <p className="mt-4 text-xs text-muted-foreground">
           Made with <span aria-label="love">❤️</span> by{" "}
           <span className="font-semibold text-foreground">Garvit Gandhi</span>
         </p>

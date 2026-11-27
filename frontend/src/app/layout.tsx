@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Montserrat, Bungee, Dancing_Script } from "next/font/google";
+import { Poppins, Montserrat, Bungee } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Analytics } from "@vercel/analytics/next";
@@ -25,13 +25,6 @@ const bungee = Bungee({
   display: "swap",
 });
 
-const dancingScript = Dancing_Script({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cursive",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "RU Print Portal",
   description: "Print management portal for Rishihood University printers.",
@@ -46,20 +39,20 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${poppins.variable} ${montserrat.variable} ${bungee.variable} ${dancingScript.variable}`}
+      className={`${poppins.variable} ${montserrat.variable} ${bungee.variable}`}
     >
       <head>
         {/* Turnstile removed per user request */}
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9284399399320020" crossOrigin="anonymous"></script>
       </head>
       <body
-        className="min-h-screen font-sans antialiased"
+        className="min-h-screen bg-background font-sans antialiased"
         suppressHydrationWarning
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
+          defaultTheme="system"
+          enableSystem
           disableTransitionOnChange
         >
           {children}
