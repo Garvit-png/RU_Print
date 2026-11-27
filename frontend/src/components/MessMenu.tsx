@@ -1554,11 +1554,6 @@ export function MessMenu() {
           <span className="font-semibold text-foreground">Garvit Gandhi</span>
         </p>
 
-        {/* Lost Specs Message */}
-        <p className="mt-3 text-[10px] text-gray-600 dark:text-gray-400 text-center px-4">
-          If anybody found thin frame specs, please contact: <span className="font-semibold text-foreground">7814773986</span>
-        </p>
-
       </div>
 
 
