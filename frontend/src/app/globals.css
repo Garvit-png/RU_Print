@@ -57,24 +57,7 @@
     letter-spacing: -0.01em;
     position: relative;
     isolation: isolate;
-  }
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url('/background.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    z-index: -1;
-  }
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: hsl(var(--background) / 0.6);
-    z-index: -1;
+    background: #FFF8E7; /* Cream shade */
   }
 
   h1, h2, h3, h4 {
