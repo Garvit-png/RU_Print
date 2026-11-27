@@ -220,7 +220,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Watermelon",
       "Chana Sprout with Tofu",
       "Muesli",
-      "Vermicelli",
+      "Methi Parantha",
       "Spicy Peanut Chutney",
       "Hot Milk (D)",
       "Cold Milk (D)",
