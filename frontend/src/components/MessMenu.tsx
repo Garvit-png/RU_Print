@@ -182,6 +182,8 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Mix Fruit",
       "Sabudana Aloo Peanut",
       "Muesli",
+      "Vermicelli",
+      "Spicy Peanut Chutney",
       "Hot Milk (D)",
       "Cold Milk (D)",
       "Tea (D)",
