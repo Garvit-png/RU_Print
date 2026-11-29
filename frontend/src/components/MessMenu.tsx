@@ -1544,7 +1544,7 @@ export function MessMenu() {
         <div className="mt-4 mb-2 text-xs text-muted-foreground/80 space-y-1.5">
           <p className="flex items-start gap-1.5">
             <span className="shrink-0 text-primary">●</span>
-            <span>🥛 <strong className="text-foreground">Milk at night</strong> available today from <strong className="text-foreground">9:45 PM - 10:45 PM</strong> in both messes.</span>
+            <span>🥛 <strong className="text-foreground">Milk available</strong> from <strong className="text-foreground">9:45 PM - 10:45 PM</strong> on every <strong className="text-foreground">Wednesday & Friday</strong> initially (in both messes).</span>
           </p>
         </div>
 
