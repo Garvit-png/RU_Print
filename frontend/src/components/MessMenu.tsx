@@ -1334,31 +1334,46 @@ export function MessMenu() {
 
                   {/* Dropdown */}
                   {isExpanded && (() => {
-                    const special = items.filter(item => !isRegular(item));
-                    const regular = items.filter(item => isRegular(item));
+                    const items = menuForDay[key] || [];
+                    const milkItems = items.filter(item => item.includes('🥛') || item.toLowerCase().includes('milk (9:45'));
+                    const otherItems = items.filter(item => !(item.includes('🥛') || item.toLowerCase().includes('milk (9:45')));
+                    const special = otherItems.filter(item => !isRegular(item));
+                    const regular = otherItems.filter(item => isRegular(item));
                     return (
                       <div className="ticket-divider drop-in px-4 pt-3 pb-4">
+                        
+                        {/* ── Milk Section (Highlighted at top) ── */}
+                        {milkItems.length > 0 && (
+                          <div className="mb-3 p-3 rounded-lg bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 border border-blue-400/40 relative overflow-hidden">
+                            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 animate-pulse"></div>
+                            <div className="relative flex flex-col gap-1.5">
+                              {milkItems.map((item, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center gap-2 text-sm font-bold shiny-milk-text"
+                                >
+                                  <span className="shrink-0 text-lg animate-pulse">★</span>
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
                         <div className="flex gap-3">
 
                           {/* ── Left: Special items — shaded ── */}
                           {special.length > 0 && (
                             <div className="flex-1 flex flex-col gap-1.5">
-                              {special.map((item, i) => {
-                                const isMilk = item.includes('🥛') || item.toLowerCase().includes('milk (9:45');
-                                return (
-                                  <span
-                                    key={i}
-                                    className={`inline-flex items-center gap-1.5 px-1 py-1.5 rounded-md text-xs font-bold ${
-                                      isMilk 
-                                        ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30' 
-                                        : 'text-primary dark:text-rose-400'
-                                    }`}
-                                  >
-                                    <span className="shrink-0 text-[9px] leading-none opacity-70">★</span>
-                                    {item}
-                                  </span>
-                                );
-                              })}
+                              {special.map((item, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center gap-1.5 px-1 py-1.5 rounded-md text-xs font-bold text-primary dark:text-rose-400"
+                                >
+                                  <span className="shrink-0 text-[9px] leading-none opacity-70">★</span>
+                                  {item}
+                                </span>
+                              ))}
                             </div>
                           )}
 
@@ -1572,6 +1587,20 @@ export function MessMenu() {
           -webkit-text-fill-color: transparent;
           animation: shine 2s linear infinite;
           text-shadow: 0 0 20px rgba(127, 29, 29, 0.5);
+        }
+        .shiny-milk-text {
+          background-image: linear-gradient(90deg,
+            #3b82f6 0%,
+            #8b5cf6 25%,
+            #ec4899 50%,
+            #f59e0b 75%,
+            #3b82f6 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: shine 2s linear infinite;
         }
         .shiny-footer {
           background-image: linear-gradient(90deg,
