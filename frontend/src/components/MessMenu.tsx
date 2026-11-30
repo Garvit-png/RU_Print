@@ -29,8 +29,8 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Mix Fruit",
       "Masala Oats",
       "Chocos",
-      "Aloo Paneer Pyaaz Paratha",
-      "Garlic Chutney & Curd",
+      "Kanda Sev Poha",
+      "Hara Chutney",
       "Hot Milk",
       "Cold Milk (D)",
       "Tea (D)",
@@ -38,14 +38,14 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Curd",
       "Green Salad",
-      "Black Chana Chatpata",
-      "Aloo Gobi",
-      "Suran Curry Chennai Style",
+      "Rajasthani Dal",
+      "Gatte Ki Curry",
+      "Rajasthani Lasoon Chutney",
       "Steamed Rice",
       "Chapati",
-      "Fruit Custard"
+      "Churma",
+      "Masala Chaas"
     ],
     "snacks": [
       "Veg Burger",
@@ -219,10 +219,10 @@ const MENU: Record<string, Record<string, string[]>> = {
   "Saturday": {
     "breakfast": [
       "Watermelon",
-      "Chana Sprout with Tofu",
-      "Muesli",
-      "Methi Paratha",
-      "Spicy Peanut Chutney",
+      "Masala Oats",
+      "Chocos",
+      "Dal Poori",
+      "Desi Chana Chatpata",
       "Hot Milk (D)",
       "Cold Milk (D)",
       "Tea (D)",
@@ -232,10 +232,11 @@ const MENU: Record<string, Record<string, string[]>> = {
     "lunch": [
       "Green Salad",
       "Kadhi Pakora",
-      "Gobi Aloo Matar",
-      "Pappu Charu",
+      "Mix Veg Awadhi",
+      "Onion Pacchadi",
       "Rice",
       "Chapati",
+      "Sewai Kheer",
       "Curd"
     ],
     "snacks": [
@@ -258,8 +259,8 @@ const MENU: Record<string, Record<string, string[]>> = {
   "Sunday": {
     "breakfast": [
       "Banana",
-      "Dalia",
-      "Chocos",
+      "Sandwich",
+      "Muesli",
       "Aloo Paratha",
       "Curd & Pickle",
       "Cold/Hot Milk (D)",
@@ -269,13 +270,12 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "lunch": [
       "Cucumber Salad",
-      "Lobia Masala",
-      "Lauki Kofta Curry",
+      "Rajma Masala",
+      "Soya Aloo Masala",
       "Cabbage Foogath",
       "Plain Rice",
       "Chapati",
-      "Malpua",
-      "Curd"
+      "Sweet Lassi"
     ],
     "snacks": [
       "Jhal Muri",
