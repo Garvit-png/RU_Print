@@ -1269,21 +1269,28 @@ export function MessMenu() {
             {WEEK_DAYS.map(day => {
               const isSelected = day === viewingDay;
               const isToday = day === todayDayName;
+              const isMilkDay = day === "Wednesday" || day === "Friday";
               return (
-                <button
-                  key={day}
-                  onClick={() => { setSelectedDay(day); setExpandedSlot(""); }}
-                  className={`flex-1 flex flex-col items-center justify-center gap-1 h-10 rounded-lg text-xs font-semibold transition-colors ${
-                    isSelected
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground active:bg-muted/50"
-                  }`}
-                >
-                  <span className="leading-none">{day.slice(0, 3)}</span>
-                  {isToday && (
-                    <span className={`h-1 w-1 rounded-full ${isSelected ? "bg-primary-foreground" : "bg-primary"}`} />
+                <div key={day} className="flex-1 flex flex-col items-center gap-0.5">
+                  {isMilkDay && (
+                    <div className="flex items-center gap-0.5 mb-0.5">
+                      <span className="text-[9px] font-bold text-blue-500">🥛</span>
+                    </div>
                   )}
-                </button>
+                  <button
+                    onClick={() => { setSelectedDay(day); setExpandedSlot(""); }}
+                    className={`w-full flex flex-col items-center justify-center gap-1 h-10 rounded-lg text-xs font-semibold transition-colors ${
+                      isSelected
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground active:bg-muted/50"
+                    }`}
+                  >
+                    <span className="leading-none">{day.slice(0, 3)}</span>
+                    {isToday && (
+                      <span className={`h-1 w-1 rounded-full ${isSelected ? "bg-primary-foreground" : "bg-primary"}`} />
+                    )}
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -1538,14 +1545,6 @@ export function MessMenu() {
           })}
         </div>
         )}
-
-        {/* ── Info Pointers ── */}
-        <div className="mt-4 mb-2 text-xs text-muted-foreground/80 space-y-1.5">
-          <p className="flex items-start gap-1.5">
-            <span className="shrink-0 text-primary">●</span>
-            <span>🥛 <strong className="text-foreground">Milk available</strong> from <strong className="text-foreground">9:45 PM - 10:45 PM</strong> on every <strong className="text-foreground">Wednesday & Friday</strong> initially (in both messes).</span>
-          </p>
-        </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
           Made with <span aria-label="love">❤️</span> by{" "}
