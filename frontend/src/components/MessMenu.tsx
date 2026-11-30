@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Coffee,
   Soup,
@@ -1563,10 +1564,8 @@ export function MessMenu() {
         )}
 
         {/* ── TownHall Link ── */}
-        <a
-          href="https://townhall-ruddy.vercel.app/"
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href="/townhall"
           className="mt-4 mb-2 flex flex-col items-center justify-center gap-1 px-4 py-3 rounded-lg bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/30 hover:border-orange-500/50 transition-all"
         >
           <div className="flex items-center gap-2">
@@ -1578,7 +1577,7 @@ export function MessMenu() {
           <span className="text-xs text-muted-foreground">
             Share your concern
           </span>
-        </a>
+        </Link>
 
         <p className="mt-4 text-xs text-muted-foreground">
           Made with <span aria-label="love">❤️</span> by{" "}
