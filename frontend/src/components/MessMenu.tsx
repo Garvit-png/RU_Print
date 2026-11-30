@@ -1344,15 +1344,14 @@ export function MessMenu() {
                         
                         {/* ── Milk Section (Highlighted at top) ── */}
                         {milkItems.length > 0 && (
-                          <div className="mb-3 p-3 rounded-lg bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 border border-blue-400/40 relative overflow-hidden">
-                            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 animate-pulse"></div>
-                            <div className="relative flex flex-col gap-1.5">
+                          <div className="mb-3 p-3 rounded-lg bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 border border-blue-400/40">
+                            <div className="flex flex-col gap-1.5">
                               {milkItems.map((item, i) => (
                                 <span
                                   key={i}
-                                  className="inline-flex items-center gap-2 text-sm font-bold shiny-milk-text"
+                                  className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-blue-400"
                                 >
-                                  <span className="shrink-0 text-lg animate-pulse">★</span>
+                                  <span className="shrink-0 text-lg">★</span>
                                   {item}
                                 </span>
                               ))}
