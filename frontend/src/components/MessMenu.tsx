@@ -48,19 +48,18 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Masala Chaas"
     ],
     "snacks": [
-      "Ragda Patties",
+      "French Fries",
       "Ketchup",
-      "Cold Coffee",
-      "Tea (D)",
-      "Coffee Powder"
+      "Hot Coffee",
+      "Tea (D)"
     ],
     "dinner": [
-      "Lachha Onion Salad",
-      "Palak Dal Tarka",
-      "Dum Aloo Curry",
-      "Cabbage Poriyal",
-      "Jeera Rice",
-      "Roti"
+      "Cucumber Salad",
+      "Panchmel Dal",
+      "Paneer Do Pyaza",
+      "Podi Beans",
+      "Rice",
+      "Chapati"
     ]
   },
   "Tuesday": {
@@ -86,20 +85,20 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Curd"
     ],
     "snacks": [
-      "Veg Burger",
-      "Ketchup & Mayo",
-      "Cold Coffee",
+      "Masala Idli",
+      "Chutney",
+      "Hot Milk (D)",
       "Tea (D)",
       "Coffee Powder"
     ],
     "dinner": [
-      "Sprouted Moong Salad",
-      "Yellow Dal Tarka",
-      "Veg Manchurian Gravy",
-      "Methi Matar Malai",
-      "Veg Fried Rice",
+      "Pasta Salad",
+      "Arhar Dal Hing Tarka",
+      "Lauki Kofta Curry",
+      "Rasam",
+      "Dhania Rice",
       "Chapati",
-      "Rasgulla"
+      "Choco Mousse"
     ]
   },
   "Wednesday": {
@@ -126,29 +125,25 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Boondi Raita"
     ],
     "snacks": [
-      "Samosa",
-      "Hara Chutney",
-      "Ketchup",
+      "Donut",
       "Cold Coffee",
-      "Tea (D)",
-      "Coffee Powder"
+      "Tea (D)"
     ],
     "dinner": [
-      "Onion Laccha",
+      "Green Salad",
       "Rajma Masala",
-      "Bhindi Do Pyaza",
-      "Tomato Rasam",
-      "Steamed Rice",
-      "Roti",
-      "Gulab Jamun"
+      "Capsicum Corn Tamatar",
+      "Andhra Potato",
+      "Rice",
+      "Chapati"
     ]
   },
   "Thursday": {
     "breakfast": [
       "Watermelon",
-      "Masala Oats",
-      "Chocos",
-      "Ajwaini Poori",
+      "Mix Sprout",
+      "Muesli",
+      "Paratha",
       "Aloo Matar Tamatar",
       "Hot Milk (D)",
       "Cold Milk (D)",
@@ -157,17 +152,16 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Bread/Butter/Jam"
     ],
     "lunch": [
-      "Curd",
       "Pasta Salad",
-      "Rajma Masala",
-      "Dhania Aloo",
-      "Rasam",
-      "Butter Rice",
+      "Dal Makhni",
+      "Bagare Baingan",
+      "Sambar",
+      "Dhania Rice",
       "Chapati",
-      "Sweet Boondi"
+      "Curd"
     ],
     "snacks": [
-      "French Fries",
+      "Veg Pakora",
       "Hara Chutney",
       "Hot Milk (D)",
       "Tea (D)",
@@ -175,12 +169,12 @@ const MENU: Record<string, Record<string, string[]>> = {
     ],
     "dinner": [
       "Mix Sprout Salad",
-      "Dal Makhni",
-      "Veg Korma",
-      "Bhendi Coconut",
+      "Urad-Moong Chilka Dal",
+      "Gobi Aloo",
+      "Tomato Pappu",
       "Plain Rice",
       "Chapati",
-      "Choco Mousse"
+      "Pastry"
     ]
   },
   "Friday": {
@@ -206,7 +200,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Curd"
     ],
     "snacks": [
-      "Paneer Pattie",
+      "Veg Pattie",
       "Ketchup",
       "Cold Coffee",
       "Tea (D)",
@@ -215,11 +209,10 @@ const MENU: Record<string, Record<string, string[]>> = {
     "dinner": [
       "Green Salad",
       "Chana Masala",
-      "Sev Tamatar",
-      "Tomato Pappu",
+      "Khatta Meetha Petha",
+      "Suran Curry",
       "Jeera Rice",
-      "Chapati",
-      "Rice Kheer"
+      "Chapati"
     ]
   },
   "Saturday": {
@@ -246,20 +239,20 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Curd"
     ],
     "snacks": [
-      "Donut",
+      "Dhabeli",
       "Chutney",
       "Hot Milk (D)",
       "Tea (D)",
       "Coffee Powder"
     ],
     "dinner": [
+      "Cucumber Salad",
       "Yellow Dal Tarka",
       "Mushroom Matar Makhana",
-      "Suran Curry",
-      "Cucumber Salad",
+      "Tomato Curry",
       "Ghee Rice",
       "Chapati",
-      "Rice Kheer"
+      "Ice Cream"
     ]
   },
   "Sunday": {
@@ -284,16 +277,16 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Sweet Lassi"
     ],
     "snacks": [
-      "Jhal Muri",
+      "Bhelpuri",
       "Cold Coffee",
       "Tea (D)",
       "Coffee Powder"
     ],
     "dinner": [
-      "Chana Dal Palak Hing Tarka",
-      "Veg Kofta Curry",
-      "Sambar",
       "Pickle Onion",
+      "Desi Chana Masala",
+      "Beans Aloo Sukha",
+      "Sambar",
       "Steamed Rice",
       "Chapati"
     ]
