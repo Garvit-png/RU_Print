@@ -1562,24 +1562,6 @@ export function MessMenu() {
         </div>
         )}
 
-        {/* ── TownHall Link ── */}
-        <a
-          href="https://townhall-ruddy.vercel.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 mb-2 flex flex-col items-center justify-center gap-1 px-4 py-3 rounded-lg bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/30 hover:border-orange-500/50 transition-all"
-        >
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-orange-500" />
-            <span className="text-base font-bold text-foreground">
-              TownHall
-            </span>
-          </div>
-          <span className="text-xs text-muted-foreground">
-            Share your concern
-          </span>
-        </a>
-
         <p className="mt-4 text-xs text-muted-foreground">
           Made with <span aria-label="love">❤️</span> by{" "}
           <span className="font-semibold text-foreground">Garvit Gandhi</span>
