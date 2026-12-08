@@ -1568,7 +1568,7 @@ export function MessMenu() {
         </p>
         
         <p className="mt-2 text-xs text-muted-foreground/60 text-center">
-          Menu updated
+          Soup will be served from Next week
         </p>
 
       </div>
