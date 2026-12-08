@@ -97,7 +97,7 @@ const MENU: Record<string, Record<string, string[]>> = {
       "Rasam",
       "Dhania Rice",
       "Chapati",
-      "Boondi Ladoo"
+      "Boondi"
     ]
   },
   "Wednesday": {
@@ -132,7 +132,7 @@ const MENU: Record<string, Record<string, string[]>> = {
     "dinner": [
       "Green Salad",
       "Chole Masala",
-      "Bhindi Aloo Chatpata",
+      "Sarson Ka Saag",
       "Suran Curry",
       "Rice",
       "Chapati",
