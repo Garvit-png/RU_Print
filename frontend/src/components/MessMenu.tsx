@@ -1191,7 +1191,7 @@ export function MessMenu() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <img
-                src="/image.png"
+                src="/doom.png"
                 alt=""
                 width={40}
                 height={40}
@@ -1226,7 +1226,7 @@ export function MessMenu() {
             <div className="flex items-center gap-2.5">
               {/* Profile avatar */}
               <img
-                src="/image.png"
+                src="/doom.png"
                 alt=""
                 width={40}
                 height={40}
@@ -1562,6 +1562,42 @@ export function MessMenu() {
         </div>
         )}
 
+        {/* ── Get Doom Mask Button ── */}
+        <a
+          href="https://www.newtonbotics.in/orders"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 mb-2 group relative overflow-hidden flex flex-col items-center justify-center gap-2 px-6 py-4 rounded-xl bg-gradient-to-br from-green-900/90 via-green-800/90 to-green-900/90 border-2 border-yellow-600/50 hover:border-yellow-500 transition-all duration-300 hover:shadow-2xl hover:shadow-yellow-600/20 hover:scale-[1.02] active:scale-[0.98]"
+        >
+          {/* Animated glow effect */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-500/10 to-transparent animate-shimmer"></div>
+          
+          {/* Top accent line */}
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-yellow-500 to-transparent"></div>
+          
+          {/* Button content */}
+          <div className="relative flex items-center gap-3">
+            <span className="text-2xl animate-pulse">🎭</span>
+            <span className="text-lg font-black text-yellow-400 tracking-wide uppercase">
+              Get Doom Mask
+            </span>
+            <span className="text-2xl animate-pulse">🎭</span>
+          </div>
+          
+          <span className="relative text-xs text-yellow-200/80 font-semibold">
+            Limited Edition • Click to Order
+          </span>
+          
+          {/* Bottom accent line */}
+          <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-yellow-500 to-transparent"></div>
+          
+          {/* Corner decorations */}
+          <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-yellow-500/50 group-hover:border-yellow-400 transition-colors"></div>
+          <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-yellow-500/50 group-hover:border-yellow-400 transition-colors"></div>
+          <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-yellow-500/50 group-hover:border-yellow-400 transition-colors"></div>
+          <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-yellow-500/50 group-hover:border-yellow-400 transition-colors"></div>
+        </a>
+
         <p className="mt-4 text-xs text-muted-foreground">
           Made with <span aria-label="love">❤️</span> by{" "}
           <span className="font-semibold text-foreground">Garvit Gandhi</span>
@@ -1651,6 +1687,13 @@ export function MessMenu() {
         @keyframes shine {
           0%   { background-position: 0% center; }
           100% { background-position: 200% center; }
+        }
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(200%); }
+        }
+        .animate-shimmer {
+          animation: shimmer 3s ease-in-out infinite;
         }
         .admin-theme {
           --tw-bg-opacity: 1;

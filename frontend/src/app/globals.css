@@ -4,80 +4,80 @@
 
 @layer base {
   :root {
-    --background: 36 100% 93%;
-    --foreground: 0 0% 10%;
+    --background: 142 25% 92%;
+    --foreground: 142 60% 10%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card: 142 20% 96%;
+    --card-foreground: 142 60% 10%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover: 142 20% 96%;
+    --popover-foreground: 142 60% 10%;
 
-    --primary: 345 100% 40%;
-    --primary-foreground: 36 100% 95%;
+    --primary: 142 55% 28%;
+    --primary-foreground: 45 100% 90%;
 
-    --secondary: 36 80% 86%;
-    --secondary-foreground: 0 0% 10%;
+    --secondary: 45 85% 65%;
+    --secondary-foreground: 142 60% 10%;
 
-    --muted: 36 40% 88%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 142 20% 88%;
+    --muted-foreground: 142 30% 35%;
 
-    --accent: 36 60% 90%;
-    --accent-foreground: 0 0% 10%;
+    --accent: 45 90% 55%;
+    --accent-foreground: 142 60% 10%;
 
-    --destructive: 345 100% 40%;
+    --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 36 30% 82%;
-    --input: 36 30% 82%;
-    --ring: 345 100% 40%;
-    --radius: 0.4rem;
+    --border: 142 25% 75%;
+    --input: 142 25% 75%;
+    --ring: 142 55% 28%;
+    --radius: 0.5rem;
 
-    --chart-1: 345 100% 40%;
-    --chart-2: 0 0% 20%;
-    --chart-3: 345 80% 55%;
-    --chart-4: 36 80% 60%;
-    --chart-5: 0 0% 45%;
+    --chart-1: 142 55% 28%;
+    --chart-2: 45 90% 55%;
+    --chart-3: 142 45% 38%;
+    --chart-4: 45 80% 65%;
+    --chart-5: 142 35% 45%;
 
-    --ink: 0 0% 12%;
+    --ink: 142 60% 15%;
   }
 
   .dark {
-    --background: 0 0% 12%;
-    --foreground: 36 100% 91%;
+    --background: 142 30% 6%;
+    --foreground: 45 85% 88%;
 
-    --card: 0 0% 16%;
-    --card-foreground: 36 100% 91%;
+    --card: 142 25% 10%;
+    --card-foreground: 45 85% 88%;
 
-    --popover: 0 0% 16%;
-    --popover-foreground: 36 100% 91%;
+    --popover: 142 25% 10%;
+    --popover-foreground: 45 85% 88%;
 
-    --primary: 345 100% 40%;
-    --primary-foreground: 36 100% 91%;
+    --primary: 142 60% 35%;
+    --primary-foreground: 45 100% 92%;
 
-    --secondary: 36 100% 91%;
-    --secondary-foreground: 0 0% 12%;
+    --secondary: 45 90% 60%;
+    --secondary-foreground: 142 30% 8%;
 
-    --muted: 0 0% 20%;
-    --muted-foreground: 36 40% 75%;
+    --muted: 142 20% 15%;
+    --muted-foreground: 45 50% 65%;
 
-    --accent: 0 0% 22%;
-    --accent-foreground: 36 100% 91%;
+    --accent: 142 35% 18%;
+    --accent-foreground: 45 95% 85%;
 
-    --destructive: 345 100% 40%;
-    --destructive-foreground: 36 100% 91%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 45 100% 92%;
 
-    --border: 0 0% 25%;
-    --input: 0 0% 25%;
-    --ring: 345 100% 40%;
+    --border: 142 25% 20%;
+    --input: 142 25% 20%;
+    --ring: 142 60% 35%;
 
-    --chart-1: 345 100% 40%;
-    --chart-2: 36 100% 91%;
-    --chart-3: 345 80% 55%;
-    --chart-4: 36 80% 75%;
-    --chart-5: 0 0% 60%;
+    --chart-1: 142 60% 35%;
+    --chart-2: 45 90% 60%;
+    --chart-3: 142 50% 45%;
+    --chart-4: 45 85% 70%;
+    --chart-5: 142 40% 50%;
 
-    --ink: 36 60% 80%;
+    --ink: 45 70% 75%;
   }
 }
 
@@ -105,19 +105,21 @@
    Everything below animates only transform + opacity (GPU-composited),
    so it stays smooth on low-end phones. No JS, no images. */
 
-/* grid paper — two static gradients, no image, cheap to paint */
+/* grid paper — doom-themed green tinted grid */
 .retro-paper {
+  background-color: hsl(var(--background));
   background-image:
-    linear-gradient(hsl(var(--ink) / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--ink) / 0.07) 1px, transparent 1px);
+    linear-gradient(hsl(142 40% 25% / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(142 40% 25% / 0.08) 1px, transparent 1px);
   background-size: 22px 22px;
   background-position: -1px -1px;
 }
 
 .retro-card {
   background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
+  border: 1.5px solid hsl(142 30% 35% / 0.3);
   border-radius: 16px;
+  box-shadow: 0 2px 8px hsl(142 50% 10% / 0.1);
 }
 
 .retro-btn {
