@@ -211,7 +211,7 @@ const MENU: Record<string, Record<string, string[]>> = {
     "dinner": [
       "Green Salad",
       "Palak Chana Dal",
-      "Baingan Ka Bharta",
+      "Matar Paneer",
       "Dondakai Kura",
       "Jeera Rice",
       "Chapati",
