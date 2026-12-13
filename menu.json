@@ -1,0 +1,286 @@
+{
+  "weeklyMenu": [
+    {
+      "day": "Monday",
+      "breakfast": [
+        { "item": "MIX FRUIT", "caloriesPer100g": 39 },
+        { "item": "MASALA OATS", "caloriesPer100g": 50 },
+        { "item": "CHOCOS", "caloriesPer100g": 357 },
+        { "item": "KANDA SEV POHA", "caloriesPer100g": 270 },
+        { "item": "HARA CHUTNEY", "caloriesPer100g": 164 },
+        { "item": "Hot Milk", "caloriesPer100g": 50 },
+        { "item": "Cold Milk (D)", "caloriesPer100g": 63 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 },
+        { "item": "Bread/Butter/Jam", "caloriesPer100g": 312 }
+      ],
+      "lunch": [
+        { "item": "MASALA CHAAS", "caloriesPer100g": 52 },
+        { "item": "GREEN SALAD", "caloriesPer100g": 17 },
+        { "item": "RAJASTHANI DAL", "caloriesPer100g": 72 },
+        { "item": "GATTE KI CURRY", "caloriesPer100g": 333 },
+        { "item": "RAJASTHANI LASOON CHUTNEY", "caloriesPer100g": 48.9 },
+        { "item": "STEAMED RICE", "caloriesPer100g": 130 },
+        { "item": "CHAPPATI", "caloriesPer100g": 264 },
+        { "item": "CHURMA", "caloriesPer100g": 450 }
+      ],
+      "eveningSnacks": [
+        { "item": "FRENCH FRIES", "caloriesPer100g": 350 },
+        { "item": "KETCHUP", "caloriesPer100g": 264 },
+        { "item": "HOT COFFEE", "caloriesPer100g": 64 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 }
+      ],
+      "dinner": [
+        { "item": "CUCUMBER SALAD", "caloriesPer100g": 17 },
+        { "item": "PANCHMEL DAL", "caloriesPer100g": 103 },
+        { "item": "PANEER DO PYAZA", "caloriesPer100g": 120 },
+        { "item": "PODI BEANS", "caloriesPer100g": 92 },
+        { "item": "Rice", "caloriesPer100g": 130 },
+        { "item": "Chapati", "caloriesPer100g": 264 }
+      ]
+    },
+    {
+      "day": "Tuesday",
+      "breakfast": [
+        { "item": "WATERMELON", "caloriesPer100g": 89 },
+        { "item": "DALIA", "caloriesPer100g": 250 },
+        { "item": "MUESLI", "caloriesPer100g": 369 },
+        { "item": "VEG UPMA", "caloriesPer100g": 265 },
+        { "item": "TANGY PEANUT CHUTNEY", "caloriesPer100g": 60 },
+        { "item": "Hot Milk (D)", "caloriesPer100g": 50 },
+        { "item": "Cold Milk (D)", "caloriesPer100g": 63 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 },
+        { "item": "Bread/Butter/Jam", "caloriesPer100g": 312 }
+      ],
+      "lunch": [
+        { "item": "CURD", "caloriesPer100g": 35 },
+        { "item": "ONION SALAD", "caloriesPer100g": 46 },
+        { "item": "CHOLE MASALA", "caloriesPer100g": 110 },
+        { "item": "CABBAGE MUTTER", "caloriesPer100g": 112 },
+        { "item": "ANDHRA PAPPU", "caloriesPer100g": 82 },
+        { "item": "JEERA RICE", "caloriesPer100g": 130 },
+        { "item": "CHAPPATI", "caloriesPer100g": 116 }
+      ],
+      "eveningSnacks": [
+        { "item": "MASALA IDLI", "caloriesPer100g": 312 },
+        { "item": "CHUTNEY", "caloriesPer100g": 34 },
+        { "item": "Hot Milk (D)", "caloriesPer100g": 50 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 }
+      ],
+      "dinner": [
+        { "item": "PASTA SALAD", "caloriesPer100g": 50 },
+        { "item": "ARHAR DAL HING TARKA", "caloriesPer100g": 120 },
+        { "item": "LAUKI KOFTA CURRY", "caloriesPer100g": 140 },
+        { "item": "RASAM", "caloriesPer100g": 70 },
+        { "item": "DHANIA RICE", "caloriesPer100g": 130 },
+        { "item": "Chapati", "caloriesPer100g": 264 },
+        { "item": "CHOCO MOOSE", "caloriesPer100g": 209 }
+      ]
+    },
+    {
+      "day": "Wednesday",
+      "breakfast": [
+        { "item": "BANANA", "caloriesPer100g": 30 },
+        { "item": "LEMON RICE WITH COCONUT CHUTNEY", "caloriesPer100g": 110 },
+        { "item": "CHOCOS", "caloriesPer100g": 387 },
+        { "item": "MIX PULSES CHILA", "caloriesPer100g": 265 },
+        { "item": "HARA CHUTNEY", "caloriesPer100g": 86 },
+        { "item": "Hot Milk (D)", "caloriesPer100g": 50 },
+        { "item": "Cold Milk (D)", "caloriesPer100g": 63 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 },
+        { "item": "Bread/Butter/Jam", "caloriesPer100g": 312 }
+      ],
+      "lunch": [
+        { "item": "BOONDI RAITA", "caloriesPer100g": 75 },
+        { "item": "GREEN SALAD", "caloriesPer100g": 17 },
+        { "item": "VEG PULAO", "caloriesPer100g": 125 },
+        { "item": "ACHARI JEERA ALOO", "caloriesPer100g": 115 },
+        { "item": "KARAM CHUTNEY", "caloriesPer100g": null },
+        { "item": "DHABA DAL TARKA", "caloriesPer100g": 93 },
+        { "item": "Chapati", "caloriesPer100g": 264 }
+      ],
+      "eveningSnacks": [
+        { "item": "DONUT", "caloriesPer100g": 110 },
+        { "item": "Cold Coffee", "caloriesPer100g": 64 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 }
+      ],
+      "dinner": [
+        { "item": "GREEN SALAD", "caloriesPer100g": 17 },
+        { "item": "RAJMA MASALA", "caloriesPer100g": 120 },
+        { "item": "CAPSICUM CORN TAMATAR", "caloriesPer100g": 180 },
+        { "item": "ANDHRA POTATO", "caloriesPer100g": 48.5 },
+        { "item": "RICE", "caloriesPer100g": 93 },
+        { "item": "Chapati", "caloriesPer100g": 264 },
+        { "item": "PASTRY", "caloriesPer100g": 350 }
+      ]
+    },
+    {
+      "day": "Thursday",
+      "breakfast": [
+        { "item": "WATERMELON", "caloriesPer100g": 53 },
+        { "item": "MIX SPROUT", "caloriesPer100g": 292 },
+        { "item": "MUESLI", "caloriesPer100g": 357 },
+        { "item": "PARATHA", "caloriesPer100g": 135 },
+        { "item": "ALOO MATAR TAMATAR", "caloriesPer100g": 61.7 },
+        { "item": "Hot Milk (D)", "caloriesPer100g": 50 },
+        { "item": "Cold Milk (D)", "caloriesPer100g": 63 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 },
+        { "item": "Bread/Butter/Jam", "caloriesPer100g": 312 }
+      ],
+      "lunch": [
+        { "item": "CURD", "caloriesPer100g": 225 },
+        { "item": "PASTA SALAD", "caloriesPer100g": 46 },
+        { "item": "DAL MAKHNI", "caloriesPer100g": 36 },
+        { "item": "BAGARE BAINGAN", "caloriesPer100g": 345 },
+        { "item": "SAMBER", "caloriesPer100g": 98 },
+        { "item": "DHANIA RICE", "caloriesPer100g": 130 },
+        { "item": "CHAPATI", "caloriesPer100g": 264 }
+      ],
+      "eveningSnacks": [
+        { "item": "VEG PAKORA", "caloriesPer100g": 130 },
+        { "item": "HARA CHUTNEY", "caloriesPer100g": null },
+        { "item": "Hot Milk (D)", "caloriesPer100g": 50 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 }
+      ],
+      "dinner": [
+        { "item": "MIX SPROUT SALAD", "caloriesPer100g": 46 },
+        { "item": "URAD-MOONG CHILKA DAL", "caloriesPer100g": 100 },
+        { "item": "GOBI ALOO", "caloriesPer100g": 160 },
+        { "item": "TOMATO PAPPU", "caloriesPer100g": 90 },
+        { "item": "PLAIN RICE", "caloriesPer100g": 130 },
+        { "item": "CHAPPATI", "caloriesPer100g": 264 }
+      ]
+    },
+    {
+      "day": "Friday",
+      "breakfast": [
+        { "item": "MIX FRUIT", "caloriesPer100g": 89 },
+        { "item": "TOFU WITH SALAD VEG", "caloriesPer100g": 369 },
+        { "item": "CORNFLAKES", "caloriesPer100g": 215 },
+        { "item": "MENDU WADA", "caloriesPer100g": 190 },
+        { "item": "SAMBER", "caloriesPer100g": 50 },
+        { "item": "Hot Milk (D)", "caloriesPer100g": 63 },
+        { "item": "Cold Milk (D)", "caloriesPer100g": 36 },
+        { "item": "Tea (D)", "caloriesPer100g": 2 },
+        { "item": "Coffee Powder", "caloriesPer100g": null },
+        { "item": "Bread/Butter/Jam", "caloriesPer100g": 312 }
+      ],
+      "lunch": [
+        { "item": "CURD", "caloriesPer100g": 46 },
+        { "item": "LACCHA ONION", "caloriesPer100g": 99 },
+        { "item": "ARHAR DAL TARKA", "caloriesPer100g": 325 },
+        { "item": "KADAI PANEER", "caloriesPer100g": 115 },
+        { "item": "*********", "caloriesPer100g": 130 },
+        { "item": "STEAMED RICE", "caloriesPer100g": 264 },
+        { "item": "ROTI", "caloriesPer100g": null },
+        { "item": "SHAHI TUKRA", "caloriesPer100g": 209 }
+      ],
+      "eveningSnacks": [
+        { "item": "VEG PATTIE", "caloriesPer100g": 260 },
+        { "item": "KETCHUP", "caloriesPer100g": 27 },
+        { "item": "COLD COFFEE", "caloriesPer100g": 64 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 }
+      ],
+      "dinner": [
+        { "item": "GREEN SALAD", "caloriesPer100g": 17 },
+        { "item": "CHANA MASALA", "caloriesPer100g": 100 },
+        { "item": "KHATTA MEETHA PETHA", "caloriesPer100g": 120 },
+        { "item": "SURAN CURRY", "caloriesPer100g": 60 },
+        { "item": "Jeera Rice", "caloriesPer100g": 130 },
+        { "item": "Chapati", "caloriesPer100g": 264 },
+        { "item": "ICE CREAME", "caloriesPer100g": 350 }
+      ]
+    },
+    {
+      "day": "Saturday",
+      "breakfast": [
+        { "item": "WATERMELON", "caloriesPer100g": 39 },
+        { "item": "MASALA OATS", "caloriesPer100g": 362 },
+        { "item": "CHOCOS", "caloriesPer100g": 280 },
+        { "item": "DAL POORI", "caloriesPer100g": 98 },
+        { "item": "DESI CHANA CHATPATA", "caloriesPer100g": 50 },
+        { "item": "Hot Milk (D)", "caloriesPer100g": 63 },
+        { "item": "Cold Milk (D)", "caloriesPer100g": 36 },
+        { "item": "Tea (D)", "caloriesPer100g": 2 },
+        { "item": "Coffee Powder", "caloriesPer100g": null },
+        { "item": "Bread/Butter/Jam", "caloriesPer100g": 312 }
+      ],
+      "lunch": [
+        { "item": "CURD", "caloriesPer100g": 46 },
+        { "item": "GREEN SALAD", "caloriesPer100g": 85 },
+        { "item": "KADHI PAKORA", "caloriesPer100g": 350 },
+        { "item": "MIX VEG AWADHI", "caloriesPer100g": 130 },
+        { "item": "ONION PACCHADI", "caloriesPer100g": 98 },
+        { "item": "RICE", "caloriesPer100g": 264 },
+        { "item": "Chapati", "caloriesPer100g": null },
+        { "item": "SEWAI KHEER", "caloriesPer100g": 207 }
+      ],
+      "eveningSnacks": [
+        { "item": "DHABELI", "caloriesPer100g": 130 },
+        { "item": "CHUTNEY", "caloriesPer100g": 50 },
+        { "item": "Hot Milk (D)", "caloriesPer100g": 36 },
+        { "item": "Tea (D)", "caloriesPer100g": 2 },
+        { "item": "Coffee Powder", "caloriesPer100g": null }
+      ],
+      "dinner": [
+        { "item": "CUCUMBER SALAD", "caloriesPer100g": 17 },
+        { "item": "YELLOW DAL TARKA", "caloriesPer100g": 115 },
+        { "item": "MUSHROOM MATAR MAKHANA", "caloriesPer100g": 160 },
+        { "item": "TOMATO CURRY", "caloriesPer100g": 70 },
+        { "item": "Ghee Rice", "caloriesPer100g": 130 },
+        { "item": "Chapati", "caloriesPer100g": 264 },
+        { "item": "ICE CREAME", "caloriesPer100g": 350 }
+      ]
+    },
+    {
+      "day": "Sunday",
+      "breakfast": [
+        { "item": "BANANA", "caloriesPer100g": 53 },
+        { "item": "SANDWICH", "caloriesPer100g": 342 },
+        { "item": "MUESLI", "caloriesPer100g": 280 },
+        { "item": "ALOO PARANTHA", "caloriesPer100g": 331.7 },
+        { "item": "CURD & PICKLE", "caloriesPer100g": 151.3 },
+        { "item": "Cold / Hot Milk (D)", "caloriesPer100g": 50 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 },
+        { "item": "Coffee Powder", "caloriesPer100g": 2 },
+        { "item": "Bread/Butter/Jam", "caloriesPer100g": 312 }
+      ],
+      "lunch": [
+        { "item": "SWEET LASSI", "caloriesPer100g": 19.2 },
+        { "item": "CUCUMBER SALAD", "caloriesPer100g": 17 },
+        { "item": "RAJMA MASALA", "caloriesPer100g": 88 },
+        { "item": "SOYA ALOO MASALA", "caloriesPer100g": 140 },
+        { "item": "CABBAGE FOOGATH", "caloriesPer100g": 48.9 },
+        { "item": "PLAIN RICE", "caloriesPer100g": 130 },
+        { "item": "Chapati", "caloriesPer100g": 264 }
+      ],
+      "eveningSnacks": [
+        { "item": "BHELPURI", "caloriesPer100g": 150 },
+        { "item": "Cold Coffee", "caloriesPer100g": 64 },
+        { "item": "Tea (D)", "caloriesPer100g": 36 }
+      ],
+      "dinner": [
+        { "item": "PICKLE ONION", "caloriesPer100g": 46 },
+        { "item": "DESI CHANA MASALA", "caloriesPer100g": 80 },
+        { "item": "BEANS ALOO SUKHA", "caloriesPer100g": 347 },
+        { "item": "SAMBER", "caloriesPer100g": 90 },
+        { "item": "Steamed Rice", "caloriesPer100g": 130 },
+        { "item": "Chapati", "caloriesPer100g": 264 }
+      ]
+    }
+  ],
+  "metadata": {
+    "breakfastTiming": "07:30 AM to 09:30 AM",
+    "lunchTiming": "12:00 PM to 02:30 PM",
+    "eveningSnacksTiming": "Not specified",
+    "dinnerTiming": "07:30 PM to 09:30 PM",
+    "notes": "Items marked with ***** or missing values indicate unavailable data in source. (D) likely denotes dairy items. Calorie values are approximate per 100g."
+  }
+}
